@@ -1,0 +1,211 @@
+@import "tailwindcss";
+:root {
+  --blue: #153efe;
+}
+body {
+  background: #f5f8ff;
+  color: #10131e;
+  font-family: Arial, sans-serif;
+}
+header,
+nav {
+  display: flex;
+  align-items: center;
+  gap: 4vw;
+}
+header {
+  justify-content: space-between;
+  position: fixed;
+  top: 0;
+  width: 100%;
+  z-index: 5;
+  padding: 16px 5%;
+  background: #f5f8ffbd;
+  backdrop-filter: blur(16px);
+}
+.brand,
+h3 {
+  font-size: clamp(19px, 2vw, 28px);
+  font-weight: bold;
+  letter-spacing: -0.055em;
+}
+button,
+.cta {
+  display: inline-block;
+  cursor: pointer;
+  border-radius: 40px;
+  padding: 11px 20px;
+  border: 1px solid #c6cede;
+  transition: 0.2s;
+}
+.cta,
+button[aria-pressed="true"] {
+  background: var(--blue);
+  color: white;
+  border-color: transparent;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+a:hover,
+button:hover {
+  opacity: 0.77;
+}
+#track.active {
+  height: 200svh;
+}
+#hero {
+  height: 100svh;
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 55%, white, #dae6ff);
+}
+.wave {
+  position: absolute;
+  width: 150%;
+  height: 50%;
+  border-radius: 50%;
+  transform: rotate(-13deg);
+  box-shadow:
+    0 2px 2px white,
+    0 12px 20px #5085ea30,
+    inset 0 10px 25px white,
+    inset 0 -8px 14px #729bf341;
+}
+canvas,
+#mark {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#mark {
+  font-size: min(70vw, 65vh);
+  line-height: 100svh;
+  text-align: center;
+  font-weight: bold;
+  color: #829ffb60;
+}
+#headline {
+  text-align: center;
+  z-index: 1;
+  pointer-events: none;
+}
+h1,
+h2 {
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.075em;
+}
+h1 {
+  font-size: min(13vw, 22vh);
+}
+#headline p {
+  font-size: clamp(19px, 2.6vw, 42px);
+  letter-spacing: -0.045em;
+  transform: translateY(19svh);
+}
+.down {
+  position: absolute;
+  bottom: 6%;
+  font-size: 16px;
+}
+#karya,
+#profil {
+  padding: 100px 6vw;
+  position: relative;
+}
+#profil {
+  background: #e2ebff;
+}
+small {
+  color: var(--blue);
+  letter-spacing: 0.12em;
+  font-weight: bold;
+}
+h2 {
+  font-size: clamp(40px, 6vw, 96px);
+  margin: 16px 0 32px;
+}
+article img {
+  width: 100%;
+  aspect-ratio: 1.55;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 16px;
+}
+h3 {
+  margin-top: 14px;
+}
+.portal {
+  max-width: 680px;
+  margin: auto;
+  padding: 24px 5% 80px;
+  box-sizing: content-box;
+}
+form {
+  display: grid;
+  gap: 15px;
+  margin-top: 40px;
+}
+form h2 {
+  font-size: 42px;
+  margin: 0;
+}
+form input:not([type="radio"]),
+textarea,
+.row {
+  display: block;
+  width: 100%;
+  background: white;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #cad3e4;
+  margin-top: 6px;
+  accent-color: var(--blue);
+}
+textarea {
+  min-height: 120px;
+}
+.row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  cursor: pointer;
+  margin: 0;
+}
+.row span {
+  margin-left: auto;
+  font-size: 14px;
+  text-align: right;
+}
+.row:has(:checked) {
+  border-color: var(--blue);
+  background: #e6efff;
+}
+form .cta {
+  text-align: center;
+}
+@media (max-width: 650px) {
+  nav {
+    display: none;
+  }
+  header .cta {
+    padding: 9px 14px;
+  }
+  #headline p {
+    transform: translateY(min(16svh, 28vw));
+  }
+}
+@media (max-height: 550px) {
+  #headline p {
+    transform: translateY(13svh);
+  }
+  .down {
+    bottom: 2%;
+  }
+}
