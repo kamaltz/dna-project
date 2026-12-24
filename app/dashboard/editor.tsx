@@ -1,0 +1,526 @@
+"use client";
+
+import { useState, useTransition, useEffect } from "react";
+import { saveContent, saveSection } from "../actions";
+import type { Sections, SectionName } from "../lib/sections";
+import SectionEditor from "./section-editor";
+import { priceLabel, type Service, type Work } from "../lib/services";
+import { ServiceIcon, Icon } from "../ui";
+
+type Item = Service | Work;
+type Section = "work" | "service" | SectionName;
+
+function blank(type: Section, position: number): Item {
+  const common = {
+    id: "",
+    name: "",
+    summary: "",
+    revision: 0,
+    position,
+    published: false,
+  };
+  return type === "work"
+    ? { ...common, image: "", category: "", url: "" }
+    : { ...common, min: 0, max: 0, category: "", prompt: "", confirmed: false };
+}
+
+export default function Editor({
+  services,
+  works,
+  sections,
+}: {
+  services: Service[];
+  works: Work[];
+  sections: Sections;
+}) {
+  const [selection, setSelection] = useState<{ type: Section; id: string }>({
+    type: "work",
+    id: works[0]?.id ?? "",
+  });
+  const { type, id } = selection;
+  const [pending, startTransition] = useTransition();
+  const [dirty, setDirty] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+  const isWork = type === "work";
+  const profile = type === "about" || type === "contact";
+  const noun = isWork ? "karya" : "jasa";
+  const items: Item[] = isWork ? works : services;
+  const selected =
+    items.find((item) => item.id === id) ??
+    blank(type, Math.min(9999, (items.at(-1)?.position ?? 0) + 1));
+
+  useEffect(() => {
+    if (!dirty) return;
+    const leave = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", leave);
+    return () => window.removeEventListener("beforeunload", leave);
+  }, [dirty]);
+
+  function change(nextType: Section, next: string) {
+    if ((next === id && nextType === type) || pending) return;
+    if (dirty && !confirm("Buang perubahan yang belum disimpan?")) return;
+    setSelection({ type: nextType, id: next });
+    setDirty(false);
+    setNotice("");
+    setError("");
+  }
+
+  function submit(data: FormData) {
+    setError("");
+    setNotice("");
+    startTransition(async () => {
+      if (profile) {
+        const response = await saveSection(data);
+        if (response.error) {
+          setError(response.error);
+          return;
+        }
+        setDirty(false);
+        setNotice("Tersimpan dan tampil di beranda.");
+        return;
+      }
+      const result = await saveContent(data);
+      if (result.error || !result.id) {
+        setError(result.error || "Gagal menyimpan perubahan.");
+        return;
+      }
+      setDirty(false);
+      setSelection({ type, id: result.id });
+      setNotice(
+        data.has("published")
+          ? "Tersimpan dan tampil di situs."
+          : "Tersimpan sebagai draf.",
+      );
+    });
+  }
+
+  return (
+    <>
+      <div className="editor-toolbar">
+        <div className="content-tabs" role="group" aria-label="Jenis konten">
+          <button
+            aria-pressed={isWork}
+            onClick={() => change("work", works[0]?.id ?? "")}
+            disabled={pending}
+          >
+            Portofolio <span>{works.length}</span>
+          </button>
+          <button
+            aria-pressed={type === "service"}
+            onClick={() => change("service", services[0]?.id ?? "")}
+            disabled={pending}
+          >
+            Jasa <span>{services.length}</span>
+          </button>
+          <button
+            aria-pressed={type === "about"}
+            onClick={() => change("about", "")}
+            disabled={pending}
+          >
+            About
+          </button>
+          <button
+            aria-pressed={type === "contact"}
+            onClick={() => change("contact", "")}
+            disabled={pending}
+          >
+            Contact
+          </button>
+        </div>
+        <div className="toolbar-actions">
+          <a
+            className="quiet"
+            href={
+              profile
+                ? type === "about"
+                  ? "/#profil"
+                  : "/#contact"
+                : isWork
+                  ? "/#karya"
+                  : "/jasa"
+            }
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Lihat di situs <Icon name="upRight" size={16} />
+          </a>
+          {!profile && (
+            <button
+              className="cta"
+              onClick={() => change(type, "")}
+              disabled={pending || !id}
+            >
+              <span aria-hidden="true">+</span> Tambah {noun}
+            </button>
+          )}
+        </div>
+      </div>
+      {profile ? (
+        <SectionEditor
+          key={type + sections[type].revision}
+          section={type}
+          data={sections[type]}
+          pending={pending}
+          submit={submit}
+          notice={notice}
+          error={error}
+          onChange={() => {
+            setDirty(true);
+            setNotice("");
+            setError("");
+          }}
+        />
+      ) : (
+        <div className="editor">
+          <aside className="sheet">
+            <label className="mobile-services">
+              Pilih {noun}
+              <select
+                value={id}
+                onChange={(e) => change(type, e.target.value)}
+                disabled={pending}
+              >
+                {!id && (
+                  <option value="">{isWork ? "Karya" : "Jasa"} baru</option>
+                )}
+                {items.map((item) => (
+                  <option value={item.id} key={item.id}>
+                    {item.name}
+                    {item.published ? "" : " · Draf"}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="service-list">
+              <div className="list-heading">
+                <strong>Daftar {noun}</strong>
+                <span>{items.filter((i) => i.published).length} tampil</span>
+              </div>
+              {items.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={id === item.id}
+                  onClick={() => change(type, item.id)}
+                  disabled={pending}
+                >
+                  {"image" in item ? (
+                    <img className="list-cover" src={item.image} alt="" />
+                  ) : (
+                    <ServiceIcon category={item.category} />
+                  )}
+                  <span>
+                    {item.name}
+                    <small>
+                      {"image" in item
+                        ? item.category
+                        : (item.confirmed ? "" : "Contoh · ") +
+                          priceLabel(item)}
+                    </small>
+                  </span>
+                  {!item.published && <span className="draft-label">Draf</span>}
+                </button>
+              ))}
+            </div>
+          </aside>
+          <ContentForm
+            key={type + ":" + selected.id + ":" + selected.revision}
+            item={selected}
+            items={items}
+            pending={pending}
+            error={error}
+            notice={notice}
+            onChange={() => {
+              setDirty(true);
+              setNotice("");
+              setError("");
+            }}
+            submit={submit}
+          />
+        </div>
+      )}
+    </>
+  );
+}
+
+function ContentForm({
+  item,
+  items,
+  pending,
+  error,
+  notice,
+  onChange,
+  submit,
+}: {
+  item: Item;
+  items: Item[];
+  pending: boolean;
+  error: string;
+  notice: string;
+  onChange: () => void;
+  submit: (data: FormData) => void;
+}) {
+  const [draft, setDraft] = useState(item);
+  const [kind, setKind] = useState(
+    "min" in item && item.max
+      ? item.min === item.max
+        ? "fixed"
+        : "range"
+      : "from",
+  );
+  const [image, setImage] = useState("");
+  const isWork = "image" in draft;
+  const title = isWork ? "Karya" : "Jasa";
+  const cover = isWork ? image || draft.image : "";
+  useEffect(
+    () => () => {
+      if (image) URL.revokeObjectURL(image);
+    },
+    [image],
+  );
+
+  function update(patch: Partial<Service & Work>) {
+    onChange();
+    setDraft({ ...draft, ...patch });
+  }
+  return (
+    <section className="sheet service-edit">
+      <div className="editor-title">
+        <h2>{item.id ? item.name : title + " baru"}</h2>
+        <span className={draft.published ? "live-label" : "draft-label"}>
+          {draft.published ? "Tampil" : "Draf"}
+        </span>
+      </div>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit(new FormData(e.currentTarget));
+        }}
+      >
+        <input type="hidden" name="type" value={isWork ? "work" : "service"} />
+        <input type="hidden" name="id" value={item.id} />
+        <input type="hidden" name="revision" value={item.revision} />
+        <fieldset disabled={pending}>
+          {isWork && (
+            <div className="cover-picker">
+              {cover ? (
+                <img alt="Pratinjau sampul" src={cover} />
+              ) : (
+                <span className="cover-placeholder">
+                  <Icon name="design" size={30} />
+                </span>
+              )}
+              <label>
+                Gambar sampul
+                <input
+                  name="cover"
+                  type="file"
+                  required={!draft.image}
+                  accept="image/jpeg,image/webp,image/png"
+                  onChange={(e) => {
+                    const input = e.currentTarget;
+                    const file = input.files?.[0];
+                    const tooBig = file && file.size > 5 * 1024 * 1024;
+                    input.setCustomValidity(
+                      tooBig ? "Ukuran gambar maksimal 5 MB." : "",
+                    );
+                    if (tooBig) input.reportValidity();
+                    setImage(file && !tooBig ? URL.createObjectURL(file) : "");
+                    onChange();
+                  }}
+                />
+                <span className="field-note">
+                  JPG, PNG, atau WebP hingga 5 MB
+                </span>
+              </label>
+            </div>
+          )}
+          <label>
+            {isWork ? "Judul karya" : "Nama jasa"}
+            <input
+              name="name"
+              required
+              maxLength={80}
+              value={draft.name}
+              onChange={(e) => update({ name: e.target.value })}
+            />
+          </label>
+          <div className="content-fields">
+            <label>
+              Kategori
+              <input
+                name="category"
+                list="categories"
+                required
+                maxLength={32}
+                value={draft.category}
+                onChange={(e) => update({ category: e.target.value })}
+              />
+              <datalist id="categories">
+                {[...new Set(items.map((i) => i.category))].map((c) => (
+                  <option value={c} key={c} />
+                ))}
+              </datalist>
+            </label>
+            <label>
+              Urutan
+              <input
+                name="position"
+                type="number"
+                min="1"
+                max="9999"
+                required
+                value={draft.position || ""}
+                onChange={(e) => update({ position: Number(e.target.value) })}
+              />
+            </label>
+          </div>
+          <label>
+            {isWork ? "Deskripsi karya" : "Deskripsi jasa"}
+            <textarea
+              name="summary"
+              maxLength={300}
+              required
+              value={draft.summary}
+              onChange={(e) => update({ summary: e.target.value })}
+            />
+          </label>
+
+          {isWork ? (
+            <label>
+              Tautan proyek (opsional)
+              <input
+                type="url"
+                name="url"
+                value={draft.url}
+                placeholder="https://"
+                maxLength={1024}
+                onChange={(e) => update({ url: e.target.value })}
+              />
+              <span className="field-note">
+                Kosongkan untuk membuka gambar saat karya dipilih.
+              </span>
+            </label>
+          ) : (
+            <>
+              <label>
+                Pertanyaan untuk brief
+                <input
+                  name="prompt"
+                  required
+                  maxLength={100}
+                  value={draft.prompt}
+                  onChange={(e) => update({ prompt: e.target.value })}
+                />
+              </label>
+              <label>
+                Jenis harga
+                <select
+                  name="kind"
+                  value={kind}
+                  onChange={(e) => {
+                    setKind(e.target.value);
+                    update({ confirmed: false });
+                  }}
+                >
+                  <option value="fixed">Harga tetap</option>
+                  <option value="from">Mulai dari</option>
+                  <option value="range">Rentang harga</option>
+                </select>
+              </label>
+              <div className="price-fields">
+                <label>
+                  {kind === "fixed" ? "Harga (Rp)" : "Harga awal (Rp)"}
+                  <input
+                    name="min"
+                    type="number"
+                    min="1"
+                    max="999999999"
+                    required
+                    value={draft.min || ""}
+                    onChange={(e) =>
+                      update({ min: Number(e.target.value), confirmed: false })
+                    }
+                  />
+                </label>
+                {kind === "range" && (
+                  <label>
+                    Harga akhir (Rp)
+                    <input
+                      name="max"
+                      type="number"
+                      min={draft.min + 1}
+                      max="999999999"
+                      required
+                      value={draft.max || ""}
+                      onChange={(e) =>
+                        update({
+                          max: Number(e.target.value),
+                          confirmed: false,
+                        })
+                      }
+                    />
+                  </label>
+                )}
+              </div>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  name="confirmed"
+                  checked={draft.confirmed}
+                  onChange={(e) => update({ confirmed: e.target.checked })}
+                />
+                Saya sudah memeriksa tarif ini dan ingin menghapus label harga
+                contoh.
+              </label>
+            </>
+          )}
+          <div className="preview">
+            <small>Pratinjau {isWork ? "portofolio" : "katalog"}</small>
+            <h3>{draft.name || title + " baru"}</h3>
+            <p>{draft.summary}</p>
+            {!isWork && (
+              <strong>
+                {draft.confirmed ? "" : "Harga contoh · "}
+                {priceLabel({
+                  ...draft,
+                  max:
+                    kind === "fixed"
+                      ? draft.min
+                      : kind === "from"
+                        ? 0
+                        : draft.max,
+                })}
+              </strong>
+            )}
+          </div>
+          <label className="check">
+            <input
+              type="checkbox"
+              name="published"
+              checked={draft.published}
+              onChange={(e) => update({ published: e.target.checked })}
+            />
+            {isWork ? "Tampilkan di portofolio" : "Tampilkan di katalog jasa"}
+          </label>
+          <div className="save-row">
+            <button
+              className="cta"
+              disabled={pending || !draft.summary.trim() || !draft.name.trim()}
+            >
+              <Icon name="check" />
+              {pending ? "Menyimpan…" : "Simpan perubahan"}
+            </button>
+            {notice && <p role="status">{notice}</p>}
+            {error && (
+              <p role="alert" className="error">
+                {error}
+              </p>
+            )}
+          </div>
+        </fieldset>
+      </form>
+    </section>
+  );
+}

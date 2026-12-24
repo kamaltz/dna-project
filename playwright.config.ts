@@ -7,6 +7,7 @@ export default defineConfig({
     },
   },
   webServer: {
+    env: { DNA_DATA_DIR: ".dna/flows" },
     command: "npm start -- -H 127.0.0.1 -p 3123",
     port: 3123,
     reuseExistingServer: true,

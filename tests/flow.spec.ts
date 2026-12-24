@@ -10,20 +10,25 @@ for (const width of [390, 1440]) {
     ).toBeTruthy();
     await page.screenshot({ path: "test-results/home" + width + ".png" });
     await page.mouse.wheel(0, 480);
-    await page.getByText("Cari jasa", { exact: true }).click();
-    await page.getByText("Desain UI/UX", { exact: false }).first().click();
-    await page.getByRole("spinbutton").fill("75000");
-    await expect(page.getByText("Isi brief")).toBeDisabled();
-    await page.getByRole("radio").first().check();
-    await page.getByText("Isi brief").click();
+    await page.getByRole("link", { name: "Start a project" }).click();
+    await expect(page.getByRole("heading", { name: "Katalog jasa" })).toBeVisible();
+    await page.getByRole("slider", { name: "Geser bujet" }).fill("75000");
+    await expect(page.getByRole("heading", { name: "Konsultasi IT" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Desain UI/UX" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Order" }).click();
     await page.getByLabel("Nama").fill("Dena");
     await page.getByLabel("Kebutuhan").fill("Konsultasi jaringan");
-    await page.getByText("Tinjau pesan").click();
-    await expect(page.getByText(/Halo DNA Projects/)).toContainText(
+    await page.getByRole("button", { name: "Review order message" }).click();
+    await expect(page.locator(".message-handoff pre")).toContainText(
       "Konsultasi jaringan",
     );
-    await page.getByText(/Kembali/).click();
+    await page.getByRole("button", { name: "Edit brief" }).click();
     await expect(page.getByLabel("Nama")).toHaveValue("Dena");
+    await page.getByRole("button", { name: "Tutup" }).click();
+    await page.getByRole("button", { name: "Chat" }).click();
+    await expect(page.locator(".message-handoff pre")).toContainText(
+      "Konsultasi IT",
+    );
   });
 }
 test.describe.configure({ mode: "parallel" });

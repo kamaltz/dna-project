@@ -1,0 +1,272 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { activateAdmin, clearSession, requireAdmin, signIn } from "./lib/auth";
+import {
+  getSection,
+  updateSection,
+  getServices,
+  getWorks,
+  updateService,
+  updateWork,
+} from "./lib/store";
+import { icons, validLink, type Row } from "./lib/sections";
+import { randomUUID } from "node:crypto";
+import sharp from "sharp";
+
+export async function activate(_: string, form: FormData) {
+  const code = form.get("code");
+  const password = form.get("password");
+  if (
+    typeof password !== "string" ||
+    password.trim().length < 12 ||
+    password.length > 128
+  )
+    return "Gunakan 12–128 karakter untuk kata sandi.";
+  if (password !== form.get("confirm"))
+    return "Konfirmasi kata sandi tidak cocok.";
+  if (typeof code !== "string" || !(await activateAdmin(code.trim(), password)))
+    return "Kode tidak valid atau sudah digunakan. Periksa kode dan muat ulang halaman.";
+  const error = await signIn(password);
+  if (error) redirect("/login");
+  redirect("/dashboard");
+}
+
+export async function login(_: string, form: FormData) {
+  const password = form.get("password");
+  if (typeof password !== "string" || !password || password.length > 128)
+    return "Periksa kembali kata sandi.";
+  const error = await signIn(password);
+  if (error) return error;
+  redirect("/dashboard");
+}
+
+export async function logout() {
+  await clearSession();
+  redirect("/login");
+}
+
+function field(form: FormData, name: string) {
+  const value = form.get(name);
+  return typeof value === "string" ? value.trim() : "";
+}
+
+async function prepareImage(file: File, edge = 1920) {
+  if (file.size > 5 * 1024 * 1024) throw new Error("oversize");
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const allowed =
+    bytes.subarray(0, 3).toString("hex") === "ffd8ff" ||
+    bytes.subarray(0, 8).toString("hex") === "89504e470d0a1a0a" ||
+    (bytes.subarray(0, 4).toString() === "RIFF" &&
+      bytes.subarray(8, 12).toString() === "WEBP");
+  if (!allowed) throw new Error("format");
+  return sharp(bytes, { limitInputPixels: 25000000 })
+    .rotate()
+    .resize(edge, edge, { fit: "inside", withoutEnlargement: true })
+    .webp({ quality: 88 })
+    .toBuffer();
+}
+
+export async function saveSection(form: FormData) {
+  await requireAdmin();
+  const section = field(form, "type");
+  if (section !== "about" && section !== "contact")
+    return { error: "Bagian tidak valid." };
+  const current = getSection(section);
+  const conflict = {
+    error: "Konten sudah berubah. Muat ulang sebelum menyimpan.",
+  };
+  if (String(current.revision) !== field(form, "revision")) return conflict;
+  const title = field(form, "title"),
+    description = field(form, "description");
+  const count = Number(field(form, "count"));
+  if (!title || title.length > 90 || !description || description.length > 900)
+    return { error: "Isi judul dan deskripsi sesuai batas karakter." };
+  if (!Number.isInteger(count) || count < 1 || count > 6)
+    return { error: "Tambahkan 1–6 item." };
+  const rows: Row[] = [];
+  for (let i = 0; i < count; i++) {
+    const label = field(form, "label" + i),
+      detail = field(form, "detail" + i),
+      link = field(form, "link" + i);
+    const icon = field(form, "icon" + i) as Row["icon"];
+    if (
+      !label ||
+      label.length > 60 ||
+      !detail ||
+      detail.length > 160 ||
+      !Object.hasOwn(icons, icon)
+    )
+      return {
+        error: `Periksa nama, keterangan, dan ikon pada item ${i + 1}.`,
+      };
+    if (link.length > 1024 || !validLink(link))
+      return {
+        error: `Periksa tautan pada item ${i + 1}. Gunakan HTTPS, mailto:, tel:, whatsapp, /jasa atau /#karya.`,
+      };
+    const row: Row = { label, detail, link, icon };
+    const image = field(form, "image" + i);
+    if (image) {
+      if (current.rows.some((saved) => saved.image === image))
+        row.image = image;
+      else {
+        if (
+          image.length > 700000 ||
+          !/^data:image\/(jpeg|png|webp);base64,/.test(image)
+        )
+          return {
+            error: "Ikon harus berupa JPG, PNG, atau WebP hingga 512 KB.",
+          };
+        try {
+          const bytes = Buffer.from(image.split(",")[1], "base64");
+          if (bytes.length > 524288)
+            return { error: "Ukuran ikon maksimal 512 KB." };
+          const encoded = await prepareImage(
+            new File([new Uint8Array(bytes)], "icon"),
+            160,
+          );
+          row.image = "data:image/webp;base64," + encoded.toString("base64");
+        } catch {
+          return { error: `Gambar item ${i + 1} tidak dapat dibaca.` };
+        }
+      }
+    }
+    rows.push(row);
+  }
+  if (
+    !updateSection(section, {
+      title,
+      description,
+      rows,
+      revision: current.revision,
+    })
+  )
+    return conflict;
+  revalidatePath("/");
+  revalidatePath("/dashboard");
+  return { error: "" };
+}
+
+export async function saveContent(
+  form: FormData,
+): Promise<{ error: string; id?: string }> {
+  await requireAdmin();
+  const type = field(form, "type");
+  if (type !== "work" && type !== "service")
+    return { error: "Jenis konten tidak valid." };
+  const items = type === "work" ? getWorks() : getServices();
+  const id = field(form, "id");
+  const previous = items.find((item) => item.id === id);
+  const revision = Number(field(form, "revision"));
+  const conflict = {
+    error:
+      "Konten sudah berubah. Muat ulang halaman untuk melihat versi terbaru.",
+  };
+  if (
+    !form.has("id") ||
+    !form.has("revision") ||
+    (id ? previous?.revision !== revision : revision !== 0)
+  )
+    return conflict;
+
+  const name = field(form, "name"),
+    category = field(form, "category"),
+    summary = field(form, "summary");
+  const position = Number(field(form, "position"));
+  if (
+    !name ||
+    name.length > 80 ||
+    !category ||
+    category.length > 32 ||
+    category.toLowerCase() === "semua"
+  )
+    return {
+      error:
+        "Isi nama dan kategori. Nama kategori “Semua” khusus untuk filter.",
+    };
+  if (!summary || summary.length > 300)
+    return { error: "Isi deskripsi antara 1 dan 300 karakter." };
+  if (!Number.isInteger(position) || position < 1 || position > 9999)
+    return { error: "Nomor urut harus antara 1 dan 9999." };
+  const content = {
+    id: id || randomUUID(),
+    name,
+    category,
+    summary,
+    position,
+    revision,
+    published: form.get("published") === "on",
+  };
+  try {
+    if (type === "service") {
+      const kind = field(form, "kind"),
+        prompt = field(form, "prompt");
+      const min = Number(field(form, "min"));
+      const max =
+        kind === "range"
+          ? Number(field(form, "max"))
+          : kind === "fixed"
+            ? min
+            : 0;
+      if (!prompt || prompt.length > 100)
+        return { error: "Isi pertanyaan untuk brief, maksimal 100 karakter." };
+      if (
+        !["range", "fixed", "from"].includes(kind) ||
+        !Number.isSafeInteger(min) ||
+        min < 1 ||
+        min > 999999999 ||
+        !Number.isSafeInteger(max) ||
+        max > 999999999 ||
+        (kind === "range" && max <= min)
+      )
+        return {
+          error:
+            "Gunakan rupiah bulat antara 1 dan 999.999.999. Harga akhir harus lebih tinggi dari harga awal.",
+        };
+      if (
+        !updateService({
+          ...content,
+          prompt,
+          min,
+          max,
+          confirmed: form.get("confirmed") === "on",
+        })
+      )
+        return conflict;
+    } else {
+      const url = field(form, "url");
+      if (
+        url &&
+        (url.length > 1024 ||
+          !URL.canParse(url) ||
+          new URL(url).protocol !== "https:" ||
+          new URL(url).username ||
+          new URL(url).password)
+      )
+        return {
+          error: "Masukkan tautan proyek HTTPS yang valid atau kosongkan.",
+        };
+      const file = form.get("cover");
+      let cover: Buffer | null = null;
+      if (file instanceof File && file.size) {
+        try {
+          cover = await prepareImage(file);
+        } catch {
+          return {
+            error:
+              "Gambar gagal dibaca. Gunakan JPG, PNG, atau WebP maksimal 5 MB dan 25 megapiksel.",
+          };
+        }
+      }
+      if (!previous && !cover)
+        return { error: "Unggah gambar untuk karya baru." };
+      if (!updateWork({ ...content, url, image: "" }, cover)) return conflict;
+    }
+  } catch {
+    return { error: "Perubahan belum tersimpan. Coba lagi." };
+  }
+  revalidatePath(type === "work" ? "/" : "/jasa");
+  revalidatePath("/dashboard");
+  return { error: "", id: content.id };
+}
