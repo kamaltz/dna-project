@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Brand, Header, Icon } from "./ui";
 import { WhatsAppBubble } from "./whatsapp";
@@ -9,21 +9,31 @@ import { SectionView } from "./section-view";
 import type { Sections } from "./lib/sections";
 import type { Work } from "./lib/services";
 import type { Sculpture } from "./scene";
+import { runStory } from "./cinematic";
+import Portfolio from "./portfolio";
 import "./motion.css";
 
-function Hero() {
-  const hero = useRef<HTMLElement>(null);
+type HomeProps = {
+  works: Pick<Work, "id" | "name" | "category" | "summary" | "image">[];
+  sections: Sections;
+};
+
+export default function Home({ works, sections }: HomeProps) {
+  const root = useRef<HTMLElement>(null);
   const [game, setGame] = useState({ index: 0, playing: false });
   const [paused, setPaused] = useState(false);
-  const [scene, setScene] = useState<Sculpture | null>(null);
   const [reduced, setReduced] = useState(true);
-  useEffect(() => {
+  const [scene, setScene] = useState<Sculpture | null>(null);
+  const moving = !reduced && !paused;
+
+  useLayoutEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setReduced(media.matches);
     update();
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
+
   useEffect(() => {
     if (reduced) return;
     let active = true;
@@ -31,11 +41,11 @@ function Hero() {
     import("./scene")
       .then(({ start }) => {
         if (!active) return;
-        sculpture = start(hero.current!);
+        sculpture = start(root.current!);
         setScene(sculpture);
       })
       .catch(() => {
-        /* Keep the CSS animation if the device cannot start WebGL. */
+        /* The CSS fallback stays visible without WebGL. */
       });
     return () => {
       active = false;
@@ -43,213 +53,128 @@ function Hero() {
       setScene(null);
     };
   }, [reduced]);
-  const still = paused || game.playing || reduced;
+
   useEffect(() => {
-    scene?.pause(still);
+    scene?.pause(!moving || game.playing);
     scene?.select(game.index % 3);
-  }, [game, still, scene]);
-  useEffect(() => {
-    const el = hero.current!;
+    if (scene)
+      scene.travel(
+        Number(root.current?.style.getPropertyValue("--travel") || 0),
+      );
+  }, [scene, game, moving]);
+  const currentScene = useRef<Sculpture | null>(null);
+  useLayoutEffect(() => {
+    currentScene.current = scene;
+  }, [scene]);
+  useLayoutEffect(() => {
+    if (!moving) return;
+    return runStory(root.current!, (progress) =>
+      currentScene.current?.travel(progress),
+    );
+  }, [moving]);
 
-    let frame = 0;
-    function draw() {
-      frame = 0;
-      const p = still
-        ? 0
-        : Math.min(
-            1,
-            Math.max(0, -el.getBoundingClientRect().top / innerHeight),
-          );
-      scene?.travel(p);
-      el.style.setProperty("--travel", p.toFixed(4));
-      el.classList.toggle("past-controls", p > 0.18);
-      el.classList.toggle("past-headline", p > 0.48);
-    }
-    function scroll() {
-      if (!frame) frame = requestAnimationFrame(draw);
-    }
-    if (!still) window.addEventListener("scroll", scroll, { passive: true });
-    draw();
-    window.addEventListener("resize", scroll);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", scroll);
-      window.removeEventListener("resize", scroll);
-    };
-  }, [still, scene]);
-  return (
-    <section
-      ref={hero}
-      id="home"
-      data-still={still}
-      data-paused={paused}
-      aria-label="DNA Projects"
-    >
-      <div id="hero">
-        <div aria-hidden="true" className="orbit-field">
-          <div className="orbits">
-            <i />
-            <i />
-            <i />
-          </div>
-          <div className="satellite">
-            <i />
-          </div>
-          <div className="satellite">
-            <i />
-          </div>
-          <div className="satellite">
-            <i />
-          </div>
-          <div className="satellite">
-            <i />
-          </div>
-        </div>
-        <div className="wrap hero-layout">
-          <div className="headline">
-            <p className="eyebrow">Portfolio of Dena Kamal</p>
-            <h1>
-              DNA
-              <span
-                aria-hidden="true"
-                className="dna-knot"
-                style={{
-                  backgroundImage:
-                    "url(/sculpture-" + (game.index % 3) + ".webp)",
-                }}
-              >
-                <canvas />
-              </span>
-              <br />
-              Projects<span>.</span>
-            </h1>
-            <p className="hero-copy">
-              Desain antarmuka, pengembangan web, dan solusi IT untuk kebutuhan
-              digital Anda.
-            </p>
-            <div className="hero-actions">
-              <a className="cta" href="#karya">
-                Lihat karya <Icon name="downRight" />
-              </a>
-              <Link className="secondary-action" href="/jasa">
-                Jelajahi jasa <Icon name="upRight" />
-              </Link>
-            </div>
-          </div>
-          <Arcade onGame={setGame} />
-          <div className="hero-foot">
-            <a href="#profil" className="explore">
-              <span>
-                <Icon name="down" size={16} />
-              </span>
-              Scroll to explore
-            </a>
-            {!reduced && (
-              <button
-                className="motion-switch"
-                aria-pressed={paused}
-                onClick={() => setPaused((v) => !v)}
-              >
-                <span aria-hidden="true">{paused ? "▶" : "Ⅱ"}</span>
-                {paused ? "Aktifkan efek" : "Jeda efek"}
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export default function Home({
-  works,
-  sections,
-}: {
-  works: Pick<Work, "id" | "name" | "category" | "summary" | "image">[];
-  sections: Sections;
-}) {
-  const [filter, set] = useState("Semua");
   return (
     <>
       <Header />
-      <main>
-        <Hero />
-        <div className="skill-strip" aria-hidden="true">
-          <div>
-            {[0, 1].map((n) => (
-              <div key={n}>
-                {[
-                  "UI/UX Design",
-                  "Web Development",
-                  "IT Solutions",
-                  "Graphic Design",
-                  "DNA Arcade",
-                ].map((label) => (
-                  <span key={label}>
-                    {label}
-                    <b>✳</b>
-                  </span>
-                ))}
+      <main className="cinematic" data-motion={moving}>
+        <section
+          id="home"
+          ref={root}
+          aria-label="DNA Projects"
+          data-still={!moving || game.playing}
+        >
+          <div id="hero">
+            <div aria-hidden="true" className="orbit-field">
+              <div className="orbits">
+                <i />
+                <i />
+                <i />
               </div>
-            ))}
+              <div className="satellite">
+                <i />
+              </div>
+              <div className="satellite">
+                <i />
+              </div>
+              <div className="satellite">
+                <i />
+              </div>
+              <div className="satellite">
+                <i />
+              </div>
+            </div>
+            <div className="iris" aria-hidden="true">
+              <Threads />
+              <div className="echo">
+                <div className="orbit-line" />
+                <div className="orbit-line" />
+                <span>DNA</span>
+              </div>
+            </div>
+            <div className="wrap hero-layout">
+              <div className="headline">
+                <p className="eyebrow">Portfolio of Dena Kamal</p>
+                <h1>
+                  <span className="wordmark">DNA</span>
+                  <span aria-hidden="true" className="knot-seat">
+                    <span
+                      className="dna-knot"
+                      style={{
+                        backgroundImage:
+                          "url(/sculpture-" + (game.index % 3) + ".webp)",
+                      }}
+                    >
+                      <canvas />
+                    </span>
+                  </span>
+                  <br />
+                  <span className="wordmark">
+                    Projects<span>.</span>
+                  </span>
+                </h1>
+                <p className="hero-copy">
+                  Desain antarmuka, pengembangan web, dan solusi IT untuk
+                  kebutuhan digital Anda.
+                </p>
+                <div className="hero-actions">
+                  <a className="cta" href="#karya">
+                    Lihat karya <Icon name="downRight" />
+                  </a>
+                  <Link className="secondary-action" href="/jasa">
+                    Jelajahi jasa <Icon name="upRight" />
+                  </Link>
+                </div>
+              </div>
+              <Arcade onGame={setGame} />
+              <div className="hero-foot">
+                <a href="#profil" className="explore">
+                  <span>
+                    <Icon name="down" size={16} />
+                  </span>
+                  Scroll to explore
+                </a>
+                {!reduced && (
+                  <button
+                    className="motion-switch"
+                    aria-pressed={paused}
+                    onClick={() => setPaused((v) => !v)}
+                  >
+                    <span aria-hidden="true">{paused ? "▶" : "Ⅱ"}</span>
+                    {paused ? "Aktifkan efek" : "Jeda efek"}
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
-        </div>
+          <div className="story-space" aria-hidden="true" />
+        </section>
         <section id="profil">
           <Threads />
           <div className="wrap">
             <SectionView section="about" data={sections.about} />
           </div>
         </section>
-        <section id="karya" className="wrap">
-          <span className="eyebrow">Portfolio</span>
-          <div className="filter-row">
-            <h2>
-              Karya pilihan<span>.</span>
-            </h2>
-            <div className="filters">
-              {["Semua", ...new Set(works.map((w) => w.category))].map(
-                (name) => (
-                  <button
-                    key={name}
-                    aria-pressed={filter === name}
-                    onClick={() => set(name)}
-                  >
-                    {name}
-                  </button>
-                ),
-              )}
-            </div>
-          </div>
-          {!works.length && (
-            <p className="empty-catalog">Karya baru sedang disiapkan.</p>
-          )}
-          <div className="projects">
-            {works
-              .filter((w) => filter === "Semua" || w.category === filter)
-              .map(({ id, name, category, summary, image }, index) => (
-                <article key={id}>
-                  <Link
-                    href={"/portfolio/" + id}
-                    aria-label={"Lihat detail " + name}
-                  >
-                    <div className="project-art">
-                      <img loading="lazy" src={image} alt="" />
-                      <span className="folio-number">
-                        {String(index + 1).padStart(2, "0")} / {category}
-                      </span>
-                    </div>
-                    <h3>
-                      {name}
-                      <span>
-                        <Icon name="upRight" size={22} />
-                      </span>
-                    </h3>
-                    <p>{summary}</p>
-                  </Link>
-                </article>
-              ))}
-          </div>
-        </section>
+        <Portfolio works={works} moving={moving} />
       </main>
       <footer id="contact">
         <Threads />

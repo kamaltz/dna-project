@@ -1,4 +1,4 @@
-main:has(> .skill-strip) {
+.cinematic {
   overflow-x: clip;
 }
 #home #hero {
@@ -8,30 +8,49 @@ main:has(> .skill-strip) {
     linear-gradient(112deg, #fff 18%, #eef3ff 72%, #f6ebff);
   isolation: isolate;
 }
-.dna-knot {
+.knot-seat {
   display: inline-block;
   position: relative;
   width: 1.52em;
   height: 0.76em;
   vertical-align: baseline;
-  pointer-events: none;
-  background: center / 0 0 no-repeat;
 }
-.dna-knot::before,
-.dna-knot canvas {
+.headline h1 .wordmark {
+  display: inline-block;
+  margin: 0;
+  color: var(--ink);
+}
+.headline h1 .dna-knot {
   position: absolute;
   inset: 40% auto auto 55%;
-  translate: -50% -50%;
   width: 83%;
   aspect-ratio: 1;
-  height: auto;
+  margin: -41.5% 0 0 -41.5%;
+  pointer-events: none;
+  background: center/0 0 no-repeat;
+  z-index: 3;
+}
+.dna-knot::before,
+.dna-knot canvas,
+.dna-knot::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dna-knot::after {
+  content: "";
+  background: center/contain no-repeat url(/sculpture-2.webp);
+  opacity: var(--morph, 0);
 }
 .dna-knot::before {
   content: "";
   background: inherit;
   background-size: contain;
+  opacity: calc(1 - var(--morph, 0));
 }
-.rendered .dna-knot::before {
+.rendered .dna-knot::before,
+.rendered .dna-knot::after {
   display: none;
 }
 #home:not(.rendered) .dna-knot canvas {
@@ -208,34 +227,6 @@ main:has(> .skill-strip) {
 .motion-switch:hover span {
   background: white;
 }
-.skill-strip {
-  isolation: isolate;
-  position: relative;
-  overflow: clip;
-  background: #244ef8;
-  color: white;
-  font-weight: 600;
-  font-size: clamp(27px, 3.7vw, 72px);
-  letter-spacing: -0.045em;
-  padding: 0.28em 0;
-}
-.skill-strip div,
-.skill-strip span {
-  display: flex;
-  align-items: center;
-  width: max-content;
-  white-space: nowrap;
-}
-.skill-strip b {
-  font-size: 1.18em;
-  color: #bcff70;
-  font-weight: 400;
-  margin: 0 0.67em;
-  line-height: 1;
-}
-.skill-strip span:nth-child(even) b {
-  color: #ffc269;
-}
 @media (prefers-reduced-motion: no-preference) {
   #home:not(.rendered) .dna-knot::before {
     animation: knot-spin 7s linear infinite;
@@ -303,25 +294,8 @@ main:has(> .skill-strip) {
       transform: translateY(5px);
     }
   }
-  .skill-strip > div {
-    animation: ticker 24s linear infinite;
-  }
-  .skill-strip b {
-    animation: spin-star 4s linear infinite;
-  }
-  @keyframes ticker {
-    to {
-      transform: translateX(-50%);
-    }
-  }
-  @keyframes spin-star {
-    to {
-      transform: rotate(360deg);
-    }
-  }
   #home[data-still="true"] .dna-knot::before,
-  #home[data-still="true"] :is(.satellite i, .orbits i, .explore svg),
-  #home[data-still="true"] + .skill-strip :is(div, b) {
+  #home[data-still="true"] :is(.satellite i, .orbits i, .explore svg) {
     animation-play-state: paused !important;
   }
   #profil .threads path:nth-child(5n),
@@ -335,59 +309,6 @@ main:has(> .skill-strip) {
     to {
       stroke-dashoffset: -660;
     }
-  }
-  #home[data-paused="true"] ~ section *,
-  body:has(#home[data-paused="true"]) #contact * {
-    animation: none !important;
-  }
-  @supports (animation-timeline: view()) {
-    .skill-strip {
-      animation: ribbon linear both;
-      animation-timeline: view();
-      animation-range: cover;
-    }
-    @keyframes ribbon {
-      from {
-        transform: perspective(1100px) rotateX(-52deg) skewY(-5deg);
-      }
-      40%,
-      60% {
-        transform: none;
-      }
-      to {
-        transform: perspective(1100px) rotateX(52deg) skewY(5deg);
-      }
-    }
-    :is(#profil, #contact) .profile-row {
-      animation: deal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 34%;
-    }
-    @keyframes deal {
-      from {
-        transform: perspective(850px) translateX(16%) rotateY(-36deg)
-          rotateZ(6deg);
-        opacity: 0.5;
-      }
-      to {
-        transform: none;
-        opacity: 1;
-      }
-    }
-    #home[data-paused="true"] ~ :is(section, .skill-strip),
-    body:has(#home[data-paused="true"]) #contact {
-      animation: none !important;
-    }
-  }
-}
-@media (min-width: 761px) and (min-height: 701px) and (prefers-reduced-motion: no-preference) {
-  #home::after {
-    height: 28svh;
-  }
-  #hero .headline {
-    transform-origin: left center;
-    transform: perspective(980px) translateY(calc(var(--travel) * -24vh))
-      rotateY(calc(var(--travel) * -46deg));
   }
 }
 @media (max-width: 760px) {
@@ -433,5 +354,324 @@ main:has(> .skill-strip) {
   .satellite:nth-child(2),
   .satellite:nth-child(5) {
     display: none;
+  }
+}
+
+/* The dark stage stays under About until its first viewport has passed. */
+#home {
+  position: relative;
+}
+#hero {
+  position: relative;
+}
+.iris {
+  display: none;
+}
+.cinematic[data-motion="true"] {
+  --overlap: calc(100svh - var(--bar));
+  --journey: 128svh;
+}
+.cinematic[data-motion="true"] #hero {
+  position: sticky;
+  top: var(--hold, 0px);
+}
+.cinematic[data-motion="true"] .story-space {
+  height: calc(var(--overlap) + var(--journey));
+}
+.cinematic[data-motion="true"] .iris {
+  display: block;
+  position: absolute;
+  inset: auto 0 0;
+  height: 100%;
+  background: radial-gradient(
+    ellipse at 50% 53%,
+    #2743af 0%,
+    #101e55 37%,
+    #070e2c 75%
+  );
+  clip-path: circle(0% at 50% 52%);
+  overflow: clip;
+  isolation: isolate;
+  pointer-events: none;
+}
+.iris::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: radial-gradient(#8ba8ff87 1px, transparent 1px) 0 0 / 32px 32px;
+  mask-image: radial-gradient(ellipse, black, transparent 78%);
+}
+.iris .threads {
+  top: 6%;
+  opacity: 0.22;
+  color: #6fbcff;
+}
+.echo {
+  position: absolute;
+  inset: auto 0 0;
+  height: 100svh;
+  display: grid;
+  place-items: center;
+  padding-top: var(--bar);
+  color: transparent;
+  -webkit-text-stroke: 1.2px #97c9ff85;
+  font-weight: 760;
+  font-size: min(40vw, 60svh);
+  letter-spacing: -0.09em;
+  line-height: 0.84;
+}
+.echo span {
+  padding-right: 0.09em;
+}
+.orbit-line {
+  width: min(85vw, 127svh);
+  aspect-ratio: 2.9;
+  border: 1px solid #a7d7ff85;
+  border-radius: 50%;
+  position: absolute;
+  top: 54%;
+  left: 50%;
+  translate: -50% -50%;
+  rotate: -20deg;
+}
+.orbit-line:nth-child(2) {
+  rotate: 18deg;
+  width: min(99vw, 147svh);
+  border-color: #67a2ff70;
+}
+.orbit-line::before,
+.orbit-line::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: clamp(6px, 1vw, 15px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #d0ffee;
+  box-shadow: 0 0 24px #84eaff;
+  translate: -50% -50%;
+}
+.orbit-line::after {
+  left: 100%;
+  background: #ffb768;
+}
+.cinematic[data-motion="true"] #profil {
+  margin-top: calc(-1 * var(--overlap));
+  min-height: var(--overlap);
+  background: linear-gradient(transparent, #070e2c var(--overlap));
+  display: grid;
+  align-items: center;
+}
+.cinematic[data-motion="true"] #profil .wrap {
+  padding-block: clamp(48px, 6vw, 96px);
+}
+.cinematic[data-motion="true"] #profil .eyebrow {
+  min-height: clamp(70px, 7vw, 115px);
+  margin-bottom: 12px;
+}
+.cinematic[data-motion="true"] #profil .threads {
+  animation: none;
+}
+.cinematic[data-motion="false"]
+  :is(.satellite i, .orbits i, .explore svg, .dna-knot::before, .threads path),
+.cinematic[data-motion="false"] + #contact,
+.cinematic[data-motion="false"] + #contact * {
+  animation: none !important;
+}
+@media (max-width: 760px) {
+  .cinematic[data-motion="true"] {
+    --journey: 108svh;
+  }
+  .echo {
+    font-size: 43vw;
+  }
+  .orbit-line {
+    width: 107vw;
+    aspect-ratio: 2;
+  }
+  .orbit-line:nth-child(2) {
+    width: 119vw;
+  }
+  .cinematic[data-motion="true"] #profil .wrap {
+    padding-block: 34px 68px;
+  }
+}
+/* A normal horizontal scroller remains available for short screens and reduced motion. */
+.cinematic #karya {
+  padding: 0;
+  position: relative;
+}
+#karya[data-horizontal]::after {
+  content: "";
+  display: block;
+  height: var(--runway);
+}
+.folio-stage {
+  padding-block: clamp(24px, 4.4svh, 68px);
+}
+#karya[data-horizontal] .folio-stage {
+  position: sticky;
+  top: var(--bar);
+}
+.folio-top,
+.folio-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.folio-top {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.folio-top .eyebrow {
+  margin: 0;
+}
+.folio-controls {
+  font-size: 14px;
+  font-weight: 570;
+  font-variant-numeric: tabular-nums;
+}
+.folio-controls span {
+  margin-right: 10px;
+}
+.folio-controls button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: white;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.folio-controls button:hover:not(:disabled) {
+  background: var(--blue);
+  color: white;
+}
+#karya .filter-row {
+  margin-bottom: clamp(16px, 3svh, 40px);
+  align-items: center;
+}
+#karya h2 {
+  font-size: clamp(42px, min(5.2vw, 8svh), 88px);
+}
+.folio-window {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin-inline: -6px;
+  padding: 6px;
+}
+[data-horizontal] .folio-window {
+  overflow: clip;
+  scroll-snap-type: none;
+  touch-action: pan-y pinch-zoom;
+}
+#karya .projects {
+  display: flex;
+  gap: clamp(18px, 3vw, 48px);
+  position: relative;
+}
+#karya .projects article {
+  flex: none;
+  width: 65%;
+  scroll-snap-align: center;
+  transform: perspective(1400px) rotateY(var(--tilt, 0deg))
+    scale(var(--zoom, 1));
+  transform-origin: center;
+}
+#karya .projects article:only-child {
+  width: 100%;
+}
+.projects a {
+  border-radius: 22px;
+}
+#karya .project-art img {
+  height: clamp(240px, 43svh, 580px);
+  aspect-ratio: auto;
+}
+.folio-meter {
+  height: 3px;
+  border-radius: 4px;
+  background: var(--line);
+  margin-top: clamp(16px, 3svh, 34px);
+}
+.folio-meter span {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+  transition: transform 0.55s var(--ease);
+}
+@media (max-width: 950px) {
+  #karya .projects article {
+    width: 78%;
+  }
+  #karya .filter-row {
+    gap: 14px;
+  }
+  #karya .project-art img {
+    height: clamp(190px, min(66vw, 40svh), 400px);
+  }
+  #karya h2 {
+    font-size: clamp(36px, 9.9vw, 58px);
+  }
+  #karya h3 {
+    font-size: 24px;
+    margin: 10px 0 4px;
+  }
+  .folio-top {
+    margin-bottom: 10px;
+  }
+  .folio-stage {
+    padding-block: 26px;
+  }
+  .folio-controls {
+    gap: 6px;
+  }
+  .folio-controls span {
+    margin-right: 5px;
+  }
+  .folio-controls button {
+    width: 38px;
+  }
+}
+@media (max-width: 600px) {
+  #karya .projects article {
+    width: 88%;
+  }
+  #karya .filters {
+    gap: 5px;
+  }
+  #karya .filters button {
+    padding: 8px 11px;
+  }
+  .folio-meter {
+    margin-bottom: 18px;
+  }
+}
+@media (min-width: 951px) and (max-height: 750px) {
+  .folio-stage {
+    padding-block: 2.5svh;
+  }
+  #karya .project-art img {
+    height: max(220px, 38svh);
+  }
+}
+@media (max-width: 600px) and (max-height: 700px) {
+  .folio-stage {
+    padding-block: 16px;
+  }
+  #karya .project-art img {
+    height: max(164px, 28svh);
+  }
+  #karya .filter-row {
+    margin-bottom: 10px;
+    gap: 10px;
+  }
+  .folio-meter {
+    margin-top: 14px;
+    margin-right: 56px;
   }
 }

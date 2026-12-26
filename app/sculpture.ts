@@ -29,13 +29,15 @@ class Loop extends T.Curve<T.Vector3> {
   }
 }
 
-export function geometry(index: number) {
+const rings = 220,
+  sides = 48;
+function geometry(index: number) {
   const path = new Loop(index);
   const tube = new T.TubeGeometry(
     path,
-    220,
+    rings,
     index === 0 ? 0.78 : 0.84,
-    48,
+    sides,
     true,
   );
   tube.computeBoundingBox();
@@ -63,21 +65,60 @@ export function geometry(index: number) {
   return tube;
 }
 
+// Match corresponding rings before interpolating. The phase offsets minimise
+// opposing tangents so each section can be rotated without turning inside out.
+export function shapes() {
+  const loop = new Loop(2);
+  return [0, 1, 2].map((index) => {
+    const tube = geometry(index);
+    const phase = [15, 37, 0][index];
+    const count = tube.attributes.position.count;
+    const starts = new Float32Array(count * 3);
+    const ends = new Float32Array(count * 3);
+    const centers = new Float32Array(count * 3);
+    for (let i = 0; i <= rings; i++) {
+      const u = ((i + phase) % rings) / rings;
+      const to = loop.getTangentAt(u);
+      const center = loop.getPointAt(u);
+      for (let j = 0; j <= sides; j++) {
+        const off = (i * (sides + 1) + j) * 3;
+        tube.tangents[i].toArray(starts, off);
+        to.toArray(ends, off);
+        center.toArray(centers, off);
+      }
+    }
+    tube.setAttribute("startTangent", new T.BufferAttribute(starts, 3));
+    tube.setAttribute("endTangent", new T.BufferAttribute(ends, 3));
+    tube.setAttribute("endCenter", new T.BufferAttribute(centers, 3));
+    return tube;
+  });
+}
+
 // Analytic studio reflections avoid environment downloads and postprocessing passes.
 export function enamel() {
   return new T.ShaderMaterial({
+    uniforms: { morph: { value: 0 }, radius: { value: 0.78 } },
     vertexShader: `
       attribute float shade;
+      attribute vec3 startTangent, endTangent, endCenter;
+      uniform float morph,radius;
       varying vec3 N, V;
       varying float ao;
       void main(){
-        vec4 p = modelViewMatrix * vec4(position,1.);
+        vec3 tangentNow = normalize(mix(startTangent,endTangent,morph));
+        vec3 axis = cross(startTangent,tangentNow);
+        vec3 turn = cross(axis,normal);
+        vec3 n = normal + turn + cross(axis,turn)/(1. + dot(startTangent,tangentNow));
+        vec3 path=mix(position-normal*radius,endCenter,morph);
+        float tubeWidth = mix(radius,.84,morph) - .32*sin(3.141593*morph);
+        vec4 p = modelViewMatrix * vec4(path+n*tubeWidth,1.);
         V = -p.xyz;
-        N = normalMatrix * normal;
-        ao = shade;
+        N = normalMatrix * n;
+        ao = mix(shade,1.,morph*.7);
         gl_Position = projectionMatrix * p;
       }`,
     fragmentShader: `
+      uniform float morph;
       varying vec3 N, V;
       varying float ao;
       float band(float x, float w) { return exp(-x*x*w); }
@@ -96,6 +137,8 @@ export function enamel() {
         color += vec3(.7,.8,1.) * pow(max(0.,side),22.);
         color += vec3(.36,.62,1.) * band(r.x+.89,380.) * smoothstep(-.28,.62,r.z);
         color = mix(color, vec3(.84,.94,1.), .97*pow(edge,3.));
+        color += morph * (vec3(.26,.02,.38)*smoothstep(-.6,.55,n.x)
+          + vec3(.02,.52,.25)*smoothstep(.02,.9,r.y) + vec3(.04,.07,.18));
         color *= .28 + .72 * pow(ao,1.7);
         gl_FragColor = vec4(color,1.);
       }`,

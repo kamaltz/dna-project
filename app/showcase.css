@@ -95,17 +95,6 @@
 .projects {
   gap: 48px 26px;
 }
-@media (min-width: 951px) {
-  .projects article:nth-child(3n + 2) {
-    margin-top: 50px;
-  }
-  .projects article:only-child {
-    grid-column: span 2;
-  }
-  .projects article:only-child img {
-    aspect-ratio: 1.95;
-  }
-}
 .case-page {
   overflow: clip;
   overflow-wrap: anywhere;
@@ -369,7 +358,6 @@
     }
   }
   @supports (animation-timeline: view()) {
-    #profil,
     #contact {
       animation: open-stage linear both;
       animation-timeline: view();
@@ -399,7 +387,6 @@
         transform: translate(4%, -22%) skewY(-14deg) scaleY(1.3);
       }
     }
-    #profil .section-copy,
     #contact .section-copy {
       animation: letter-rise linear both;
       animation-timeline: --scene;
@@ -413,43 +400,6 @@
       to {
         transform: none;
         opacity: 1;
-      }
-    }
-    .projects article {
-      --tilt: 9deg;
-      animation: unfold linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 72%;
-    }
-    .projects article:nth-child(3n + 1) {
-      --tilt: -11deg;
-    }
-    .projects article:nth-child(3n + 2) {
-      --tilt: 3deg;
-      animation-range: entry 0% entry 76%;
-    }
-    @keyframes unfold {
-      from {
-        transform: perspective(1000px) rotateX(28deg) rotateZ(var(--tilt))
-          translateY(56px) scale(0.8);
-        opacity: 0.35;
-      }
-      to {
-        transform: none;
-        opacity: 1;
-      }
-    }
-    .projects .project-art {
-      animation: open-frame linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 72%;
-    }
-    @keyframes open-frame {
-      from {
-        clip-path: inset(0 22% round 50%);
-      }
-      to {
-        clip-path: inset(0 0 round 22px);
       }
     }
     .case-poster {

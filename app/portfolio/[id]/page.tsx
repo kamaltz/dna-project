@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { getWorks } from "../../lib/store";
 import { Header, Icon } from "../../ui";
 import Threads from "../../threads";
+import Poster from "../../poster";
 import { WhatsAppBubble } from "../../whatsapp";
 
 type Props = { params: Promise<{ id: string }> };
@@ -60,14 +61,7 @@ export default async function ProjectPage({ params }: Props) {
                   Jelajahi karya <Icon name="down" />
                 </a>
               </div>
-              <a
-                className="case-poster"
-                href="#detail"
-                aria-label={"Lihat detail " + name}
-              >
-                <img src={image} alt="" fetchPriority="high" />
-                <span aria-hidden="true">↘</span>
-              </a>
+              <Poster id={work.id} name={name} image={image} />
             </div>
           </div>
         </section>

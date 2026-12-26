@@ -326,10 +326,18 @@ export default function Arcade({
       render();
       schedule();
     }
+    const layout = board.closest<HTMLElement>(".hero-layout")!;
+    let onScreen = false;
+    function checkVisibility() {
+      visible = onScreen && !layout.inert;
+      visibility();
+    }
+    const covered = new MutationObserver(checkVisibility);
+    covered.observe(layout, { attributes: true, attributeFilter: ["inert"] });
     const observer = new IntersectionObserver(
       ([entry]) => {
-        visible = entry.intersectionRatio >= 0.55;
-        visibility();
+        onScreen = entry.intersectionRatio >= 0.55;
+        checkVisibility();
       },
       { threshold: [0, 0.55] },
     );
@@ -367,6 +375,7 @@ export default function Arcade({
       api.current = null;
       if (session?.mode === "playing") session.mode = "paused";
       size.disconnect();
+      covered.disconnect();
       observer.disconnect();
       document.removeEventListener("visibilitychange", visibility);
       motion.removeEventListener("change", motionChanged);

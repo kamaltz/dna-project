@@ -1,5 +1,5 @@
 import * as T from "three";
-import { enamel, geometry } from "./sculpture";
+import { enamel, shapes as buildShapes } from "./sculpture";
 
 export type Sculpture = {
   travel: (progress: number) => void;
@@ -21,7 +21,7 @@ export function start(root: HTMLElement): Sculpture | null {
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(38, 1, 0.1, 40);
   camera.position.z = 13.4;
-  const shapes = [geometry(0)];
+  const shapes = buildShapes();
   const mesh = new T.Mesh(shapes[0], enamel());
   scene.add(mesh);
 
@@ -40,10 +40,15 @@ export function start(root: HTMLElement): Sculpture | null {
     targetX = 0,
     targetY = 0;
   let lastSize = 0;
+  const enlarged = (p: number) => p > 0.14 && p < 0.92;
   function resize() {
+    // Render at the travel resolution only while the sculpture is enlarged.
+    const size = enlarged(progress)
+      ? Math.min(innerWidth * 0.94, innerHeight * 0.8, 850)
+      : Math.max(224, canvas.clientWidth);
     const pixels = Math.min(
-      580,
-      Math.round(canvas.clientWidth * Math.min(1.65, devicePixelRatio)),
+      920,
+      Math.ceil(size * Math.min(1.5, devicePixelRatio)),
     );
     if (pixels > 0 && pixels !== lastSize) {
       renderer.setSize(pixels, pixels, false);
@@ -80,23 +85,27 @@ export function start(root: HTMLElement): Sculpture | null {
       if (!paused) reveal = Math.max(0, reveal - dt * 5);
       if (paused || reveal === 0) {
         index = desired;
-        mesh.geometry = shapes[index] ??= geometry(index);
+        mesh.geometry = shapes[index];
+        mesh.material.uniforms.radius.value = index === 0 ? 0.78 : 0.84;
       }
     } else reveal = Math.min(1, reveal + dt * 3.8);
     if (paused) reveal = 1;
 
-    const p = progress;
     const t = elapsed;
+    const morph = T.MathUtils.smootherstep(progress, 0.23, 0.56);
+    mesh.material.uniforms.morph.value = morph;
+    const free = 1 - morph;
     mesh.rotation.set(
-      0.22 + 0.5 * Math.sin(t * 1.1) + y * 1.25 + p * 4.8,
-      -0.22 +
-        0.66 * Math.sin(t * 0.87) +
-        x * 1.4 -
-        p * 4.85 +
+      free * (0.22 + 0.5 * Math.sin(t * 1.1) + y * 1.25) +
+        morph * (0.15 * Math.sin(t * 1.4) + y * 0.46),
+      free * (-0.22 + 0.66 * Math.sin(t * 0.87) + x * 1.4) +
+        morph * (0.22 * Math.sin(t * 0.78) + x * 0.48) -
+        morph * 2 * Math.PI +
         (1 - reveal) * 1.2,
-      [-0.32, 0.22, 0.5][index] + 0.18 * Math.sin(t * 0.4) + t * 0.48 + p * 1.5,
+      free * ([-0.32, 0.22, 0.5][index] + 0.72 * Math.sin(t * 0.83)) +
+        morph * (-0.13 + 0.1 * Math.cos(t * 0.67)),
     );
-    mesh.position.y = 0.26 * Math.sin(t * 2.2);
+    mesh.position.y = (0.26 - 0.15 * morph) * Math.sin(t * 2.2);
     mesh.scale.setScalar(1 - Math.pow(1 - reveal, 3));
     renderer.render(scene, camera);
     if (!root.classList.contains("rendered")) root.classList.add("rendered");
@@ -123,6 +132,7 @@ export function start(root: HTMLElement): Sculpture | null {
   });
   const sizing = new ResizeObserver(resize);
   sizing.observe(canvas);
+  sizing.observe(root);
   observer.observe(canvas);
   document.addEventListener("visibilitychange", visibility);
   root.addEventListener("pointermove", move);
@@ -132,7 +142,10 @@ export function start(root: HTMLElement): Sculpture | null {
   resize();
   return {
     travel(value) {
+      const changeSize = enlarged(value) !== enlarged(progress);
       progress = value;
+      if (changeSize) resize();
+      else requestDraw();
     },
     select(next) {
       desired = next;

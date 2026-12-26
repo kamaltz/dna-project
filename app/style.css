@@ -238,8 +238,6 @@ nav a[aria-current]::after {
   width: 100%;
   z-index: 2;
   position: relative;
-  transform: translate3d(0, calc(var(--travel) * -25vh), 0);
-  opacity: clamp(0, 1 - var(--travel) * 2.15, 1);
 }
 .eyebrow,
 .explore,
@@ -296,15 +294,6 @@ nav a[aria-current]::after {
   left: 0;
   right: 0;
   z-index: 3;
-  opacity: clamp(0, 1 - var(--travel) * 6, 1);
-}
-.past-controls .hero-foot,
-.past-headline .headline {
-  pointer-events: none;
-}
-.hero-foot:has(:focus-visible),
-.headline:has(:focus-visible) {
-  opacity: 1;
 }
 .explore {
   gap: 12px;
@@ -321,16 +310,7 @@ nav a[aria-current]::after {
   border-radius: 50%;
 }
 @media (prefers-reduced-motion: no-preference) {
-  #home::after {
-    display: block;
-    content: "";
-    height: 16svh;
-  }
-  #hero {
-    position: sticky;
-    top: 0;
-  }
-  .headline > * {
+  .headline > :not(h1) {
     animation: enter 0.66s var(--ease) backwards;
   }
   .hero-copy,
@@ -1382,24 +1362,6 @@ textarea {
     padding: 18px;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .project-art img {
-      animation: drift linear both;
-      animation-timeline: view();
-      animation-range: entry 0% exit 100%;
-      scale: 1.14;
-    }
-    @keyframes drift {
-      from {
-        translate: 0 -5%;
-      }
-      to {
-        translate: 0 5%;
-      }
-    }
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1707,7 +1669,7 @@ textarea {
   background: white;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .screen {
+  .screen canvas {
     animation: swap-game 0.34s var(--ease);
   }
   @keyframes swap-game {
@@ -1717,28 +1679,7 @@ textarea {
     }
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .arcade:not([data-mode="playing"]) {
-    transform: perspective(1300px)
-      translate3d(calc(var(--travel) * -27%), calc(var(--travel) * 17vh), 0)
-      rotateY(calc(var(--travel) * -28deg)) rotateX(calc(var(--travel) * 14deg))
-      rotateZ(calc(var(--travel) * 4deg)) scale(calc(1 - var(--travel) * 0.15));
-  }
-}
 @media (max-width: 760px) {
-  #home::after {
-    display: none;
-  }
-  #hero {
-    position: relative;
-  }
-  .headline {
-    opacity: 1;
-    transform: none;
-  }
-  .past-headline .headline {
-    pointer-events: auto;
-  }
   .arcade {
     padding: 6px;
     border-radius: 23px;
@@ -1751,24 +1692,9 @@ textarea {
     min-height: 42px;
     opacity: 1;
   }
-  .past-controls .hero-foot {
-    pointer-events: auto;
-  }
   .explore {
     font-size: 10px;
     gap: 10px;
-  }
-  .arcade:not([data-mode="playing"]) {
-    transform: perspective(850px) translate3d(0, calc(var(--travel) * 4svh), 0)
-      rotateX(calc(var(--travel) * 17deg)) scale(calc(1 - var(--travel) * 0.11));
-  }
-}
-@media (max-height: 700px) {
-  #hero {
-    position: relative;
-  }
-  #home::after {
-    display: none;
   }
 }
 @media (max-height: 480px) and (orientation: landscape) {
@@ -1984,7 +1910,7 @@ a.profile-row:hover {
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .wrap > .section-content .section-items {
+    #contact .section-items {
       animation: rise linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 65%;
