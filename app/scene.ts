@@ -46,7 +46,7 @@ export function start(root: HTMLElement): Sculpture | null {
   function resize() {
     // Render at the travel resolution only while the sculpture is enlarged.
     const size = enlarged(progress)
-      ? Math.min(innerWidth * 0.94, innerHeight * 0.71, 800)
+      ? Math.min(innerWidth * 0.94, innerHeight * 0.76, 820)
       : Math.max(144, canvas.clientWidth);
     const pixels = Math.min(
       compact ? 420 : 760,
@@ -72,7 +72,9 @@ export function start(root: HTMLElement): Sculpture | null {
   }
   function draw(now: number) {
     frame = 0;
-    if (previous && now - previous < 32 && !paused) {
+    // The smaller docked loop keeps turning until it actually leaves the screen.
+    const interval = progress === 1 ? 40 : 32;
+    if (previous && now - previous < interval && !paused) {
       requestDraw();
       return;
     }
@@ -108,19 +110,19 @@ export function start(root: HTMLElement): Sculpture | null {
     const free = 1 - morph;
     mesh.rotation.set(
       free * (0.22 + 0.5 * Math.sin(t * 1.1) + y * 1.25) +
-        morph * (0.15 * Math.sin(t * 1.4) + y * 0.46),
+        morph * (0.32 * Math.sin(t * 1.4) + y * 0.46),
       free * (-0.22 + 0.66 * Math.sin(t * 0.87) + x * 1.4) +
-        morph * (0.22 * Math.sin(t * 0.78) + x * 0.48) -
+        morph * (0.46 * Math.sin(t * 0.98) + x * 0.48) -
         morph * 2 * Math.PI +
         (1 - reveal) * 1.2,
       free * ([-0.32, 0.22, 0.5][index] + 0.72 * Math.sin(t * 0.83)) +
-        morph * (-0.13 + 0.1 * Math.cos(t * 0.67)),
+        morph * (-0.13 + 0.21 * Math.cos(t * 0.81)),
     );
     mesh.position.y = (0.26 - 0.15 * morph) * Math.sin(t * 2.2);
     mesh.scale.setScalar(1 - Math.pow(1 - reveal, 3));
     renderer.render(scene, camera);
     if (!root.classList.contains("rendered")) root.classList.add("rendered");
-    if (!paused && progress < 1) requestDraw();
+    if (!paused) requestDraw();
   }
   function visibility() {
     if (!active || document.hidden || lost) {

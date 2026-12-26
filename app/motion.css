@@ -71,7 +71,9 @@
   top: 51%;
   width: min(82vw, 1400px);
   aspect-ratio: 1.35;
-  transform: translate(-50%, -50%) rotate(-28deg);
+  transform: translate3d(-50%, -50%, 0)
+    rotate(calc(-28deg + var(--travel) * 76deg))
+    scale(calc(1 + var(--travel) * 0.65));
 }
 .orbits i {
   position: absolute;
@@ -219,6 +221,28 @@
   background: white;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .orbits i:nth-child(2) {
+    animation: orbit-shift 9s ease-in-out infinite alternate;
+  }
+  @keyframes orbit-shift {
+    from {
+      transform: rotate(-15deg) scaleY(0.86);
+    }
+    to {
+      transform: rotate(27deg) scaleY(1.05);
+    }
+  }
+  #home:not(.rendered) .dna-knot::after {
+    animation: loop-drift 3.5s ease-in-out infinite alternate;
+  }
+  @keyframes loop-drift {
+    from {
+      transform: perspective(720px) rotateY(-22deg) rotate(-12deg);
+    }
+    to {
+      transform: perspective(720px) rotateY(22deg) rotate(10deg);
+    }
+  }
   #home:not(.rendered) .dna-knot::before {
     animation: knot-spin 7s linear infinite;
   }
@@ -268,7 +292,8 @@
     }
   }
   #home[data-still="true"] .dna-knot::before,
-  #home[data-still="true"] :is(.satellite i, .explore svg) {
+  #home[data-still="true"] .dna-knot::after,
+  #home[data-still="true"] :is(.satellite i, .orbits i, .explore svg) {
     animation-play-state: paused !important;
   }
 }
@@ -305,7 +330,7 @@
     width: 28px;
   }
 }
-@media (max-width: 430px) {
+@media (max-width: 375px) {
   .motion-switch {
     font-size: 0;
     gap: 0;
@@ -434,7 +459,18 @@
 .cinematic[data-motion="true"] #profil .threads {
   animation: none;
 }
-.cinematic[data-motion="false"] :is(.satellite i, .explore svg, .threads),
+.cinematic[data-motion="true"] .section-wave {
+  position: absolute;
+  inset: auto -4% -1px;
+  height: clamp(30px, 5.2vw, 82px);
+  background: var(--paper);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  pointer-events: none;
+  transform-origin: center bottom;
+}
+.cinematic[data-motion="false"]
+  :is(.satellite i, .orbits i, .explore svg, .threads),
+.cinematic[data-motion="false"] .dna-knot::after,
 .cinematic[data-motion="false"] .dna-knot::before,
 .cinematic[data-motion="false"] + #contact,
 .cinematic[data-motion="false"] + #contact * {
@@ -552,6 +588,11 @@
 #karya .project-art img {
   height: clamp(240px, 43svh, 580px);
   aspect-ratio: auto;
+}
+[data-horizontal] .project-art img {
+  transform-origin: center top;
+  translate: var(--pan, 0%) 0;
+  scale: 1.12;
 }
 .folio-meter {
   height: 3px;

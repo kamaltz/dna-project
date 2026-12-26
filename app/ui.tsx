@@ -106,8 +106,10 @@ export function Brand() {
 
 export function Header({
   section = "home",
+  onSection,
 }: {
   section?: "home" | "services" | "login" | "karya";
+  onSection?: (id: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string>(section);
@@ -154,6 +156,12 @@ export function Header({
             <Link
               key={key}
               href={url}
+              scroll={!onSection || !url.startsWith("/#")}
+              onNavigate={
+                onSection && url.startsWith("/#")
+                  ? () => onSection(key)
+                  : undefined
+              }
               aria-current={key === active ? "location" : undefined}
             >
               {label}

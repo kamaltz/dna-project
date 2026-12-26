@@ -43,6 +43,8 @@ Lalu buka `http://localhost:3000`. Tanpa nomor WhatsApp, tombol layanan tetap be
 
 ## DNA Arcade
 
+Gulir dari beranda atau pilih **About** untuk melihat simpul berubah menjadi simbol tak hingga. Saat simpul masih terlihat di About, gerakannya berlanjut. Pilih **Home** untuk melihat transisi balik. Jika perangkat mengaktifkan reduced motion, animasi awal tetap mati. Gunakan **Aktifkan efek** di bawah Arcade untuk mencoba animasi hingga halaman dimuat ulang, atau **Jeda efek** untuk menghentikannya.
+
 Cyber Stack tampil pertama. Pilih game dengan ikon, tombol panah di tepi layar, atau usap mendatar pada pratinjau. Lima game lainnya dimuat saat dipilih. Layar penuh tersedia jika didukung browser.
 
 | Game | Cara bermain |

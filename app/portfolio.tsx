@@ -134,6 +134,7 @@ export default function Portfolio({
           if (previous >= 0 && delta === gsap.utils.clamp(-1, 1, i - previous))
             return;
           card.style.setProperty("--tilt", String(delta * -10) + "deg");
+          card.style.setProperty("--pan", String(delta * -5) + "%");
           card.style.setProperty("--zoom", String(1 - Math.abs(delta) * 0.075));
         });
         previous = current;
@@ -156,6 +157,7 @@ export default function Portfolio({
         cards.forEach((card) => {
           card.style.removeProperty("--zoom");
           card.style.removeProperty("--tilt");
+          card.style.removeProperty("--pan");
         });
       };
     }

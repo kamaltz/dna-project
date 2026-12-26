@@ -8,7 +8,7 @@ import Threads from "./threads";
 import { SectionView } from "./section-view";
 import type { Sections } from "./lib/sections";
 import type { Sculpture } from "./scene";
-import { runStory } from "./cinematic";
+import { runStory, visitSection } from "./cinematic";
 import Portfolio, { type Tile } from "./portfolio";
 import "./motion.css";
 import "./chapters.css";
@@ -33,6 +33,22 @@ export default function Home({
   const [reduced, setReduced] = useState(true);
   const [scene, setScene] = useState<Sculpture | null>(null);
   const moving = !reduced && !paused;
+  const navigation = useRef<ReturnType<typeof visitSection>>(undefined);
+  function navigate(id: string) {
+    navigation.current?.kill();
+    navigation.current = visitSection(id);
+  }
+  function toggleMotion() {
+    if (!moving) {
+      // On a small screen the switch can be halfway down the viewport
+      // before sticky positioning starts. Keep it in view as we enable it.
+      const hero = root.current!.querySelector<HTMLElement>("#hero")!;
+      const start = Math.max(0, hero.offsetHeight - innerHeight);
+      if (scrollY > start) window.scrollTo({ top: start, behavior: "instant" });
+      setReduced(false);
+    }
+    setPaused(moving);
+  }
 
   useLayoutEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
@@ -106,12 +122,15 @@ export default function Home({
     );
     landing.current?.scrollIntoView({ behavior: "instant" });
     landing.current = null;
-    return cleanup;
+    return () => {
+      navigation.current?.kill();
+      cleanup();
+    };
   }, [moving]);
 
   return (
     <>
-      <Header />
+      <Header onSection={moving ? navigate : undefined} />
       <main className="cinematic" data-motion={moving}>
         <section
           id="home"
@@ -176,9 +195,14 @@ export default function Home({
                   kebutuhan digital Anda.
                 </p>
                 <div className="hero-actions">
-                  <a className="cta" href="#karya">
+                  <Link
+                    className="cta"
+                    href="/#karya"
+                    scroll={!moving}
+                    onNavigate={moving ? () => navigate("karya") : undefined}
+                  >
                     Lihat karya <Icon name="downRight" />
-                  </a>
+                  </Link>
                   <Link className="secondary-action" href="/jasa">
                     Jelajahi jasa <Icon name="upRight" />
                   </Link>
@@ -186,22 +210,25 @@ export default function Home({
               </div>
               <Arcade onGame={setGame} pausedPreview={!moving} />
               <div className="hero-foot">
-                <a href="#profil" className="explore">
+                <Link
+                  href="/#profil"
+                  className="explore"
+                  scroll={!moving}
+                  onNavigate={moving ? () => navigate("profil") : undefined}
+                >
                   <span>
                     <Icon name="down" size={16} />
                   </span>
                   Scroll to explore
-                </a>
-                {!reduced && (
-                  <button
-                    className="motion-switch"
-                    aria-pressed={paused}
-                    onClick={() => setPaused((v) => !v)}
-                  >
-                    <span aria-hidden="true">{paused ? "▶" : "Ⅱ"}</span>
-                    {paused ? "Aktifkan efek" : "Jeda efek"}
-                  </button>
-                )}
+                </Link>
+                <button
+                  className="motion-switch"
+                  title={moving ? "Jeda efek" : "Aktifkan efek"}
+                  onClick={toggleMotion}
+                >
+                  <span aria-hidden="true">{moving ? "Ⅱ" : "▶"}</span>
+                  {moving ? "Jeda efek" : "Aktifkan efek"}
+                </button>
               </div>
             </div>
           </div>
@@ -213,6 +240,7 @@ export default function Home({
             <SectionView section="about" data={sections.about} />
           </div>
           {processSection}
+          <div className="section-wave" aria-hidden="true" />
         </section>
         <Portfolio works={works} moving={moving} />
       </main>
@@ -223,9 +251,13 @@ export default function Home({
           {questions}
           <div className="credits">
             <Brand />
-            <a href="#home">
+            <Link
+              href="/#home"
+              scroll={!moving}
+              onNavigate={moving ? () => navigate("home") : undefined}
+            >
               <span>Kembali </span>ke atas ↑
-            </a>
+            </Link>
           </div>
         </div>
       </footer>

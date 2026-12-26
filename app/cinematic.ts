@@ -1,11 +1,33 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ScrollToPlugin } from "gsap/ScrollToPlugin";
+
+// Animate only explicit section links. Wheel, touch and keyboard scrolling
+// stay native and can interrupt the trip at any point.
+export function visitSection(id: string) {
+  const destination = document.getElementById(id);
+  if (!destination) return;
+  const bar = parseFloat(
+    getComputedStyle(document.documentElement).scrollPaddingTop,
+  );
+  const distance = Math.abs(destination.getBoundingClientRect().top - bar);
+  const about = document.getElementById("profil")!;
+  const acrossHero =
+    (id === "profil" && about.getBoundingClientRect().top > innerHeight) ||
+    (id === "home" && scrollY < about.offsetTop + innerHeight);
+  return gsap.to(window, {
+    scrollTo: { y: destination, offsetY: bar, autoKill: true },
+    duration: Math.min(distance / 650, acrossHero ? 2.35 : 1.12),
+    ease: "sine.inOut",
+    overwrite: "auto",
+  });
+}
 
 export function runStory(
   home: HTMLElement,
   render: (progress: number) => void,
 ) {
-  gsap.registerPlugin(ScrollTrigger);
+  gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
   const hero = home.querySelector<HTMLElement>("#hero")!;
   const layout = hero.querySelector<HTMLElement>(".hero-layout")!;
   const seat = hero.querySelector<HTMLElement>(".knot-seat")!;
@@ -46,7 +68,7 @@ export function runStory(
       to.top -
       about.getBoundingClientRect().top +
       to.height / 2;
-    peak = Math.min(box.width * 0.94, h * 0.71, 800) / knot.offsetWidth;
+    peak = Math.min(box.width * 0.94, h * 0.76, 820) / knot.offsetWidth;
     small = (to.height * 1.45) / knot.offsetWidth;
   }
   measure();
@@ -160,16 +182,49 @@ export function runStory(
       if (layout.inert !== covered) layout.inert = covered;
       render(p);
     }
+    // A single eased playhead controls both DOM and WebGL, even when a wheel
+    // sends large discrete scroll steps.
+    tl.eventCallback("onUpdate", () => position(tl.progress()));
     ScrollTrigger.create({
       trigger: home,
       start: () => "top+=" + overflow + " top",
       end: "bottom bottom",
       animation: tl,
-      scrub: true,
+      scrub: 0.34,
       onRefreshInit: measure,
       onRefresh: (self) => position(self.progress),
-      onUpdate: (self) => position(self.progress),
     });
+    const process = about.querySelector<HTMLElement>(".process")!;
+    gsap.fromTo(
+      process.querySelector(".blueprint"),
+      { yPercent: 12, rotation: -9 },
+      {
+        yPercent: -9,
+        rotation: 6,
+        ease: "none",
+        scrollTrigger: {
+          trigger: process.querySelector(".process-intro"),
+          start: "top bottom",
+          end: "bottom top",
+          scrub: true,
+        },
+      },
+    );
+    gsap.fromTo(
+      about.querySelector(".section-wave"),
+      { scaleY: 0.12, scaleX: 1.65 },
+      {
+        scaleY: 1,
+        scaleX: 1,
+        ease: "sine.inOut",
+        scrollTrigger: {
+          trigger: process,
+          start: "bottom bottom+=70",
+          end: "bottom 35%",
+          scrub: true,
+        },
+      },
+    );
   }, home);
   // Font loading, wrapped headings and dynamic arcade controls can move both anchors.
   const sizing = new ResizeObserver(() => ScrollTrigger.refresh(true));

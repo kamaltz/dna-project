@@ -77,6 +77,8 @@ for (const width of [390, 1440]) {
       const home = page.locator("#home");
       await expect(home).toHaveAttribute("data-still", "false");
       const knot = home.locator(".dna-knot");
+      const orbit = page.locator(".orbits");
+      const rest = await orbit.evaluate((el) => getComputedStyle(el).transform);
       const canvas = await knot.locator("canvas").elementHandle();
       const webgl = await page.evaluate(() =>
         Boolean(document.createElement("canvas").getContext("webgl2")),
@@ -91,6 +93,7 @@ for (const width of [390, 1440]) {
         end: document.querySelector("#home")!.clientHeight - innerHeight,
       }));
       await page.evaluate((y) => scrollTo(0, y), start + (end - start) * 0.55);
+      await expect(orbit).not.toHaveCSS("transform", rest);
       await expect
         .poll(async () => (await knot.boundingBox())!.width)
         .toBeGreaterThan(initial!.width * 2.5);
@@ -129,6 +132,67 @@ for (const width of [390, 1440]) {
       await expect(
         page.getByRole("button", { name: "Mulai main" }),
       ).toBeVisible();
+      await expect(orbit).toHaveCSS("transform", rest);
     },
   );
 }
+
+test("About memperlihatkan morph dan simpul tetap bergerak saat berhenti", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  // Count real WebGL draws. A visible but frozen canvas would also have .rendered.
+  await page.addInitScript(() => {
+    if (!window.WebGL2RenderingContext) return;
+    const proto = WebGL2RenderingContext.prototype;
+    const original = proto.drawElements;
+    proto.drawElements = function (...args) {
+      const canvas = this.canvas;
+      if (canvas instanceof HTMLCanvasElement && canvas.closest(".dna-knot")) {
+        canvas.dataset.frames = String(Number(canvas.dataset.frames || 0) + 1);
+      }
+      return original.apply(this, args);
+    };
+  });
+  await page.goto(site);
+  const knot = page.locator(".dna-knot");
+  const frames = async () =>
+    Number(await knot.locator("canvas").getAttribute("data-frames"));
+  const webgl = await page.evaluate(
+    () => !!document.createElement("canvas").getContext("webgl2"),
+  );
+  if (webgl) await expect.poll(frames).toBeGreaterThan(2);
+  await page.getByRole("link", { name: "About", exact: true }).click();
+  await expect
+    .poll(
+      () =>
+        knot.evaluate((el) => {
+          const amount = Number(
+            getComputedStyle(el).getPropertyValue("--morph"),
+          );
+          return amount > 0.08 && amount < 0.98;
+        }),
+      { intervals: [45] },
+    )
+    .toBe(true);
+  await expect(page.locator("#home")).toHaveCSS("--travel", "1.0000");
+  await expect(knot).toBeInViewport();
+  if (webgl) await expect.poll(frames).toBeGreaterThan((await frames()) + 3);
+  await page.getByRole("link", { name: "Home", exact: true }).click();
+  await expect(page.locator("#home")).toHaveCSS("--travel", "0.0000");
+  await expect(knot).toHaveCSS("--morph", "0.0000");
+});
+
+test("Gerakan tetap opsional saat reduced motion aktif", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(site);
+  const stage = page.locator("#hero");
+  await expect(stage).toHaveCSS("position", "relative");
+  await page.getByRole("button", { name: "Aktifkan efek" }).click();
+  await expect(stage).toHaveCSS("position", "sticky");
+  await page.getByRole("button", { name: "Jeda efek" }).click();
+  await expect(stage).toHaveCSS("position", "relative");
+  await page.reload();
+  await expect(stage).toHaveCSS("position", "relative");
+});
