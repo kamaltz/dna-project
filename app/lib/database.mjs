@@ -32,6 +32,14 @@ export function database() {
       attempts INTEGER DEFAULT 0, window_end INTEGER DEFAULT 0
     );
     CREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, expires INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS jobs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL, client TEXT NOT NULL, description TEXT NOT NULL,
+      price INTEGER NOT NULL CHECK(price > 0),
+      paid INTEGER NOT NULL CHECK(paid BETWEEN 0 AND price),
+      estimate TEXT NOT NULL, deadline TEXT NOT NULL, status TEXT NOT NULL,
+      issued TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 1
+    );
     CREATE TABLE IF NOT EXISTS sections (
       id TEXT PRIMARY KEY, data TEXT NOT NULL, revision INTEGER NOT NULL
     );

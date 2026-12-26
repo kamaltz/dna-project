@@ -67,9 +67,9 @@ const concepts: Work[] = [
     summary:
       "Konsep alur pemesanan di ponsel, dari memilih jasa hingga meninjau brief.",
     details:
-      "Brief Studio memecah proses pemesanan menjadi dua keputusan. Pengunjung menentukan layanan sesuai bujet terlebih dahulu, kemudian menjelaskan kebutuhan dan referensi visual untuk layanan yang dipilih.",
+      "Brief Studio memecah proses pemesanan menjadi dua keputusan. Pengunjung menentukan layanan sesuai budget terlebih dahulu, kemudian menjelaskan kebutuhan dan referensi visual untuk layanan yang dipilih.",
     approach:
-      "Nominal bujet dan pilihan jasa berada dalam satu kelompok. Pada layar berikutnya, label tetap terlihat di atas setiap kolom. Tombol oranye di bagian bawah memberi petunjuk yang konsisten tentang langkah selanjutnya.",
+      "Nominal budget dan pilihan jasa berada dalam satu kelompok. Pada layar berikutnya, label tetap terlihat di atas setiap kolom. Tombol oranye di bagian bawah memberi petunjuk yang konsisten tentang langkah selanjutnya.",
     caption:
       "Dua layar konsep untuk memilih layanan dan menyusun brief desain. Angka pada ilustrasi hanya contoh.",
   },

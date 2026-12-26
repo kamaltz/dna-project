@@ -3,24 +3,21 @@
 import { useEffect, useRef, useState } from "react";
 import { Header, Icon, ServiceIcon } from "../ui";
 import { priceLabel, rp, type Service } from "../lib/services";
-import { WhatsAppBubble, WhatsAppIcon, whatsappUrl } from "../whatsapp";
-import { Message, Payment, titles, type Step } from "./checkout";
+import { WhatsAppBubble } from "../whatsapp";
+import { Message } from "./checkout";
+
+const ceiling = 5_000_000;
+const titles = { brief: "Buat brief", review: "Tinjau pesanan" };
 
 export default function Catalog({ services }: { services: Service[] }) {
-  const ceiling = Math.max(
-    5000000,
-    ...services.map((s) => Math.ceil(s.min / 25000) * 25000),
-  );
-  const [budget, setBudget] = useState(() =>
-    Math.max(500000, ...services.map((s) => Math.ceil(s.min / 25000) * 25000)),
-  );
+  const [budget, setBudget] = useState(ceiling);
   const [category, setCategory] = useState("Semua");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mode, setMode] = useState<"order" | "chat" | null>(null);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [extra, setExtra] = useState("");
-  const [step, setStep] = useState<Step>("brief");
+  const [step, setStep] = useState<keyof typeof titles>("brief");
   const panelRef = useRef<HTMLDialogElement>(null);
   const selected = services.find((service) => service.id === selectedId);
   const candidates = services.filter(
@@ -34,14 +31,13 @@ export default function Catalog({ services }: { services: Service[] }) {
   const chatMessage = selected
     ? [
         `Halo DNA Projects! Saya tertarik dengan layanan ${selected.name}.`,
-        `Bujet maksimal saya ${rp(budget)}. Boleh minta informasi tentang cakupan layanan, estimasi biaya, dan jadwal yang tersedia?`,
+        `Budget maksimal saya ${rp(budget)}. Boleh minta informasi tentang cakupan layanan, estimasi biaya, dan jadwal yang tersedia?`,
         extra.trim(),
         "Terima kasih!",
       ]
         .filter(Boolean)
         .join("\n\n")
     : "";
-  const fixed = selected?.confirmed && selected.min === selected.max;
   const brief = selected
     ? [
         "Halo DNA Projects! Saya " + name.trim() + ".",
@@ -52,17 +48,11 @@ export default function Catalog({ services }: { services: Service[] }) {
         .filter(Boolean)
         .join("\n")
     : "";
-  const quote = whatsappUrl(
+  const orderMessage =
     brief +
-      "\nBujet maksimal saya " +
-      rp(budget) +
-      ". Mohon konfirmasi cakupan dan biaya sebelum saya membayar.",
-  );
-  const proofMessage =
-    brief +
-    "\n\nSaya sudah membayar melalui QRIS" +
-    (fixed ? " sebesar " + rp(selected.min) : " sesuai kesepakatan") +
-    ". Saya sertakan bukti transaksi. Mohon konfirmasi penerimaan dan jadwal pengerjaannya.";
+    "\nBudget maksimal saya " +
+    rp(budget) +
+    ". Mohon konfirmasi cakupan pekerjaan, jadwal, biaya, dan cara pembayaran melalui WhatsApp.";
   useEffect(() => {
     const dialog = panelRef.current;
     if (!dialog?.open || mode !== "order") return;
@@ -81,7 +71,9 @@ export default function Catalog({ services }: { services: Service[] }) {
   }
 
   function updateBudget(value: number) {
-    setBudget(Math.max(0, Math.min(ceiling, Math.floor(value) || 0)));
+    setBudget(
+      Math.max(0, Math.min(Number.MAX_SAFE_INTEGER, Math.floor(value) || 0)),
+    );
   }
   return (
     <>
@@ -97,14 +89,15 @@ export default function Catalog({ services }: { services: Service[] }) {
           </div>
           <div className="budget-panel sheet">
             <label className="budget-number">
-              Bujet maksimal
+              Budget maksimal
               <span className="budget-input-wrap">
                 <span>Rp</span>
                 <input
-                  aria-label="Bujet maksimal dalam rupiah"
+                  aria-label="Budget maksimal dalam rupiah"
                   type="number"
                   min="0"
-                  max={ceiling}
+                  max={Number.MAX_SAFE_INTEGER}
+                  aria-describedby="budget-help"
                   value={budget || ""}
                   placeholder="0"
                   onChange={(e) => updateBudget(Number(e.target.value))}
@@ -112,20 +105,23 @@ export default function Catalog({ services }: { services: Service[] }) {
               </span>
             </label>
             <input
-              aria-label="Geser bujet"
-              aria-valuetext={rp(budget)}
+              aria-label="Geser budget"
+              aria-valuetext={rp(Math.min(ceiling, budget))}
               className="budget-slider"
               type="range"
               min="0"
               max={ceiling}
               step="25000"
-              value={budget}
+              value={Math.min(ceiling, budget)}
               onChange={(e) => updateBudget(Number(e.target.value))}
             />
             <div className="budget-scale">
               <span>Rp0</span>
               <span>{rp(ceiling)}</span>
             </div>
+            <small id="budget-help">
+              Di atas Rp5 juta? Ketik nominal di kolom Rp.
+            </small>
           </div>
         </section>
         <div className="filter-row">
@@ -143,7 +139,7 @@ export default function Catalog({ services }: { services: Service[] }) {
             )}
           </div>
           <p aria-live="polite">
-            {visibleServices.length} jasa · Bujet {rp(budget)}
+            {visibleServices.length} jasa · Budget {rp(budget)}
           </p>
         </div>
         {visibleServices.length ? (
@@ -195,7 +191,7 @@ export default function Catalog({ services }: { services: Service[] }) {
         ) : (
           <p className="empty-catalog">
             {candidates.length
-              ? `Belum ada jasa di rentang ini. Geser bujet ke ${rp(Math.min(...candidates.map((s) => s.min)))} atau lebih.`
+              ? `Belum ada jasa di rentang ini. Atur budget ke ${rp(Math.min(...candidates.map((s) => s.min)))} atau lebih.`
               : "Belum ada jasa yang ditampilkan."}
           </p>
         )}
@@ -218,7 +214,7 @@ export default function Catalog({ services }: { services: Service[] }) {
                   {mode === "order"
                     ? "Order · 0" +
                       (Object.keys(titles).indexOf(step) + 1) +
-                      " / 04"
+                      " / 02"
                     : "Chat"}
                 </small>
                 <h2 id="order-title" tabIndex={-1}>
@@ -228,7 +224,7 @@ export default function Catalog({ services }: { services: Service[] }) {
                   {selected.name}
                   {mode === "order" &&
                     step === "brief" &&
-                    ` · Bujet maksimal ${rp(budget)}`}
+                    ` · Budget maksimal ${rp(budget)}`}
                 </p>
               </div>
               <button
@@ -278,8 +274,8 @@ export default function Catalog({ services }: { services: Service[] }) {
                   />
                 </label>
                 <p>
-                  Jangan tulis kata sandi, PIN, atau OTP. Tinjau brief dan
-                  nominal sebelum membayar via QRIS.
+                  Pembayaran diatur langsung di WhatsApp. Jangan tulis kata
+                  sandi, PIN, atau OTP.
                 </p>
                 <button
                   className="cta"
@@ -301,78 +297,19 @@ export default function Catalog({ services }: { services: Service[] }) {
                 </label>
                 <Message key={extra} text={chatMessage} />
               </div>
-            ) : step === "review" ? (
+            ) : (
               <div className="message-handoff">
-                <small>Ringkasan brief</small>
-                <pre>{brief}</pre>
-                <div className="order-total">
-                  <strong>
-                    {fixed
-                      ? "Total " + rp(selected.min)
-                      : "Sepakati nominal terlebih dahulu"}
-                  </strong>
-                  <p>
-                    {fixed
-                      ? "Pembayaran melalui QRIS DNA Projects."
-                      : (selected.confirmed
-                          ? "Tarif jasa ini bergantung pada cakupan pekerjaan."
-                          : "Harga katalog masih berupa contoh.") +
-                        " Gunakan nominal yang disepakati dengan DNA Projects. Bujet maksimal hanya untuk penyaringan."}
-                  </p>
-                  {!fixed && quote && (
-                    <a
-                      className="quiet"
-                      href={quote}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <WhatsAppIcon /> Tanyakan biaya di WhatsApp
-                    </a>
-                  )}
-                </div>
-                <div className="handoff-actions">
-                  {quote ? (
-                    <button
-                      type="button"
-                      className="cta"
-                      onClick={() => setStep("payment")}
-                    >
-                      {fixed
-                        ? "Lanjut ke QRIS"
-                        : "Nominal sudah disepakati, buka QRIS"}{" "}
-                      <Icon name="right" />
-                    </button>
-                  ) : (
-                    <p>
-                      Kontak WhatsApp belum tersedia. Pembayaran sementara
-                      dinonaktifkan.
-                    </p>
-                  )}
+                <p>
+                  {!selected.confirmed && "Harga katalog masih berupa contoh. "}
+                  Sepakati biaya dan pembayaran langsung di WhatsApp.
+                </p>
+                <Message text={orderMessage}>
                   <button
                     type="button"
                     className="text-action"
                     onClick={() => setStep("brief")}
                   >
                     Edit brief
-                  </button>
-                </div>
-                {!quote && <Message text={brief} />}
-              </div>
-            ) : step === "payment" ? (
-              <Payment
-                service={selected}
-                back={() => setStep("review")}
-                done={() => setStep("proof")}
-              />
-            ) : (
-              <div className="message-handoff">
-                <Message text={proofMessage} proof>
-                  <button
-                    type="button"
-                    className="text-action"
-                    onClick={() => setStep("payment")}
-                  >
-                    Kembali ke QRIS
                   </button>
                 </Message>
               </div>

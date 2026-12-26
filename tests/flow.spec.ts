@@ -14,7 +14,16 @@ for (const width of [390, 1440]) {
     await expect(
       page.getByRole("heading", { name: "Katalog jasa" }),
     ).toBeVisible();
-    await page.getByRole("slider", { name: "Geser bujet" }).fill("75000");
+    const budget = page.getByLabel("Budget maksimal dalam rupiah");
+    await expect(page.getByRole("slider")).toHaveAttribute("max", "5000000");
+    await budget.fill("7500000");
+    await expect(page.locator(".filter-row")).toContainText("Rp7.500.000");
+    await page.getByRole("button", { name: "Chat" }).first().click();
+    await expect(page.locator(".message-handoff pre")).toContainText(
+      "Rp7.500.000",
+    );
+    await page.getByRole("button", { name: "Tutup" }).click();
+    await page.getByRole("slider", { name: "Geser budget" }).fill("75000");
     await expect(
       page.getByRole("heading", { name: "Konsultasi IT" }),
     ).toBeVisible();
@@ -35,12 +44,6 @@ for (const width of [390, 1440]) {
     const panel = page.getByRole("dialog");
     await expect(panel).toContainText("Harga katalog masih berupa contoh");
     if (await panel.locator('a[href^="https://wa.me/"]').count()) {
-      await panel.getByRole("button", { name: /buka QRIS/i }).click();
-      await expect(panel.locator("img")).toHaveJSProperty("naturalWidth", 1136);
-      await expect(panel).not.toContainText("Rp75.000");
-      await panel.getByRole("button", { name: "Perbesar kode" }).click();
-      await expect(panel.locator(".qris-image")).toHaveClass(/zoomed/);
-      await panel.getByRole("button", { name: "Saya sudah bayar" }).click();
       const url = new URL(
         await panel
           .getByRole("link", { name: "Buka WhatsApp" })
@@ -53,17 +56,17 @@ for (const width of [390, 1440]) {
         "Konsultasi IT",
         "Konsultasi jaringan",
         "Wi-Fi ruang tamu",
-        "QRIS",
-        "bukti transaksi",
+        "Budget maksimal saya Rp75.000",
+        "cara pembayaran melalui WhatsApp",
       ])
         expect(message).toContain(line);
-      expect(message).not.toContain("Rp75.000");
+      expect(message).not.toContain("sudah membayar");
     } else {
-      await expect(panel).toContainText("Pembayaran sementara dinonaktifkan");
+      await expect(panel).toContainText("Nomor WhatsApp belum diatur");
     }
     await page.getByRole("button", { name: "Tutup" }).click();
     await page.getByRole("button", { name: "Chat" }).click();
-    await expect(page.locator(".qris-step")).toHaveCount(0);
+    await expect(panel.locator('input[type="file"]')).toHaveCount(0);
     await expect(page.locator(".message-handoff pre")).toContainText(
       "Konsultasi IT",
     );

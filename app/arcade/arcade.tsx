@@ -110,7 +110,11 @@ function command(id: string, action: Action, title?: string) {
   return arrows[action];
 }
 
-export default function Arcade() {
+export default function Arcade({
+  onGame,
+}: {
+  onGame: (game: { index: number; playing: boolean }) => void;
+}) {
   const [index, select] = useState(0);
   const [retry, setRetry] = useState(0);
   const [loading, load] = useState<"loading" | "ok" | "error">("loading");
@@ -164,6 +168,7 @@ export default function Arcade() {
   }, []);
   const mode = hud.mode,
     playing = mode === "playing";
+  useEffect(() => onGame({ index, playing }), [index, playing, onGame]);
   function change(i: number) {
     if (playing || i === index) return;
     const next = (i + games.length) % games.length;

@@ -1,0 +1,437 @@
+main:has(> .skill-strip) {
+  overflow-x: clip;
+}
+#home #hero {
+  background:
+    radial-gradient(ellipse 56% 62% at 85% 66%, #c6bbff 0%, transparent 96%),
+    radial-gradient(ellipse 52% 60% at 68% 23%, #b9e3ff 0%, transparent 92%),
+    linear-gradient(112deg, #fff 18%, #eef3ff 72%, #f6ebff);
+  isolation: isolate;
+}
+.dna-knot {
+  display: inline-block;
+  position: relative;
+  width: 1.52em;
+  height: 0.76em;
+  vertical-align: baseline;
+  pointer-events: none;
+  background: center / 0 0 no-repeat;
+}
+.dna-knot::before,
+.dna-knot canvas {
+  position: absolute;
+  inset: 40% auto auto 55%;
+  translate: -50% -50%;
+  width: 83%;
+  aspect-ratio: 1;
+  height: auto;
+}
+.dna-knot::before {
+  content: "";
+  background: inherit;
+  background-size: contain;
+}
+.rendered .dna-knot::before {
+  display: none;
+}
+#home:not(.rendered) .dna-knot canvas {
+  visibility: hidden;
+}
+.orbit-field {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: clip;
+}
+.orbit-field::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#3165d042 0.9px, transparent 1.25px) 0 0 / 19px
+    19px;
+  mask-image: linear-gradient(117deg, transparent 30%, black 60%, transparent);
+}
+.orbits {
+  position: absolute;
+  left: 73%;
+  top: 51%;
+  width: min(82vw, 1400px);
+  aspect-ratio: 1.35;
+  transform: translate(-50%, -50%) rotate(calc(-28deg + var(--travel) * 66deg))
+    scale(calc(1 + var(--travel) * 0.6));
+}
+.orbits i {
+  position: absolute;
+  inset: 3% 0;
+  border: 1px solid #fff;
+  border-radius: 100%;
+  box-shadow:
+    0 0 10px #4355ee17,
+    inset 0 0 15px #4355ee12;
+}
+.orbits i:nth-child(2) {
+  inset: 13% -8%;
+  border-color: #657fec52;
+  rotate: -18deg;
+}
+.orbits i:nth-child(3) {
+  inset: 6% 8%;
+  rotate: 50deg;
+  border-color: #fff9;
+}
+.orbits i::before,
+.orbits i::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  translate: -50% -50%;
+  width: 12px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 12px #4763fa88;
+}
+.orbits i::after {
+  left: 100%;
+  background: #4659ff;
+}
+.satellite {
+  position: absolute;
+  width: clamp(44px, 6vw, 106px);
+  aspect-ratio: 1;
+  left: 46%;
+  top: 18%;
+  --lift: -28vh;
+  transform: translate3d(0, calc(var(--travel) * var(--lift)), 0)
+    scale(calc(1 + var(--travel) * 1.6));
+}
+.satellite i {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 33% 20%,
+    #fff 0,
+    #fff2c7 6%,
+    #ffb231 24%,
+    #fa5312 54%,
+    #cf311b 69%,
+    #ff8739 77%,
+    #ffd388 84%
+  );
+  border-radius: 50%;
+  box-shadow:
+    inset 3px 6px 9px #ffffff75,
+    0 14px 25px #e4612729;
+}
+.satellite:nth-child(3) {
+  top: 76%;
+  left: 41%;
+  width: clamp(58px, 8.5vw, 150px);
+  --lift: -57vh;
+}
+.satellite:nth-child(3) i {
+  background: conic-gradient(
+    from 60deg,
+    #5723ee,
+    #bfaeff,
+    #6731ee,
+    #421aaa,
+    #cebcff,
+    #9772ff,
+    #5622ef
+  );
+  mask: radial-gradient(closest-side, transparent 47%, black 50%);
+  transform: rotate(-28deg) scaleY(0.69);
+}
+.satellite:nth-child(4) {
+  top: 23%;
+  left: 95%;
+  width: 8vw;
+  --lift: 26vh;
+}
+.satellite:nth-child(4) i {
+  background: radial-gradient(
+    circle at 25% 25%,
+    #fff 0%,
+    #77f9ff 10%,
+    #1586ff 38%,
+    #3242df 58%,
+    #101983 68%,
+    #646dff 79%
+  );
+  box-shadow:
+    inset 0 0 14px #c7eaff,
+    0 16px 32px #4336bd3d;
+}
+.satellite:nth-child(5) {
+  top: 87%;
+  left: 82%;
+  width: 4vw;
+  --lift: -64vh;
+}
+.satellite:nth-child(5) i {
+  inset: 12%;
+  border-radius: 24%;
+  background: linear-gradient(
+    140deg,
+    #e8fff9,
+    #46efcf 38%,
+    #08acbd 77%,
+    #10f1cf
+  );
+  box-shadow:
+    inset 2px 2px 8px #fff,
+    4px 7px #198fb3,
+    0 18px 22px #5043dd4d;
+  transform: rotate(24deg);
+}
+.motion-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  color: #243369;
+  font-size: 13px;
+  font-weight: 560;
+}
+.motion-switch span {
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  width: 33px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #8794b9;
+  background: #ffffff7d;
+}
+.motion-switch:hover span {
+  background: white;
+}
+.skill-strip {
+  isolation: isolate;
+  position: relative;
+  overflow: clip;
+  background: #244ef8;
+  color: white;
+  font-weight: 600;
+  font-size: clamp(27px, 3.7vw, 72px);
+  letter-spacing: -0.045em;
+  padding: 0.28em 0;
+}
+.skill-strip div,
+.skill-strip span {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  white-space: nowrap;
+}
+.skill-strip b {
+  font-size: 1.18em;
+  color: #bcff70;
+  font-weight: 400;
+  margin: 0 0.67em;
+  line-height: 1;
+}
+.skill-strip span:nth-child(even) b {
+  color: #ffc269;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #home:not(.rendered) .dna-knot::before {
+    animation: knot-spin 7s linear infinite;
+  }
+  @keyframes knot-spin {
+    0% {
+      transform: perspective(480px) rotateY(-20deg) rotate(0deg);
+    }
+    50% {
+      transform: perspective(480px) rotateY(38deg) rotate(180deg);
+    }
+    100% {
+      transform: perspective(480px) rotateY(-20deg) rotate(360deg);
+    }
+  }
+  .satellite i {
+    animation: float-around 4.2s ease-in-out infinite alternate;
+  }
+  .satellite:nth-child(3) i {
+    animation-duration: 3s;
+    animation-delay: -2s;
+  }
+  .satellite:nth-child(4) i {
+    animation-delay: -3s;
+  }
+  .satellite:nth-child(5) i {
+    animation-duration: 2.8s;
+  }
+  @keyframes float-around {
+    from {
+      translate: -14% 15%;
+      rotate: -28deg;
+    }
+    to {
+      translate: 12% -32%;
+      rotate: 44deg;
+    }
+  }
+  .orbits i {
+    animation: orbit-shift 10s ease-in-out infinite alternate;
+  }
+  .orbits i:nth-child(2) {
+    animation-delay: -6s;
+  }
+  .orbits i:nth-child(3) {
+    animation-duration: 8s;
+    animation-delay: -3s;
+  }
+  @keyframes orbit-shift {
+    from {
+      transform: rotate(-12deg) scaleY(0.84);
+    }
+    to {
+      transform: rotate(29deg) scaleY(1.08);
+    }
+  }
+  .explore svg {
+    animation: arrow-pulse 1s ease-in-out infinite alternate;
+  }
+  @keyframes arrow-pulse {
+    from {
+      transform: translateY(-4px);
+    }
+    to {
+      transform: translateY(5px);
+    }
+  }
+  .skill-strip > div {
+    animation: ticker 24s linear infinite;
+  }
+  .skill-strip b {
+    animation: spin-star 4s linear infinite;
+  }
+  @keyframes ticker {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes spin-star {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  #home[data-still="true"] .dna-knot::before,
+  #home[data-still="true"] :is(.satellite i, .orbits i, .explore svg),
+  #home[data-still="true"] + .skill-strip :is(div, b) {
+    animation-play-state: paused !important;
+  }
+  #profil .threads path:nth-child(5n),
+  #contact .threads path:nth-child(5n) {
+    stroke-dasharray: 60 270;
+    stroke-width: 3;
+    stroke: #b2eaff;
+    animation: trail 4s linear infinite;
+  }
+  @keyframes trail {
+    to {
+      stroke-dashoffset: -660;
+    }
+  }
+  #home[data-paused="true"] ~ section *,
+  body:has(#home[data-paused="true"]) #contact * {
+    animation: none !important;
+  }
+  @supports (animation-timeline: view()) {
+    .skill-strip {
+      animation: ribbon linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    @keyframes ribbon {
+      from {
+        transform: perspective(1100px) rotateX(-52deg) skewY(-5deg);
+      }
+      40%,
+      60% {
+        transform: none;
+      }
+      to {
+        transform: perspective(1100px) rotateX(52deg) skewY(5deg);
+      }
+    }
+    :is(#profil, #contact) .profile-row {
+      animation: deal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 34%;
+    }
+    @keyframes deal {
+      from {
+        transform: perspective(850px) translateX(16%) rotateY(-36deg)
+          rotateZ(6deg);
+        opacity: 0.5;
+      }
+      to {
+        transform: none;
+        opacity: 1;
+      }
+    }
+    #home[data-paused="true"] ~ :is(section, .skill-strip),
+    body:has(#home[data-paused="true"]) #contact {
+      animation: none !important;
+    }
+  }
+}
+@media (min-width: 761px) and (min-height: 701px) and (prefers-reduced-motion: no-preference) {
+  #home::after {
+    height: 28svh;
+  }
+  #hero .headline {
+    transform-origin: left center;
+    transform: perspective(980px) translateY(calc(var(--travel) * -24vh))
+      rotateY(calc(var(--travel) * -46deg));
+  }
+}
+@media (max-width: 760px) {
+  .orbits {
+    top: 67%;
+    left: 56%;
+    width: 137vw;
+  }
+  .satellite:nth-child(2) {
+    top: 16%;
+    left: 85%;
+    width: 9vw;
+  }
+  .satellite:nth-child(3) {
+    top: 39%;
+    left: 94%;
+    width: 16vw;
+  }
+  .satellite:nth-child(4) {
+    top: 49%;
+    left: -8%;
+    width: 16vw;
+  }
+  .satellite:nth-child(5) {
+    top: 85%;
+    left: 85%;
+    width: 10vw;
+  }
+  .motion-switch {
+    font-size: 12px;
+  }
+  .motion-switch span {
+    width: 28px;
+  }
+}
+@media (max-width: 430px) {
+  .motion-switch {
+    font-size: 0;
+    gap: 0;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .satellite:nth-child(2),
+  .satellite:nth-child(5) {
+    display: none;
+  }
+}

@@ -29,9 +29,14 @@ export default async function Dashboard() {
       </header>
       <main className="wrap portal dashboard">
         <span className="eyebrow">Admin dashboard</span>
-        <h1>
-          Kelola konten<span>.</span>
-        </h1>
+        <div className="dashboard-heading">
+          <h1>
+            Kelola konten<span>.</span>
+          </h1>
+          <Link className="cta" href="/dashboard/jobs">
+            Job &amp; invoice <Icon name="upRight" size={18} />
+          </Link>
+        </div>
         <Editor
           services={getServices()}
           works={getWorks()}

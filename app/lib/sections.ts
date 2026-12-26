@@ -63,7 +63,7 @@ export const defaults: Sections = {
   contact: {
     title: "Punya ide proyek?",
     description:
-      "Ceritakan apa yang ingin Anda buat, tenggat waktu, dan perkiraan bujetnya. Saya akan membantu menentukan langkah pertama.",
+      "Ceritakan apa yang ingin Anda buat, tenggat waktu, dan perkiraan budget Anda. Saya akan membantu menentukan langkah pertama.",
     rows: [
       ...(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.match(/^62[0-9]{8,13}$/)
         ? [

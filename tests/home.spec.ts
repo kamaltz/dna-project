@@ -40,3 +40,29 @@ test("Navigasi seluler, reduced motion, dan akses admin lewat URL", async ({
   await page.goto(site + "/dashboard");
   await expect(page).toHaveURL(site + "/login");
 });
+
+test("Efek mengikuti game dan scroll, serta dapat dihentikan", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(site);
+  const hero = page.locator("#home");
+  const knot = hero.locator(".dna-knot");
+  const ribbon = page.locator(".skill-strip > div");
+  await expect(hero).toHaveAttribute("data-still", "false");
+  await page.getByRole("button", { name: "Cool Snake" }).click();
+  await expect(knot).toHaveCSS("background-image", /sculpture-1\.webp/);
+  await page.getByRole("button", { name: "Jeda efek" }).click();
+  await expect(ribbon).toHaveCSS("animation-play-state", "paused");
+  await page.evaluate(() => window.scrollTo(0, 200));
+  await expect(hero).toHaveCSS("--travel", "0.0000");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.getByRole("button", { name: "Aktifkan efek" }).click();
+  await expect(ribbon).toHaveCSS("animation-play-state", "running");
+  await page.evaluate(() => window.scrollTo(0, 200));
+  await expect(hero).not.toHaveCSS("--travel", "0.0000");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(hero).toHaveCSS("--travel", "0.0000");
+  await expect(ribbon).toHaveCSS("animation-name", "none");
+  await expect(knot.locator("canvas")).toBeHidden();
+});

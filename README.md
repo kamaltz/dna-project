@@ -10,21 +10,19 @@ npm.cmd run dev
 
 Buka http://localhost:3000 dan /jasa. Isi `NEXT_PUBLIC_WHATSAPP_NUMBER` di `.env.local` dengan nomor tujuan bisnis Indonesia (62 diikuti nomor tanpa 0 awal, hanya digit). Restart dev atau build ulang setelah perubahan. Nomor ini tampil publik. Atur variabel yang sama saat build di hosting.
 
-Ikon WhatsApp di beranda dan katalog membuka pesan konsultasi umum. Tombol Chat pada kartu jasa menampilkan pratinjau berisi nama jasa, bujet, dan pertanyaan tambahan bila diisi. Teks diteruskan ke WhatsApp lewat URL saat tautan dibuka. Pengunjung menekan Kirim sendiri di WhatsApp. Brief hanya tersimpan di memori halaman sampai halaman dimuat ulang. Jika nomor kosong atau tidak valid, ikon disembunyikan, pembayaran dinonaktifkan dan pengunjung dapat menyalin pesan.
+Ikon WhatsApp di beranda dan katalog membuka pesan konsultasi umum. Tombol Chat pada kartu jasa menampilkan pratinjau berisi nama jasa, budget, dan pertanyaan tambahan bila diisi. Teks diteruskan ke WhatsApp lewat URL saat tautan dibuka. Pengunjung menekan Kirim sendiri di WhatsApp. Brief hanya tersimpan di memori halaman sampai halaman dimuat ulang. Jika nomor kosong atau tidak valid, ikon disembunyikan dan pengunjung dapat menyalin pesan.
 
-## Order dan QRIS
+## Order melalui WhatsApp
 
-1. Pilih satu jasa, isi brief, lalu tinjau pesanan. Tarif tetap yang dikonfirmasi admin tampil sebagai total. Untuk harga contoh, harga mulai dari, atau rentang harga, sepakati biaya secara terpisah sebelum membuka QRIS. Bujet pengunjung hanya dipakai untuk penyaringan dan diskusi.
-2. Pindai atau unduh QRIS DNA Projects. Gambar asli ada di `public/dna-projects-qris.jpg`. Tombol perbesar menggunakan posisi kode pada poster tersebut. Jika mengganti poster, periksa juga tampilan perbesaran di `.qris-image.zoomed`.
-3. Setelah membayar, pilih **Saya sudah bayar** dan tinjau brief. **Buka WhatsApp** mengisi teks. Lampirkan bukti di chat dan kirim. Pada perangkat yang mendukung berbagi file, opsi berbagi dari perangkat dapat meneruskan teks dan bukti JPG, PNG, WebP, atau PDF hingga 5 MB. Pilih WhatsApp serta kontak DNA Projects dan pastikan keduanya ikut terkirim.
-
-Website tidak menyimpan bukti maupun memverifikasi pembayaran. Pemilik perlu mencocokkan transaksi yang diterima dengan pesanan sebelum memulai pekerjaan.
+1. Geser budget sampai Rp5.000.000 atau ketik nominal yang lebih tinggi di kolom Rp. Daftar jasa memakai harga minimum dan kategori yang dipilih.
+2. Pilih **Order** untuk satu jasa. Isi nama, kebutuhan, dan keterangan tambahan sesuai jasa. Tinjau pesan dan pilih **Edit brief** bila perlu.
+3. Tekan **Buka WhatsApp** untuk meneruskan brief dan budget, lalu kirim sendiri di aplikasi WhatsApp. Sepakati cakupan, jadwal, harga akhir, dan pembayaran di chat. Harga contoh dan budget pengunjung tidak dijadikan tagihan.
 
 ## Struktur dasar web
 
 - `app/layout.tsx` adalah kerangka bersama: metadata halaman, bahasa dokumen, dan CSS global.
 - `app/page.tsx` mengambil karya, About, dan Contact. `app/home.tsx` menangani beranda, efek paralaks, dan filter kategori. `app/section-view.tsx` menampilkan konten profil di situs dan pratinjau dashboard.
-- `app/jasa/page.tsx` membaca katalog dari server. `app/jasa/catalog.tsx` menangani filter kategori dan bujet, satu jasa per order, brief, dan chat WhatsApp.
+- `app/jasa/page.tsx` membaca katalog dari server. `app/jasa/catalog.tsx` menangani filter kategori dan budget, satu jasa per order, brief, dan chat WhatsApp.
 - `app/login` dan `app/dashboard` menyediakan akses pemilik untuk mengelola konten. `app/karya/[id]` menyajikan sampul yang diunggah. Sampul draf hanya bisa dibuka admin.
 - `app/portfolio/[id]` menampilkan detail karya yang diterbitkan. Efek transisi dan tampilan studi kasus berada di `app/showcase.css` dan `app/threads.tsx`. Navigasi, konten, dan tautan tetap tersedia saat pengurangan gerakan aktif.
 - `app/style.css` mengatur tampilan responsif. Browser tetap memakai scroll native dan menghormati pengaturan reduced motion.
@@ -52,7 +50,7 @@ Cyber Stack tampil pertama. Pilih game dengan ikon, tombol panah di tepi layar, 
 | Orbit Escape | Gunakan ↑ untuk masuk, ↓ untuk keluar, atau ketuk orbit. Kumpulkan kristal dan hindari ranjau. |
 | Neon Rush | Gunakan ← → atau ketuk kiri dan kanan lintasan. Hindari blok merah dan ambil empat kristal untuk memperoleh perisai. |
 
-Tekan **Jeda** atau Esc sebelum berpindah game. Pilih kembali game yang dijeda dan tekan **Lanjutkan** untuk meneruskan sesi selama beranda belum ditutup atau dimuat ulang. Rekor tiap game disimpan di browser jika penyimpanan lokal tersedia. Pindah tab atau menggulir sebagian besar arena keluar layar menjeda permainan. Pengurangan gerakan menonaktifkan animasi pratinjau dan paralaks.
+Tekan **Jeda** atau Esc sebelum berpindah game. Pilih kembali game yang dijeda dan tekan **Lanjutkan** untuk meneruskan sesi selama beranda belum ditutup atau dimuat ulang. Rekor tiap game disimpan di browser jika penyimpanan lokal tersedia. Pindah tab atau menggulir sebagian besar arena keluar layar menjeda permainan. Pengurangan gerakan menonaktifkan animasi pratinjau dan paralaks. Di beranda, simpul 3D memakai Three.js yang dimuat terpisah dan gambar cadangan untuk perangkat tanpa WebGL. Simpul mengikuti gerakan pointer, scroll, dan pilihan game. Tombol **Jeda efek** menghentikan animasi dekoratif.
 
 ## Menyiapkan admin
 
@@ -85,6 +83,14 @@ Tautan menerima alamat HTTPS, `mailto:`, `tel:`, `/jasa`, `/#karya`, atau kata `
 
 Data admin, sesi, dan konten tersimpan di `.dna/catalog.sqlite`, di luar Git dan folder publik. Gunakan satu server Node.js 24 dengan disk persisten dan HTTPS untuk produksi. Cadangkan basis data secara privat. Jika berganti mesin, pindahkan juga basis datanya. Hosting dengan disk sementara membutuhkan penyimpanan persisten lain. Brief pengguna tidak disimpan di basis data.
 
+## Mengelola job dan invoice
+
+Masuk ke `/dashboard` lalu pilih **Job & invoice**. Di `/dashboard/jobs`, gunakan **Tambah job** setelah menyepakati pekerjaan dengan klien. Isi judul, nama klien, deskripsi untuk invoice, estimasi waktu, deadline proyek, tanggal invoice, harga, dan status. Hari ini mengikuti waktu Jakarta. Data job bersifat privat dan tersimpan di SQLite. Brief pengunjung tidak otomatis menjadi job.
+
+Gunakan **Edit job** untuk mencatat progres dan pembayaran secara manual. Pilih **Sebagian** dan masukkan total yang sudah diterima untuk mencatat uang muka. **Lunas** menandai seluruh harga sudah dibayar. Job yang dibatalkan tetap dapat ditemukan melalui filter dan tidak masuk ringkasan.
+
+Pilih **Invoice PDF** pada job tersimpan untuk mengunduh tagihan A4. Nomor invoice tetap sama untuk setiap job. PDF mengikuti data terakhir yang ditampilkan, termasuk pembayaran dan sisa tagihan. Unduh kembali setelah ada perubahan. File dibuat di browser dan tidak dikirim otomatis.
+
 ## Verifikasi produksi
 ```
 npm.cmd run build
@@ -96,6 +102,6 @@ npm.cmd start
 Server uji memakai port 3123 dan folder data terpisah `.dna/flows`. Variabel server `DNA_DATA_DIR` menentukan folder data jika menggunakan disk persisten lain. Gunakan folder privat yang sama pada proses server dan saat menyiapkan admin. Uji juga pada perangkat fisik, termasuk scroll balik, pengurangan gerakan, dan akses keyboard.
 
 ## Sebelum publikasi
-- Periksa gambar QRIS, nama penerima yang muncul saat dipindai, dan nomor tujuan WhatsApp.
+- Periksa nomor tujuan dan pratinjau pesan WhatsApp.
 - Verifikasi deskripsi dan harga di dashboard. Data awal di `app/lib/services.ts` merupakan contoh.
 - Ganti atau sembunyikan karya contoh melalui tab Portofolio. Gambar contoh bawaan di `public/` tetap merupakan aset publik.

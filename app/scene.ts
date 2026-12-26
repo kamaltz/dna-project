@@ -2,13 +2,14 @@ import * as T from "three";
 import { enamel, geometry } from "./sculpture";
 
 export type Sculpture = {
+  travel: (progress: number) => void;
   select: (index: number) => void;
   pause: (value: boolean) => void;
   dispose: () => void;
 };
 
 export function start(root: HTMLElement): Sculpture | null {
-  const canvas = root.querySelector("canvas")!;
+  const canvas = root.querySelector<HTMLCanvasElement>(".dna-knot canvas")!;
   const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
   if (!context) return null;
   const renderer = new T.WebGLRenderer({
@@ -19,7 +20,7 @@ export function start(root: HTMLElement): Sculpture | null {
   });
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(38, 1, 0.1, 40);
-  camera.position.z = 12.4;
+  camera.position.z = 13.4;
   const shapes = [geometry(0)];
   const mesh = new T.Mesh(shapes[0], enamel());
   scene.add(mesh);
@@ -38,38 +39,17 @@ export function start(root: HTMLElement): Sculpture | null {
     y = 0,
     targetX = 0,
     targetY = 0;
-  let lastSize = 0,
-    height = 1;
+  let lastSize = 0;
   function resize() {
-    height = root.clientHeight;
     const pixels = Math.min(
-      1250,
+      580,
       Math.round(canvas.clientWidth * Math.min(1.65, devicePixelRatio)),
     );
     if (pixels > 0 && pixels !== lastSize) {
       renderer.setSize(pixels, pixels, false);
       lastSize = pixels;
     }
-    scroll();
     requestDraw();
-  }
-  function scroll() {
-    const next = T.MathUtils.clamp(
-      -root.getBoundingClientRect().top / height,
-      0,
-      1,
-    );
-    if (progress === next) return;
-    progress = next;
-    if (!paused) {
-      positionLayers(progress);
-      requestDraw();
-    }
-  }
-  function positionLayers(p: number) {
-    root.style.setProperty("--travel", String(p));
-    root.classList.toggle("past-controls", p >= 1 / 6);
-    root.classList.toggle("past-headline", p >= 1 / 2.15);
   }
   function move(e: PointerEvent) {
     if (e.pointerType !== "mouse" || paused) return;
@@ -85,6 +65,10 @@ export function start(root: HTMLElement): Sculpture | null {
   }
   function draw(now: number) {
     frame = 0;
+    if (previous && now - previous < 1000 / 45 && !paused) {
+      requestDraw();
+      return;
+    }
     const dt = previous ? Math.min((now - previous) / 1000, 0.06) : 0;
     previous = now;
     if (!paused) {
@@ -101,21 +85,18 @@ export function start(root: HTMLElement): Sculpture | null {
     } else reveal = Math.min(1, reveal + dt * 3.8);
     if (paused) reveal = 1;
 
-    const p = paused ? 0 : progress;
+    const p = progress;
     const t = elapsed;
     mesh.rotation.set(
-      0.22 + 0.28 * Math.sin(t * 0.48) + y * 0.62 + p * 1.8,
+      0.22 + 0.5 * Math.sin(t * 1.1) + y * 1.25 + p * 4.8,
       -0.22 +
-        0.46 * Math.sin(t * 0.39) +
-        x * 0.76 -
-        p * 2.65 +
+        0.66 * Math.sin(t * 0.87) +
+        x * 1.4 -
+        p * 4.85 +
         (1 - reveal) * 1.2,
-      [-0.32, 0.22, 0.5][index] +
-        0.18 * Math.sin(t * 0.4) +
-        t * 0.065 +
-        p * 1.5,
+      [-0.32, 0.22, 0.5][index] + 0.18 * Math.sin(t * 0.4) + t * 0.48 + p * 1.5,
     );
-    mesh.position.y = 0.09 * Math.sin(t * 1.2);
+    mesh.position.y = 0.26 * Math.sin(t * 2.2);
     mesh.scale.setScalar(1 - Math.pow(1 - reveal, 3));
     renderer.render(scene, camera);
     if (!root.classList.contains("rendered")) root.classList.add("rendered");
@@ -142,24 +123,23 @@ export function start(root: HTMLElement): Sculpture | null {
   });
   const sizing = new ResizeObserver(resize);
   sizing.observe(canvas);
-  sizing.observe(root);
-  observer.observe(root);
+  observer.observe(canvas);
   document.addEventListener("visibilitychange", visibility);
-  window.addEventListener("scroll", scroll, { passive: true });
   root.addEventListener("pointermove", move);
   root.addEventListener("pointerleave", reset);
   canvas.addEventListener("webglcontextlost", contextLost);
   canvas.addEventListener("webglcontextrestored", restore);
   resize();
   return {
+    travel(value) {
+      progress = value;
+    },
     select(next) {
       desired = next;
       requestDraw();
     },
     pause(value) {
       paused = value;
-      root.classList.toggle("paused", paused);
-      positionLayers(paused ? 0 : progress);
       requestDraw();
     },
     dispose() {
@@ -167,18 +147,11 @@ export function start(root: HTMLElement): Sculpture | null {
       observer.disconnect();
       sizing.disconnect();
       document.removeEventListener("visibilitychange", visibility);
-      window.removeEventListener("scroll", scroll);
       root.removeEventListener("pointermove", move);
       root.removeEventListener("pointerleave", reset);
       canvas.removeEventListener("webglcontextlost", contextLost);
       canvas.removeEventListener("webglcontextrestored", restore);
-      root.classList.remove(
-        "rendered",
-        "paused",
-        "past-controls",
-        "past-headline",
-      );
-      root.style.removeProperty("--travel");
+      root.classList.remove("rendered");
       shapes.forEach((shape) => shape.dispose());
       mesh.material.dispose();
       renderer.dispose();

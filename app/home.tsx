@@ -8,21 +8,59 @@ import Threads from "./threads";
 import { SectionView } from "./section-view";
 import type { Sections } from "./lib/sections";
 import type { Work } from "./lib/services";
+import type { Sculpture } from "./scene";
+import "./motion.css";
 
 function Hero() {
   const hero = useRef<HTMLElement>(null);
+  const [game, setGame] = useState({ index: 0, playing: false });
+  const [paused, setPaused] = useState(false);
+  const [scene, setScene] = useState<Sculpture | null>(null);
+  const [reduced, setReduced] = useState(true);
+  useEffect(() => {
+    const media = matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  useEffect(() => {
+    if (reduced) return;
+    let active = true;
+    let sculpture: Sculpture | null = null;
+    import("./scene")
+      .then(({ start }) => {
+        if (!active) return;
+        sculpture = start(hero.current!);
+        setScene(sculpture);
+      })
+      .catch(() => {
+        /* Keep the CSS animation if the device cannot start WebGL. */
+      });
+    return () => {
+      active = false;
+      sculpture?.dispose();
+      setScene(null);
+    };
+  }, [reduced]);
+  const still = paused || game.playing || reduced;
+  useEffect(() => {
+    scene?.pause(still);
+    scene?.select(game.index % 3);
+  }, [game, still, scene]);
   useEffect(() => {
     const el = hero.current!;
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+
     let frame = 0;
     function draw() {
       frame = 0;
-      const p = motion.matches
+      const p = still
         ? 0
         : Math.min(
             1,
             Math.max(0, -el.getBoundingClientRect().top / innerHeight),
           );
+      scene?.travel(p);
       el.style.setProperty("--travel", p.toFixed(4));
       el.classList.toggle("past-controls", p > 0.18);
       el.classList.toggle("past-headline", p > 0.48);
@@ -30,30 +68,58 @@ function Hero() {
     function scroll() {
       if (!frame) frame = requestAnimationFrame(draw);
     }
-    function toggle() {
-      window.removeEventListener("scroll", scroll);
-      if (!motion.matches)
-        window.addEventListener("scroll", scroll, { passive: true });
-      draw();
-    }
-    toggle();
-    motion.addEventListener("change", toggle);
+    if (!still) window.addEventListener("scroll", scroll, { passive: true });
+    draw();
     window.addEventListener("resize", scroll);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", scroll);
       window.removeEventListener("resize", scroll);
-      motion.removeEventListener("change", toggle);
     };
-  }, []);
+  }, [still, scene]);
   return (
-    <section ref={hero} id="home" aria-label="DNA Projects">
+    <section
+      ref={hero}
+      id="home"
+      data-still={still}
+      data-paused={paused}
+      aria-label="DNA Projects"
+    >
       <div id="hero">
+        <div aria-hidden="true" className="orbit-field">
+          <div className="orbits">
+            <i />
+            <i />
+            <i />
+          </div>
+          <div className="satellite">
+            <i />
+          </div>
+          <div className="satellite">
+            <i />
+          </div>
+          <div className="satellite">
+            <i />
+          </div>
+          <div className="satellite">
+            <i />
+          </div>
+        </div>
         <div className="wrap hero-layout">
           <div className="headline">
             <p className="eyebrow">Portfolio of Dena Kamal</p>
             <h1>
               DNA
+              <span
+                aria-hidden="true"
+                className="dna-knot"
+                style={{
+                  backgroundImage:
+                    "url(/sculpture-" + (game.index % 3) + ".webp)",
+                }}
+              >
+                <canvas />
+              </span>
               <br />
               Projects<span>.</span>
             </h1>
@@ -70,7 +136,7 @@ function Hero() {
               </Link>
             </div>
           </div>
-          <Arcade />
+          <Arcade onGame={setGame} />
           <div className="hero-foot">
             <a href="#profil" className="explore">
               <span>
@@ -78,6 +144,16 @@ function Hero() {
               </span>
               Scroll to explore
             </a>
+            {!reduced && (
+              <button
+                className="motion-switch"
+                aria-pressed={paused}
+                onClick={() => setPaused((v) => !v)}
+              >
+                <span aria-hidden="true">{paused ? "▶" : "Ⅱ"}</span>
+                {paused ? "Aktifkan efek" : "Jeda efek"}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -98,6 +174,26 @@ export default function Home({
       <Header />
       <main>
         <Hero />
+        <div className="skill-strip" aria-hidden="true">
+          <div>
+            {[0, 1].map((n) => (
+              <div key={n}>
+                {[
+                  "UI/UX Design",
+                  "Web Development",
+                  "IT Solutions",
+                  "Graphic Design",
+                  "DNA Arcade",
+                ].map((label) => (
+                  <span key={label}>
+                    {label}
+                    <b>✳</b>
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
         <section id="profil">
           <Threads />
           <div className="wrap">

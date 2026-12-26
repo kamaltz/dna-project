@@ -755,9 +755,6 @@ textarea {
   overflow: auto;
   overflow-wrap: anywhere;
 }
-.order-panel[data-step="payment"] {
-  width: min(850px, 94%);
-}
 .order-panel-heading h2:focus {
   outline: none;
 }
@@ -771,119 +768,14 @@ textarea {
 .order-panel .cta svg {
   flex: none;
 }
-.order-total,
-.proof-note,
-.proof-share {
-  padding: 18px;
-  border-radius: 16px;
-  background: #f5f8ff;
-  border: 1px solid #d9e3fa;
-  margin: 18px 0;
-}
-.order-total p,
-.proof-note p,
-.proof-share p {
-  margin-top: 6px;
-}
-.order-total .quiet {
-  display: inline-flex;
-  color: var(--blue);
-  margin-top: 14px;
-}
-.order-total .quiet svg {
-  width: 20px;
-  height: 20px;
-}
-.order-total strong,
-.proof-note strong {
-  font-size: 18px;
-  letter-spacing: -0.025em;
-}
-.qris-step {
-  margin-top: 20px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  align-items: center;
-  gap: clamp(16px, 3vw, 42px);
-}
-.qris-visual {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-}
-.qris-image {
-  width: 100%;
-  max-width: 340px;
-  border-radius: 12px;
-  outline: 1px solid var(--line);
-  position: relative;
-  overflow: hidden;
-}
-.qris-image img {
-  width: 100%;
-  height: auto;
-}
-.qris-image.zoomed {
-  aspect-ratio: 1;
-}
-/* Keep the quiet zone around the code on the original 1136 × 1600 poster. */
-.qris-image.zoomed img {
-  position: absolute;
-  max-width: none;
-  width: 169%;
-  left: -34.5%;
-  top: -73.6%;
-}
-.qris-tools {
-  display: flex;
-  justify-content: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.qris-tools :is(a, button) {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 38px;
-  color: var(--blue);
-  font-size: 15px;
-  font-weight: 620;
-}
-.qris-guide .eyebrow {
-  margin: 0 0 10px;
-  font-size: 11px;
-}
-.qris-guide strong {
-  font-size: clamp(24px, 2.3vw, 32px);
-  line-height: 1.12;
-  letter-spacing: -0.04em;
-}
-.qris-guide p {
-  margin: 22px 0;
-  font-size: 15px;
-}
-.qris-guide .text-action {
+#budget-help {
   display: block;
-  margin-top: 16px;
+  color: var(--muted);
+  margin-top: 10px;
+  font-size: 13px;
 }
-.proof-share summary {
-  cursor: pointer;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-.proof-share label,
-.proof-share input {
-  display: block;
-  max-width: 100%;
-  font-size: 14px;
-  margin: 12px 0;
-}
-.proof-share input::file-selector-button {
-  padding: 10px;
-  border-radius: 10px;
-  background: #e3ebff;
-  color: #143dc9;
-  margin-right: 7px;
+.message-handoff > p:first-child {
+  margin-bottom: 14px;
 }
 @media (max-width: 700px) {
   .order-panel {
@@ -900,48 +792,21 @@ textarea {
     font-size: 14px;
     padding-inline: 15px;
   }
-  .qris-step {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-    margin-top: 12px;
-  }
-  .qris-visual {
-    gap: 4px;
-  }
-  .qris-image {
-    max-width: min(270px, 40dvh);
-  }
-  .qris-image.zoomed {
-    max-width: 340px;
-  }
-  .qris-tools {
-    gap: 12px;
-  }
-  .qris-tools :is(a, button) {
-    font-size: 13px;
-  }
-  .qris-guide .eyebrow {
-    margin-bottom: 3px;
-  }
-  .qris-guide p {
-    font-size: 14px;
-    margin: 8px 0 12px;
-  }
-  .qris-guide .cta {
-    width: 100%;
-  }
-  .qris-guide .text-action {
-    margin-inline: auto;
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .order-panel[open] > .message-handoff,
-  .order-panel[open] > .qris-step,
   .order-panel[open] > .order-form {
     animation: enter 0.32s var(--ease);
   }
 }
 
+.dashboard-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  justify-content: space-between;
+}
 .login-page {
   min-height: 100svh;
   padding: calc(var(--bar) + 40px) 22px 60px;
