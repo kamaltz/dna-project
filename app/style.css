@@ -74,8 +74,7 @@ p {
   position: fixed;
   z-index: 10;
   inset: 0 0 auto;
-  background: #f5f8ffda;
-  backdrop-filter: blur(22px);
+  background: #f5f8fff7;
   border-bottom: 1px solid #263f7712;
 }
 .bar,
@@ -1393,9 +1392,7 @@ textarea {
   border-radius: 30px;
   background: #fff;
   padding: 9px;
-  box-shadow:
-    0 24px 70px #3c46ba30,
-    0 3px 9px #1a278012;
+  box-shadow: 0 9px 24px #3546aa26;
   width: 100%;
   max-width: 680px;
   justify-self: end;
@@ -1519,8 +1516,7 @@ textarea {
   width: clamp(38px, 8cqw, 50px);
   aspect-ratio: 1;
   border: 1px solid #ffffff8a;
-  background: #09194763;
-  backdrop-filter: blur(10px);
+  background: #09194791;
 }
 .deck-prev {
   left: 3%;
@@ -1843,7 +1839,6 @@ textarea {
   border: 1px solid #fff;
   background: #ffffffbf;
   box-shadow: 0 14px 24px #243b8609;
-  backdrop-filter: blur(12px);
 }
 .about-content .profile-row {
   border-color: #bbcaff35;

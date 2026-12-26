@@ -1,5 +1,6 @@
 "use client";
 import { useLayoutEffect, useRef } from "react";
+import Cover from "./cover";
 
 let pending: { id: string; bounds: DOMRect; time: number } | null = null;
 
@@ -69,7 +70,7 @@ export default function Poster({
       href="#detail"
       aria-label={"Lihat detail " + name}
     >
-      <img src={image} alt="" fetchPriority="high" />
+      <Cover src={image} priority />
       <span aria-hidden="true">↘</span>
     </a>
   );

@@ -8,14 +8,17 @@ export default function Threads() {
       preserveAspectRatio="none"
       fill="none"
     >
-      {Array.from({ length: 38 }, (_, i) => (
-        <path
-          key={i}
-          d={`M -120 ${142 + i * 11} C 335 ${-212 + i * 18}, 460 ${880 - i * 13}, 805 ${365 - i * 3} S 1260 ${-220 + i * 24},1590 ${260 + i * 6}`}
-          stroke="currentColor"
-          strokeWidth={i % 7 === 0 ? 1.6 : 1}
-        />
-      ))}
+      {Array.from({ length: 20 }, (_, index) => {
+        const i = index * 2;
+        return (
+          <path
+            key={i}
+            d={`M -120 ${142 + i * 11} C 335 ${-212 + i * 18}, 460 ${880 - i * 13}, 805 ${365 - i * 3} S 1260 ${-220 + i * 24},1590 ${260 + i * 6}`}
+            stroke="currentColor"
+            strokeWidth={i % 7 === 0 ? 1.6 : 1}
+          />
+        );
+      })}
     </svg>
   );
 }

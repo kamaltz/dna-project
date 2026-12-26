@@ -112,10 +112,18 @@ function command(id: string, action: Action, title?: string) {
 
 export default function Arcade({
   onGame,
+  pausedPreview,
 }: {
   onGame: (game: { index: number; playing: boolean }) => void;
+  pausedPreview: boolean;
 }) {
   const [index, select] = useState(0);
+  const freezePreview = useRef(pausedPreview);
+  const refreshPreview = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    freezePreview.current = pausedPreview;
+    refreshPreview.current?.();
+  }, [pausedPreview]);
   const [retry, setRetry] = useState(0);
   const [loading, load] = useState<"loading" | "ok" | "error">("loading");
   const [hud, setHud] = useState({
@@ -249,7 +257,7 @@ export default function Arcade({
       if (frame || !session || !visible || document.hidden) return;
       if (
         session.mode === "playing" ||
-        (session.mode === "ready" && !motion.matches)
+        (session.mode === "ready" && !motion.matches && !freezePreview.current)
       )
         frame = requestAnimationFrame(loop);
     }
@@ -285,7 +293,7 @@ export default function Arcade({
     }
     function loop(now: number) {
       frame = 0;
-      if (session.mode === "ready" && now - last < 42) {
+      if (session.mode === "ready" && now - last < 60) {
         schedule();
         return;
       }
@@ -327,6 +335,7 @@ export default function Arcade({
       schedule();
     }
     const layout = board.closest<HTMLElement>(".hero-layout")!;
+    refreshPreview.current = schedule;
     let onScreen = false;
     function checkVisibility() {
       visible = onScreen && !layout.inert;
@@ -373,6 +382,7 @@ export default function Arcade({
       active = false;
       stop();
       api.current = null;
+      refreshPreview.current = null;
       if (session?.mode === "playing") session.mode = "paused";
       size.disconnect();
       covered.disconnect();

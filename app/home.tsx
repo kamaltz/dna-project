@@ -7,19 +7,27 @@ import Arcade from "./arcade/arcade";
 import Threads from "./threads";
 import { SectionView } from "./section-view";
 import type { Sections } from "./lib/sections";
-import type { Work } from "./lib/services";
 import type { Sculpture } from "./scene";
 import { runStory } from "./cinematic";
-import Portfolio from "./portfolio";
+import Portfolio, { type Tile } from "./portfolio";
 import "./motion.css";
+import "./chapters.css";
 
 type HomeProps = {
-  works: Pick<Work, "id" | "name" | "category" | "summary" | "image">[];
+  works: Tile[];
   sections: Sections;
+  processSection: React.ReactNode;
+  questions: React.ReactNode;
 };
 
-export default function Home({ works, sections }: HomeProps) {
+export default function Home({
+  works,
+  sections,
+  processSection,
+  questions,
+}: HomeProps) {
   const root = useRef<HTMLElement>(null);
+  const landing = useRef<HTMLElement | null>(null);
   const [game, setGame] = useState({ index: 0, playing: false });
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(true);
@@ -28,6 +36,20 @@ export default function Home({ works, sections }: HomeProps) {
 
   useLayoutEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
+    // Preserve a fragment reached before hydration when the story and gallery
+    // add their scroll distances. Leave restored positions and later scrolling alone.
+    if (!media.matches && /^#(profil|karya|contact)$/.test(location.hash)) {
+      const target = document.getElementById(location.hash.slice(1));
+      const top = parseFloat(
+        getComputedStyle(document.documentElement).scrollPaddingTop,
+      );
+      if (
+        target &&
+        (!scrollY || Math.abs(target.getBoundingClientRect().top - top) < 3)
+      ) {
+        landing.current = target;
+      }
+    }
     const update = () => setReduced(media.matches);
     update();
     media.addEventListener("change", update);
@@ -38,17 +60,28 @@ export default function Home({ works, sections }: HomeProps) {
     if (reduced) return;
     let active = true;
     let sculpture: Sculpture | null = null;
-    import("./scene")
-      .then(({ start }) => {
-        if (!active) return;
-        sculpture = start(root.current!);
-        setScene(sculpture);
-      })
-      .catch(() => {
-        /* The CSS fallback stays visible without WebGL. */
-      });
+    const home = root.current!;
+    // Direct portfolio/contact visits can skip Three.js until scrolling back.
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!active || !entry.isIntersecting) return;
+        observer.disconnect();
+        import("./scene")
+          .then(({ start }) => {
+            if (!active) return;
+            sculpture = start(home);
+            setScene(sculpture);
+          })
+          .catch(() => {
+            /* The CSS fallback stays visible without WebGL. */
+          });
+      },
+      { rootMargin: "160px" },
+    );
+    observer.observe(home);
     return () => {
       active = false;
+      observer.disconnect();
       sculpture?.dispose();
       setScene(null);
     };
@@ -68,9 +101,12 @@ export default function Home({ works, sections }: HomeProps) {
   }, [scene]);
   useLayoutEffect(() => {
     if (!moving) return;
-    return runStory(root.current!, (progress) =>
+    const cleanup = runStory(root.current!, (progress) =>
       currentScene.current?.travel(progress),
     );
+    landing.current?.scrollIntoView({ behavior: "instant" });
+    landing.current = null;
+    return cleanup;
   }, [moving]);
 
   return (
@@ -105,6 +141,9 @@ export default function Home({ works, sections }: HomeProps) {
             </div>
             <div className="iris" aria-hidden="true">
               <Threads />
+              <div className="scene-title">
+                Dari ide ke layar<span>.</span>
+              </div>
               <div className="echo">
                 <div className="orbit-line" />
                 <div className="orbit-line" />
@@ -145,7 +184,7 @@ export default function Home({ works, sections }: HomeProps) {
                   </Link>
                 </div>
               </div>
-              <Arcade onGame={setGame} />
+              <Arcade onGame={setGame} pausedPreview={!moving} />
               <div className="hero-foot">
                 <a href="#profil" className="explore">
                   <span>
@@ -170,9 +209,10 @@ export default function Home({ works, sections }: HomeProps) {
         </section>
         <section id="profil">
           <Threads />
-          <div className="wrap">
+          <div className="wrap bio">
             <SectionView section="about" data={sections.about} />
           </div>
+          {processSection}
         </section>
         <Portfolio works={works} moving={moving} />
       </main>
@@ -180,6 +220,7 @@ export default function Home({ works, sections }: HomeProps) {
         <Threads />
         <div className="wrap">
           <SectionView section="contact" data={sections.contact} />
+          {questions}
           <div className="credits">
             <Brand />
             <a href="#home">

@@ -23,6 +23,8 @@ Ikon WhatsApp di beranda dan katalog membuka pesan konsultasi umum. Tombol Chat 
 - `app/layout.tsx` adalah kerangka bersama: metadata halaman, bahasa dokumen, dan CSS global.
 - `app/page.tsx` mengambil karya, About, dan Contact. `app/home.tsx` menyusun beranda. `app/section-view.tsx` menampilkan konten profil di situs dan pratinjau dashboard.
 - `app/cinematic.ts` memakai GSAP ScrollTrigger untuk menyelaraskan transisi Hero ke About dengan posisi scroll. `app/scene.ts` dan `app/sculpture.ts` mengubah satu simpul 3D menjadi bentuk tak hingga di kanvas yang sama.
+- `app/chapters.tsx` menampilkan contoh proses pembuatan website dan FAQ dari server. Bagian **Di balik desain** mengikuti filter portofolio. Hingga tiga karya yang tersedia menampilkan kutipan pendek dari kolom pendekatan atau detail di dashboard.
+- `app/cover.tsx` memakai gambar responsif Next.js untuk karya bawaan. Sampul unggahan tetap dilayani oleh `/karya/[id]` agar pengecekan status publikasi berlaku saat gambar diminta.
 - `app/portfolio.tsx` menggeser galeri mengikuti scroll. Gunakan tombol panah, tombol arah ketika kartu mendapat fokus, atau usap mendatar. Saat layar terlalu pendek, efek dijeda, atau reduced motion aktif, galeri memakai scroll horizontal bawaan browser. `app/poster.tsx` menganimasikan sampul saat membuka detail.
 - `app/jasa/page.tsx` membaca katalog dari server. `app/jasa/catalog.tsx` menangani filter kategori dan budget, satu jasa per order, brief, dan chat WhatsApp.
 - `app/login` dan `app/dashboard` menyediakan akses pemilik untuk mengelola konten. `app/karya/[id]` menyajikan sampul yang diunggah. Sampul draf hanya bisa dibuka admin.

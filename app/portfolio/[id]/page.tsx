@@ -6,6 +6,7 @@ import { getWorks } from "../../lib/store";
 import { Header, Icon } from "../../ui";
 import Threads from "../../threads";
 import Poster from "../../poster";
+import Cover from "../../cover";
 import { WhatsAppBubble } from "../../whatsapp";
 
 type Props = { params: Promise<{ id: string }> };
@@ -96,7 +97,7 @@ export default async function ProjectPage({ params }: Props) {
           </div>
           <figure>
             <a href={image} target="_blank" rel="noopener noreferrer">
-              <img src={image} alt={caption || name} />
+              <Cover src={image} alt={caption || name} />
             </a>
             <figcaption>
               {caption && <p>{caption}</p>}

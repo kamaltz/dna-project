@@ -21,18 +21,19 @@
     radial-gradient(ellipse at 0 0, #152f63, transparent 65%), #06102f;
 }
 #profil .threads {
-  top: 12%;
-  height: 104%;
+  top: 0;
+  height: 100svh;
   opacity: 0.17;
 }
 #contact .threads {
+  height: min(85svh, 80%);
   color: #4e71fa;
   opacity: 0.11;
   top: -14%;
 }
 #profil .profile-row {
-  background: #101f4b99;
-  backdrop-filter: blur(18px);
+  background: #101f4bd9;
+  backdrop-filter: none;
 }
 #profil .profile-row:hover {
   background: #253d78dd;
@@ -60,7 +61,6 @@
   text-transform: uppercase;
   font-weight: 630;
   border-radius: 30px;
-  backdrop-filter: blur(8px);
 }
 .projects h3 {
   margin: 18px 0 7px;
@@ -361,7 +361,7 @@
     #contact {
       animation: open-stage linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 72%;
+      animation-range: entry 0% entry 42%;
     }
     @keyframes open-stage {
       from {

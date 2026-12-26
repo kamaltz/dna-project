@@ -2,12 +2,83 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Icon } from "./ui";
+import Cover from "./cover";
 import { ScrollTrigger, gsap } from "./cinematic";
 import { rememberPoster } from "./poster";
 import type { Work } from "./lib/services";
 
-type Tile = Pick<Work, "id" | "name" | "summary" | "category" | "image">;
+export type Tile = Pick<
+  Work,
+  "id" | "name" | "summary" | "category" | "image"
+> & { note: string };
 const number = (n: number) => String(n).padStart(2, "0");
+
+function DesignNotes({ items, moving }: { items: Tile[]; moving: boolean }) {
+  const [selected, setSelected] = useState(0);
+  const art = useRef<HTMLDivElement>(null);
+  const notes = items
+    .filter((item) => item.note && item.note !== item.summary)
+    .slice(0, 3);
+  const current = notes[selected] ?? notes[0];
+  if (!current) return null;
+  const url = "/portfolio/" + current.id;
+  function remember() {
+    if (art.current && moving) rememberPoster(current.id, art.current);
+  }
+  return (
+    <section className="notes wrap" aria-label="Catatan desain">
+      <div className="notes-copy">
+        <span className="eyebrow">Design notes</span>
+        <h3>
+          Di balik desain<span>.</span>
+        </h3>
+        {notes.length > 1 && (
+          <div
+            className="note-picker"
+            role="group"
+            aria-label="Pilih catatan karya"
+          >
+            {notes.map((note, i) => (
+              <button
+                key={note.id}
+                aria-pressed={note === current}
+                onClick={() => setSelected(i)}
+              >
+                {note.name}
+              </button>
+            ))}
+          </div>
+        )}
+        <div aria-live="polite">
+          {notes.length === 1 && <h4>{current.name}</h4>}
+          <p>{current.note}</p>
+        </div>
+        <Link className="note-link" href={url} onNavigate={remember}>
+          Baca cerita proyek <Icon name="upRight" />
+        </Link>
+      </div>
+      <div className="note-visual" data-tone={selected}>
+        <Link
+          href={url}
+          onNavigate={remember}
+          aria-label={"Buka studi kasus " + current.name}
+        >
+          <div className="note-window">
+            <div className="note-bar" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <span>{current.name}</span>
+            </div>
+            <div ref={art} className="note-image">
+              <Cover src={current.image} />
+            </div>
+          </div>
+        </Link>
+      </div>
+    </section>
+  );
+}
 
 export default function Portfolio({
   works,
@@ -52,15 +123,20 @@ export default function Portfolio({
       root.dataset.horizontal = "true";
       const shift = gsap.quickSetter(track, "x", "px");
       const cards = Array.from(track.children) as HTMLElement[];
+      let previous = -1;
       function draw(p: number) {
         shift(-distance * p);
         const current = p * (count - 1);
-        setActive(Math.round(current));
+        const next = Math.round(current);
+        if (next !== Math.round(previous)) setActive(next);
         cards.forEach((card, i) => {
           const delta = gsap.utils.clamp(-1, 1, i - current);
+          if (previous >= 0 && delta === gsap.utils.clamp(-1, 1, i - previous))
+            return;
           card.style.setProperty("--tilt", String(delta * -10) + "deg");
           card.style.setProperty("--zoom", String(1 - Math.abs(delta) * 0.075));
         });
+        previous = current;
       }
       const scroll = ScrollTrigger.create({
         trigger: root,
@@ -114,146 +190,147 @@ export default function Portfolio({
     }
   }
   return (
-    <section id="karya" ref={section} aria-label="Portfolio">
-      <div className="folio-stage wrap">
-        <div className="folio-top">
-          <span className="eyebrow">Portfolio</span>
+    <>
+      <section id="karya" ref={section} aria-label="Portfolio">
+        <div className="folio-stage wrap">
+          <div className="folio-top">
+            <span className="eyebrow">Portfolio</span>
+            {count > 1 && (
+              <div className="folio-controls">
+                <span>
+                  {number(active + 1)} / {number(count)}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Karya sebelumnya"
+                  disabled={!active}
+                  onClick={() => go(active - 1)}
+                >
+                  <Icon name="left" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Karya selanjutnya"
+                  disabled={active >= count - 1}
+                  onClick={() => go(active + 1)}
+                >
+                  <Icon name="right" />
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="filter-row">
+            <h2>
+              Karya pilihan<span>.</span>
+            </h2>
+            <div className="filters">
+              {["Semua", ...new Set(works.map((w) => w.category))].map(
+                (name) => (
+                  <button
+                    key={name}
+                    aria-pressed={name === filter}
+                    onClick={() => {
+                      if (filter === name) return;
+                      if (trigger.current && trigger.current.progress > 0)
+                        window.scrollTo({
+                          top: trigger.current.start,
+                          behavior: "instant",
+                        });
+                      setFilter(name);
+                    }}
+                  >
+                    {name}
+                  </button>
+                ),
+              )}
+            </div>
+          </div>
+          {!works.length && (
+            <p className="empty-catalog">Karya baru sedang disiapkan.</p>
+          )}
+          <div
+            className="folio-window"
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              if (!trigger.current && el.scrollWidth > el.clientWidth)
+                setActive(
+                  Math.round(
+                    (el.scrollLeft / (el.scrollWidth - el.clientWidth)) *
+                      (count - 1),
+                  ),
+                );
+            }}
+            onTouchStart={(e) => {
+              touch.current = e.touches[0].clientX;
+            }}
+            onTouchEnd={(e) => {
+              if (trigger.current && touch.current !== null) {
+                const dx = e.changedTouches[0].clientX - touch.current;
+                if (Math.abs(dx) > 54) go(active - Math.sign(dx));
+              }
+              touch.current = null;
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+                e.preventDefault();
+                const next = Math.min(
+                  count - 1,
+                  Math.max(0, active + (e.key === "ArrowRight" ? 1 : -1)),
+                );
+                section.current
+                  ?.querySelectorAll<HTMLElement>(".projects a")
+                  [next]?.focus({ preventScroll: true });
+              }
+            }}
+          >
+            <div className="projects">
+              {items.map(({ id, name, summary, category, image }, index) => (
+                <article key={id}>
+                  <Link
+                    href={"/portfolio/" + id}
+                    aria-label={"Lihat detail " + name}
+                    onFocus={(e) => {
+                      if (e.target.matches(":focus-visible")) go(index, true);
+                    }}
+                    onNavigate={() => {
+                      const art =
+                        section.current?.querySelectorAll<HTMLElement>(
+                          ".project-art",
+                        )[index];
+                      if (art && moving) rememberPoster(id, art);
+                    }}
+                  >
+                    <div className="project-art">
+                      <Cover src={image} wide={count === 1} />
+                      <span className="folio-number">
+                        {number(index + 1)} / {category}
+                      </span>
+                    </div>
+                    <h3>
+                      {name}
+                      <span>
+                        <Icon name="upRight" size={22} />
+                      </span>
+                    </h3>
+                    <p>{summary}</p>
+                  </Link>
+                </article>
+              ))}
+            </div>
+          </div>
           {count > 1 && (
-            <div className="folio-controls">
-              <span>
-                {number(active + 1)} / {number(count)}
-              </span>
-              <button
-                type="button"
-                aria-label="Karya sebelumnya"
-                disabled={!active}
-                onClick={() => go(active - 1)}
-              >
-                <Icon name="left" />
-              </button>
-              <button
-                type="button"
-                aria-label="Karya selanjutnya"
-                disabled={active >= count - 1}
-                onClick={() => go(active + 1)}
-              >
-                <Icon name="right" />
-              </button>
+            <div className="folio-meter" aria-hidden="true">
+              <span
+                style={{
+                  width: 100 / count + "%",
+                  transform: "translateX(" + active * 100 + "%)",
+                }}
+              />
             </div>
           )}
         </div>
-        <div className="filter-row">
-          <h2>
-            Karya pilihan<span>.</span>
-          </h2>
-          <div className="filters">
-            {["Semua", ...new Set(works.map((w) => w.category))].map((name) => (
-              <button
-                key={name}
-                aria-pressed={name === filter}
-                onClick={() => {
-                  if (filter === name) return;
-                  if (trigger.current && trigger.current.progress > 0)
-                    window.scrollTo({
-                      top: trigger.current.start,
-                      behavior: "instant",
-                    });
-                  setFilter(name);
-                }}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-        </div>
-        {!works.length && (
-          <p className="empty-catalog">Karya baru sedang disiapkan.</p>
-        )}
-        <div
-          className="folio-window"
-          onScroll={(e) => {
-            const el = e.currentTarget;
-            if (!trigger.current && el.scrollWidth > el.clientWidth)
-              setActive(
-                Math.round(
-                  (el.scrollLeft / (el.scrollWidth - el.clientWidth)) *
-                    (count - 1),
-                ),
-              );
-          }}
-          onTouchStart={(e) => {
-            touch.current = e.touches[0].clientX;
-          }}
-          onTouchEnd={(e) => {
-            if (trigger.current && touch.current !== null) {
-              const dx = e.changedTouches[0].clientX - touch.current;
-              if (Math.abs(dx) > 54) go(active - Math.sign(dx));
-            }
-            touch.current = null;
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-              e.preventDefault();
-              const next = Math.min(
-                count - 1,
-                Math.max(0, active + (e.key === "ArrowRight" ? 1 : -1)),
-              );
-              section.current
-                ?.querySelectorAll<HTMLElement>(".projects a")
-                [next]?.focus({ preventScroll: true });
-            }
-          }}
-        >
-          <div className="projects">
-            {items.map(({ id, name, summary, category, image }, index) => (
-              <article key={id}>
-                <Link
-                  href={"/portfolio/" + id}
-                  aria-label={"Lihat detail " + name}
-                  onFocus={(e) => {
-                    if (e.target.matches(":focus-visible")) go(index, true);
-                  }}
-                  onNavigate={() => {
-                    const art =
-                      section.current?.querySelectorAll<HTMLElement>(
-                        ".project-art",
-                      )[index];
-                    if (art && moving) rememberPoster(id, art);
-                  }}
-                >
-                  <div className="project-art">
-                    <img
-                      loading={index === 0 ? "eager" : "lazy"}
-                      src={image}
-                      alt=""
-                    />
-                    <span className="folio-number">
-                      {number(index + 1)} / {category}
-                    </span>
-                  </div>
-                  <h3>
-                    {name}
-                    <span>
-                      <Icon name="upRight" size={22} />
-                    </span>
-                  </h3>
-                  <p>{summary}</p>
-                </Link>
-              </article>
-            ))}
-          </div>
-        </div>
-        {count > 1 && (
-          <div className="folio-meter" aria-hidden="true">
-            <span
-              style={{
-                width: 100 / count + "%",
-                transform: "translateX(" + active * 100 + "%)",
-              }}
-            />
-          </div>
-        )}
-      </div>
-    </section>
+      </section>
+      <DesignNotes key={filter} items={items} moving={moving} />
+    </>
   );
 }

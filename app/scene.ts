@@ -40,15 +40,17 @@ export function start(root: HTMLElement): Sculpture | null {
     targetX = 0,
     targetY = 0;
   let lastSize = 0;
+  let slowFrames = 0;
+  let compact = false;
   const enlarged = (p: number) => p > 0.14 && p < 0.92;
   function resize() {
     // Render at the travel resolution only while the sculpture is enlarged.
     const size = enlarged(progress)
-      ? Math.min(innerWidth * 0.94, innerHeight * 0.8, 850)
-      : Math.max(224, canvas.clientWidth);
+      ? Math.min(innerWidth * 0.94, innerHeight * 0.71, 800)
+      : Math.max(144, canvas.clientWidth);
     const pixels = Math.min(
-      920,
-      Math.ceil(size * Math.min(1.5, devicePixelRatio)),
+      compact ? 420 : 760,
+      Math.ceil(size * (compact ? 0.82 : Math.min(1.4, devicePixelRatio))),
     );
     if (pixels > 0 && pixels !== lastSize) {
       renderer.setSize(pixels, pixels, false);
@@ -70,11 +72,20 @@ export function start(root: HTMLElement): Sculpture | null {
   }
   function draw(now: number) {
     frame = 0;
-    if (previous && now - previous < 1000 / 45 && !paused) {
+    if (previous && now - previous < 32 && !paused) {
       requestDraw();
       return;
     }
     const dt = previous ? Math.min((now - previous) / 1000, 0.06) : 0;
+    // Drop one resolution tier on sustained slow frames, without repeatedly
+    // reallocating the WebGL buffer as scroll speed changes.
+    if (!compact && !paused && enlarged(progress)) {
+      slowFrames = dt > 0.043 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+      if (slowFrames >= 5) {
+        compact = true;
+        resize();
+      }
+    }
     previous = now;
     if (!paused) {
       elapsed += dt;
@@ -109,7 +120,7 @@ export function start(root: HTMLElement): Sculpture | null {
     mesh.scale.setScalar(1 - Math.pow(1 - reveal, 3));
     renderer.render(scene, camera);
     if (!root.classList.contains("rendered")) root.classList.add("rendered");
-    if (!paused) requestDraw();
+    if (!paused && progress < 1) requestDraw();
   }
   function visibility() {
     if (!active || document.hidden || lost) {

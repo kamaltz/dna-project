@@ -38,7 +38,7 @@ export function runStory(
     originX = from.left - box.left + from.width * 0.55;
     originY = from.top - box.top + from.height * 0.4;
     centerX = box.width / 2;
-    centerY = overflow + (h + bar) / 2;
+    centerY = overflow + (h + bar) / 2 - h * 0.035;
     endX = to.right - box.left - to.height * 0.75;
     endY =
       overflow +
@@ -46,7 +46,7 @@ export function runStory(
       to.top -
       about.getBoundingClientRect().top +
       to.height / 2;
-    peak = Math.min(box.width * 0.94, h * 0.8, 850) / knot.offsetWidth;
+    peak = Math.min(box.width * 0.94, h * 0.71, 800) / knot.offsetWidth;
     small = (to.height * 1.45) / knot.offsetWidth;
   }
   measure();
@@ -107,6 +107,13 @@ export function runStory(
       )
       .to(".echo", { scale: 1.34, opacity: 0, duration: 0.22 }, 0.56)
       .fromTo(
+        ".scene-title",
+        { opacity: 0, yPercent: 40 },
+        { opacity: 1, yPercent: 0, duration: 0.12 },
+        0.37,
+      )
+      .to(".scene-title", { opacity: 0, yPercent: -40, duration: 0.09 }, 0.56)
+      .fromTo(
         ".iris .threads",
         { yPercent: 32, skewY: 18, scaleY: 0.52 },
         {
@@ -148,6 +155,7 @@ export function runStory(
         "translate3d(" + x + "px," + y + "px,0) scale(" + scale + ")";
       home.style.setProperty("--travel", p.toFixed(4));
       knot.style.setProperty("--morph", morph.toFixed(4));
+      knot.toggleAttribute("data-morphing", p > 0.08);
       const covered = p > 0.26;
       if (layout.inert !== covered) layout.inert = covered;
       render(p);
@@ -175,6 +183,7 @@ export function runStory(
     home.style.removeProperty("--travel");
     knot.style.removeProperty("transform");
     knot.style.removeProperty("--morph");
+    knot.removeAttribute("data-morphing");
     render(0);
   };
 }

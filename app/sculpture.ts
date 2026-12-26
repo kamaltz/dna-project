@@ -29,8 +29,8 @@ class Loop extends T.Curve<T.Vector3> {
   }
 }
 
-const rings = 220,
-  sides = 48;
+const rings = 168,
+  sides = 32;
 function geometry(index: number) {
   const path = new Loop(index);
   const tube = new T.TubeGeometry(
@@ -71,7 +71,7 @@ export function shapes() {
   const loop = new Loop(2);
   return [0, 1, 2].map((index) => {
     const tube = geometry(index);
-    const phase = [15, 37, 0][index];
+    const phase = [11, 28, 0][index];
     const count = tube.attributes.position.count;
     const starts = new Float32Array(count * 3);
     const ends = new Float32Array(count * 3);
