@@ -130,7 +130,10 @@ export default function Home({
 
   return (
     <>
-      <Header onSection={moving ? navigate : undefined} />
+      <Header
+        onSection={moving ? navigate : undefined}
+        still={!moving || game.playing}
+      />
       <main className="cinematic" data-motion={moving}>
         <section
           id="home"

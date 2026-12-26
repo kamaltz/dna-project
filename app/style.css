@@ -79,7 +79,6 @@ p {
 }
 .bar,
 .brand,
-nav,
 .bar-actions,
 .cta,
 .secondary-action,
@@ -126,10 +125,6 @@ nav,
   color: var(--blue);
   width: 1.62em;
 }
-nav {
-  gap: clamp(20px, 2.55vw, 42px);
-}
-nav a,
 .quiet,
 .cta,
 .secondary-action,
@@ -140,34 +135,16 @@ nav a,
   font-size: 15px;
   letter-spacing: -0.022em;
 }
-nav a {
-  position: relative;
-  color: #344059;
-  padding: 12px 0;
-}
-nav a[aria-current],
-nav a:hover,
 .quiet:hover,
 .explore:hover,
 .text-action:hover {
   color: var(--blue);
-}
-nav a[aria-current]::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 2px;
-  height: 2px;
-  background: currentColor;
-  border-radius: 4px;
 }
 .bar-actions {
   gap: clamp(18px, 2.15vw, 36px);
 }
 .quiet {
   gap: 8px;
-}
-.menu-button {
-  display: none;
 }
 .cta,
 .secondary-action,
@@ -1116,12 +1093,6 @@ textarea {
   .wrap {
     width: 90%;
   }
-  nav {
-    gap: 20px;
-  }
-  nav a {
-    font-size: 14px;
-  }
   .hero-layout {
     min-height: max(680px, 100svh);
   }
@@ -1144,34 +1115,6 @@ textarea {
   }
 }
 @media (max-width: 950px) {
-  .menu-button {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-  }
-  nav {
-    display: none;
-  }
-  nav.expanded {
-    display: grid;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    background: #f9fbff;
-    box-shadow: 0 25px 32px #17377a1c;
-    padding: 12px 5% 24px;
-    gap: 0;
-  }
-  nav a {
-    font-size: 16px;
-    padding: 14px 0;
-    border-top: 1px solid var(--line);
-  }
-  nav a[aria-current]::after {
-    display: none;
-  }
   .catalog-intro {
     grid-template-columns: 1fr;
     gap: 26px;
@@ -1696,10 +1639,6 @@ textarea {
 @media (max-height: 480px) and (orientation: landscape) {
   :root {
     --bar: 60px;
-  }
-  nav.expanded {
-    max-height: calc(100dvh - var(--bar));
-    overflow: auto;
   }
   .hero-layout .arcade {
     max-width: clamp(250px, 120svh - 192px, 390px);

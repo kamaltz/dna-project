@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import styles from "./header.module.css";
 
 const strokes = {
   upRight: "M5 19 19 5M5 5h14v14",
@@ -104,87 +105,205 @@ export function Brand() {
   );
 }
 
+const destinations = [
+  ["/#home", "Home", "home"],
+  ["/#profil", "About", "profil"],
+  ["/#karya", "Portfolio", "karya"],
+  ["/jasa", "Services", "services"],
+  ["/#contact", "Contact", "contact"],
+];
+
+function Helix() {
+  return (
+    <svg
+      className={styles.helix}
+      viewBox="0 0 96 32"
+      aria-hidden="true"
+      fill="none"
+    >
+      <g>
+        {[0, 64, 128].map((x) => (
+          <g key={x} transform={`translate(${x},0)`}>
+            <path
+              d="M4 12v8m5-12v16m5-18v20m5-20v20m5-17v14m5-10v6m7-7v8m5-12v16m5-18v20m5-20v20m5-17v14m5-10v6"
+              stroke="#94aaff"
+              opacity=".65"
+            />
+            <path
+              d="M0 16 Q16 38 32 16 T64 16"
+              stroke="#9987ff"
+              strokeWidth="2.2"
+            />
+            <path
+              d="M0 16 Q16 -6 32 16 T64 16"
+              stroke="#5bffed"
+              strokeWidth="2.2"
+            />
+            <circle cx="16" cy="5" r="2.3" fill="white" />
+            <circle cx="48" cy="5" r="2.3" fill="#dfd5ff" />
+          </g>
+        ))}
+      </g>
+    </svg>
+  );
+}
+
 export function Header({
   section = "home",
   onSection,
+  still = false,
 }: {
   section?: "home" | "services" | "login" | "karya";
   onSection?: (id: string) => void;
+  still?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string>(section);
+  const frame = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const percentage = useRef<HTMLSpanElement>(null);
+  const selected = destinations.findIndex(([, , key]) => key === active);
+
   useEffect(() => {
-    if (section !== "home") return;
+    let previous: number | undefined;
+    const anchors =
+      section === "home"
+        ? ["contact", "karya", "profil"].map((id) =>
+            document.getElementById(id),
+          )
+        : [];
     function sync() {
-      const key = ["contact", "karya", "profil"].find((id) => {
-        const section = document.getElementById(id);
-        return (
-          section && section.getBoundingClientRect().top < innerHeight * 0.45
+      const range = document.documentElement.scrollHeight - innerHeight;
+      const progress =
+        range > 0
+          ? Math.round(Math.max(0, Math.min(1, scrollY / range)) * 100)
+          : -1;
+      if (section === "home") {
+        const target = anchors.find(
+          (el) => el && el.getBoundingClientRect().top < innerHeight * 0.45,
         );
-      });
-      const atBottom =
-        window.scrollY + innerHeight >=
-        document.documentElement.scrollHeight - 2;
-      setActive(atBottom ? "contact" : (key ?? "home"));
+        const atBottom = range > 0 && scrollY >= range - 2;
+        setActive(atBottom ? "contact" : (target?.id ?? "home"));
+      }
+      // Update the instrument directly, without re-rendering links on scroll.
+      if (progress !== previous && percentage.current && frame.current) {
+        previous = progress;
+        const value = String(Math.max(0, progress)).padStart(2, "0") + "%";
+        percentage.current.textContent = value;
+        frame.current.style.setProperty("--progress", value);
+        frame.current.toggleAttribute("data-static", progress < 0);
+      }
     }
     sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(document.body);
     window.addEventListener("scroll", sync, { passive: true });
-    return () => window.removeEventListener("scroll", sync);
+    window.addEventListener("resize", sync);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
+    };
   }, [section]);
+
+  useEffect(() => {
+    if (!open) return;
+    const mobile = matchMedia("(max-width: 950px)");
+    function close() {
+      setOpen(false);
+    }
+    function outside(event: Event) {
+      if (
+        event.target instanceof Node &&
+        !frame.current?.contains(event.target)
+      )
+        close();
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      close();
+      toggle.current?.focus();
+    }
+    mobile.addEventListener("change", close);
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      mobile.removeEventListener("change", close);
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+
   return (
-    <header
-      className="site-header"
-      onKeyDown={(e) => {
-        if (e.key === "Escape") setOpen(false);
-      }}
-    >
-      <div className="wrap bar">
-        <Brand />
+    <header className={`site-header ${styles.header}`} data-still={still}>
+      <div className={styles.frame} ref={frame}>
+        <div className={styles.identity} onClick={() => setOpen(false)}>
+          <Brand />
+          <Helix />
+        </div>
+        <button
+          type="button"
+          className={styles.toggle}
+          ref={toggle}
+          onClick={() => setOpen(!open)}
+          aria-label={open ? "Tutup menu" : "Buka menu"}
+          aria-expanded={open}
+          aria-controls="menu"
+        >
+          <span />
+          <span />
+        </button>
         <nav
           id="menu"
           aria-label="Navigasi utama"
-          className={open ? "expanded" : ""}
+          className={styles.menu}
+          data-open={open}
           onClick={() => setOpen(false)}
         >
-          {[
-            ["/#home", "Home", "home"],
-            ["/#profil", "About", "profil"],
-            ["/#karya", "Portfolio", "karya"],
-            ["/jasa", "Services", "services"],
-            ["/#contact", "Contact", "contact"],
-          ].map(([url, label, key]) => (
-            <Link
-              key={key}
-              href={url}
-              scroll={!onSection || !url.startsWith("/#")}
-              onNavigate={
-                onSection && url.startsWith("/#")
-                  ? () => onSection(key)
-                  : undefined
-              }
-              aria-current={key === active ? "location" : undefined}
-            >
-              {label}
-            </Link>
-          ))}
+          <div className={styles.caption} aria-hidden="true">
+            Explore <Helix />
+          </div>
+          <div className={styles.links}>
+            {selected >= 0 && (
+              <span
+                className={styles.cursor}
+                aria-hidden="true"
+                style={{ transform: `translateX(${selected * 100}%)` }}
+              />
+            )}
+            {destinations.map(([url, label, key], index) => (
+              <Link
+                key={key}
+                href={url}
+                scroll={!onSection || !url.startsWith("/#")}
+                onNavigate={
+                  onSection && url.startsWith("/#")
+                    ? () => onSection(key)
+                    : undefined
+                }
+                aria-current={key === active ? "location" : undefined}
+              >
+                <span aria-hidden="true">0{index + 1}</span>
+                {label}
+                <Icon name="upRight" />
+              </Link>
+            ))}
+          </div>
         </nav>
-        <div className="bar-actions">
+        <div className={styles.actions}>
+          <div className={styles.meter} aria-hidden="true">
+            <i />
+            <span ref={percentage}>00%</span>
+          </div>
           <Link
-            className="cta"
+            className={styles.start}
             href={section === "services" ? "#catalog" : "/jasa"}
+            onClick={() => setOpen(false)}
           >
-            Start a project <Icon name="upRight" size={16} />
+            Start a project <Icon name="upRight" size={18} />
           </Link>
-          <button
-            type="button"
-            className="menu-button"
-            onClick={() => setOpen(!open)}
-            aria-label={open ? "Tutup menu" : "Buka menu"}
-            aria-expanded={open}
-            aria-controls="menu"
-          >
-            <Icon name={open ? "close" : "menu"} size={23} />
-          </button>
         </div>
       </div>
     </header>
