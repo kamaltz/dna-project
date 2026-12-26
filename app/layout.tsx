@@ -1,4 +1,5 @@
 import "./style.css";
+import "./showcase.css";
 import localFont from "next/font/local";
 
 const geist = localFont({

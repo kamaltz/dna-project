@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Brand, Header, Icon } from "./ui";
 import { WhatsAppBubble } from "./whatsapp";
-import NeonRush from "./neon-rush";
+import Arcade from "./arcade/arcade";
+import Threads from "./threads";
 import { SectionView } from "./section-view";
 import type { Sections } from "./lib/sections";
 import type { Work } from "./lib/services";
@@ -69,7 +70,7 @@ function Hero() {
               </Link>
             </div>
           </div>
-          <NeonRush />
+          <Arcade />
           <div className="hero-foot">
             <a href="#profil" className="explore">
               <span>
@@ -88,7 +89,7 @@ export default function Home({
   works,
   sections,
 }: {
-  works: Work[];
+  works: Pick<Work, "id" | "name" | "category" | "summary" | "image">[];
   sections: Sections;
 }) {
   const [filter, set] = useState("Semua");
@@ -98,6 +99,7 @@ export default function Home({
       <main>
         <Hero />
         <section id="profil">
+          <Threads />
           <div className="wrap">
             <SectionView section="about" data={sections.about} />
           </div>
@@ -128,30 +130,33 @@ export default function Home({
           <div className="projects">
             {works
               .filter((w) => filter === "Semua" || w.category === filter)
-              .map(({ id, name, category, summary, image, url }) => (
+              .map(({ id, name, category, summary, image }, index) => (
                 <article key={id}>
-                  <a
-                    href={url || image}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <Link
+                    href={"/portfolio/" + id}
+                    aria-label={"Lihat detail " + name}
                   >
                     <div className="project-art">
-                      <img loading="lazy" src={image} alt={"Lihat " + name} />
+                      <img loading="lazy" src={image} alt="" />
+                      <span className="folio-number">
+                        {String(index + 1).padStart(2, "0")} / {category}
+                      </span>
                     </div>
                     <h3>
                       {name}
-                      <Icon name="upRight" size={22} />
+                      <span>
+                        <Icon name="upRight" size={22} />
+                      </span>
                     </h3>
-                  </a>
-                  <p>
-                    <strong>{category}</strong> · {summary}
-                  </p>
+                    <p>{summary}</p>
+                  </Link>
                 </article>
               ))}
           </div>
         </section>
       </main>
       <footer id="contact">
+        <Threads />
         <div className="wrap">
           <SectionView section="contact" data={sections.contact} />
           <div className="credits">

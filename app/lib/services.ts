@@ -11,6 +11,9 @@ export type Content = {
 export type Work = Content & {
   image: string;
   url: string;
+  details?: string;
+  approach?: string;
+  caption?: string;
 };
 
 export type Service = Content & {

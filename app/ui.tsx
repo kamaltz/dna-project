@@ -107,7 +107,7 @@ export function Brand() {
 export function Header({
   section = "home",
 }: {
-  section?: "home" | "services" | "login";
+  section?: "home" | "services" | "login" | "karya";
 }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string>(section);

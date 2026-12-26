@@ -7,6 +7,7 @@ test("Game berjalan, dijeda saat keluar layar, dan bisa dilanjutkan", async ({
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(site);
+  await page.getByRole("button", { name: "Neon Rush" }).click();
   const game = page.getByRole("group", { name: "Neon Rush" });
   await game.getByRole("button", { name: "Mulai main" }).click();
   await expect(game.getByLabel("Skor 50")).toBeVisible();

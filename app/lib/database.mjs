@@ -46,7 +46,7 @@ export function database() {
     CREATE TABLE IF NOT EXISTS works (
       id TEXT PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL, summary TEXT NOT NULL,
       url TEXT NOT NULL, position INTEGER NOT NULL, published INTEGER NOT NULL,
-      revision INTEGER NOT NULL, cover BLOB
+      revision INTEGER NOT NULL, cover BLOB, details TEXT, approach TEXT, caption TEXT
     );
   `);
   // Preserve prices and descriptions saved by the original service editor.
@@ -61,6 +61,12 @@ export function database() {
         ALTER TABLE services ADD COLUMN position INTEGER;
         ALTER TABLE services ADD COLUMN published INTEGER DEFAULT 1;
       `);
+    }
+    const workColumns = connection.prepare("PRAGMA table_info(works)").all();
+    for (const field of ["details", "approach", "caption"]) {
+      if (!workColumns.some((column) => column.name === field)) {
+        connection.exec(`ALTER TABLE works ADD COLUMN ${field} TEXT`);
+      }
     }
     connection.exec("COMMIT");
   } catch (error) {

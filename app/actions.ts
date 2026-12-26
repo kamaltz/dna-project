@@ -236,6 +236,18 @@ export async function saveContent(
         return conflict;
     } else {
       const url = field(form, "url");
+      const details = field(form, "details"),
+        approach = field(form, "approach"),
+        caption = field(form, "caption");
+      if (
+        details.length > 2400 ||
+        approach.length > 2400 ||
+        caption.length > 300
+      )
+        return {
+          error:
+            "Detail dan pendekatan maksimal 2.400 karakter per kolom. Keterangan gambar maksimal 300 karakter.",
+        };
       if (
         url &&
         (url.length > 1024 ||
@@ -261,12 +273,19 @@ export async function saveContent(
       }
       if (!previous && !cover)
         return { error: "Unggah gambar untuk karya baru." };
-      if (!updateWork({ ...content, url, image: "" }, cover)) return conflict;
+      if (
+        !updateWork(
+          { ...content, details, approach, caption, url, image: "" },
+          cover,
+        )
+      )
+        return conflict;
     }
   } catch {
     return { error: "Perubahan belum tersimpan. Coba lagi." };
   }
   revalidatePath(type === "work" ? "/" : "/jasa");
+  if (type === "work") revalidatePath("/portfolio/" + content.id);
   revalidatePath("/dashboard");
   return { error: "", id: content.id };
 }

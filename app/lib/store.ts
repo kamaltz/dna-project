@@ -34,16 +34,49 @@ export function updateSection(id: SectionName, data: SectionData) {
 }
 
 const concepts: Work[] = [
-  ["glass", "Glass Portal", "Web"],
-  ["play", "Day & Night", "Desain grafis"],
-  ["mobile", "Brief Studio", "UI/UX"],
-].map(([id, name, category], index) => ({
-  id,
-  name,
-  category,
-  summary: "Eksplorasi visual",
+  {
+    id: "glass",
+    name: "Glass Portal",
+    category: "Web",
+    summary:
+      "Konsep beranda DNA Projects dengan tipografi tebal dan bentuk kaca transparan.",
+    details:
+      "Bagaimana memperkenalkan studio yang menangani desain, web, dan layanan IT dalam satu layar? Glass Portal menempatkan nama studio di titik fokus, diikuti satu kalimat pendek yang merangkum ketiga bidang tersebut.",
+    approach:
+      "Lengkungan kaca membingkai huruf tanpa menutupi nama studio. Warna biru pada tepi kaca mengarahkan mata ke bawah, menuju navigasi dan pilihan karya. Ruang kosong di tengah menjaga teks tetap terbaca di antara pantulan yang rapat.",
+    caption:
+      "Studi konsep beranda dan transisi dari identitas studio menuju galeri karya.",
+  },
+  {
+    id: "play",
+    name: "Day & Night",
+    category: "Desain grafis",
+    summary:
+      "Dua palet warna untuk satu identitas studio, dari krem hangat hingga ungu gelap.",
+    details:
+      "Day & Night mengeksplorasi bagaimana suasana sebuah halaman berubah ketika warna latar berganti. Dua rancangan berdampingan memperlihatkan susunan yang sama sehingga efek warna pada judul, ilustrasi, dan tombol bisa dibandingkan secara langsung.",
+    approach:
+      "Ilustrasi komputer, lampu meja, dan kartu proyek mempertahankan posisi yang sama di kedua versi. Aksen oranye menandai tindakan utama. Warna teks berubah dari ungu tua ke krem agar judul tetap menonjol saat latar menggelap.",
+    caption:
+      "Perbandingan tema terang dan gelap pada judul, ilustrasi, dan kartu karya.",
+  },
+  {
+    id: "mobile",
+    name: "Brief Studio",
+    category: "UI/UX",
+    summary:
+      "Konsep alur pemesanan di ponsel, dari memilih jasa hingga meninjau brief.",
+    details:
+      "Brief Studio memecah proses pemesanan menjadi dua keputusan. Pengunjung menentukan layanan sesuai bujet terlebih dahulu, kemudian menjelaskan kebutuhan dan referensi visual untuk layanan yang dipilih.",
+    approach:
+      "Nominal bujet dan pilihan jasa berada dalam satu kelompok. Pada layar berikutnya, label tetap terlihat di atas setiap kolom. Tombol oranye di bagian bawah memberi petunjuk yang konsisten tentang langkah selanjutnya.",
+    caption:
+      "Dua layar konsep untuk memilih layanan dan menyusun brief desain. Angka pada ilustrasi hanya contoh.",
+  },
+].map((concept, index) => ({
+  ...concept,
   url: "",
-  image: "/" + id + ".png",
+  image: "/" + concept.id + ".png",
   position: index + 1,
   revision: 0,
   published: true,
@@ -81,7 +114,7 @@ export function getWorks(): Work[] {
   const rows = database()
     .prepare(
       `
-    SELECT id,name,category,summary,url,position,published,revision, cover IS NOT NULL AS uploaded
+    SELECT id,name,category,summary,details,approach,caption,url,position,published,revision, cover IS NOT NULL AS uploaded
     FROM works
   `,
     )
@@ -93,6 +126,9 @@ export function getWorks(): Work[] {
       name: String(row.name),
       category: String(row.category),
       summary: String(row.summary),
+      details: String(row.details ?? ""),
+      approach: String(row.approach ?? ""),
+      caption: String(row.caption ?? ""),
       url: String(row.url),
       position: Number(row.position),
       published: Boolean(row.published),
@@ -155,6 +191,9 @@ export function updateWork(work: Work, cover: Buffer | null) {
     name,
     category,
     summary,
+    work.details ?? "",
+    work.approach ?? "",
+    work.caption ?? "",
     url,
     position,
     Number(published),
@@ -165,14 +204,14 @@ export function updateWork(work: Work, cover: Buffer | null) {
   const result = revision
     ? db
         .prepare(
-          `UPDATE works SET name=?,category=?,summary=?,url=?,position=?,published=?,cover=coalesce(?,cover),revision=revision+1
+          `UPDATE works SET name=?,category=?,summary=?,details=?,approach=?,caption=?,url=?,position=?,published=?,cover=coalesce(?,cover),revision=revision+1
         WHERE id=? AND revision=?`,
         )
         .run(...args, revision)
     : db
         .prepare(
-          `INSERT OR IGNORE INTO works (name,category,summary,url,position,published,cover,id,revision)
-        VALUES (?,?,?,?,?,?,?,?,1)`,
+          `INSERT OR IGNORE INTO works (name,category,summary,details,approach,caption,url,position,published,cover,id,revision)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,1)`,
         )
         .run(...args);
   return result.changes === 1;

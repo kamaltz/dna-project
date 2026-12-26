@@ -1,0 +1,494 @@
+/* The section owns the timeline so that descendants can move at different speeds. */
+#profil,
+#contact,
+.case-stage {
+  view-timeline-name: --scene;
+}
+.threads {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: 0 auto auto -8%;
+  width: 116%;
+  height: 100%;
+  color: #57c3ff;
+  opacity: 0.19;
+  mask-image: linear-gradient(transparent, black 19% 78%, transparent);
+}
+#profil {
+  background:
+    radial-gradient(ellipse at 75% 100%, #3645b0, transparent 56%),
+    radial-gradient(ellipse at 0 0, #152f63, transparent 65%), #06102f;
+}
+#profil .threads {
+  top: 12%;
+  height: 104%;
+  opacity: 0.17;
+}
+#contact .threads {
+  color: #4e71fa;
+  opacity: 0.11;
+  top: -14%;
+}
+#profil .profile-row {
+  background: #101f4b99;
+  backdrop-filter: blur(18px);
+}
+#profil .profile-row:hover {
+  background: #253d78dd;
+}
+#karya .filter-row {
+  align-items: flex-end;
+}
+.projects a {
+  display: block;
+}
+.projects .project-art {
+  position: relative;
+  isolation: isolate;
+}
+.folio-number {
+  position: absolute;
+  left: 15px;
+  top: 15px;
+  display: inline-flex;
+  padding: 8px 14px;
+  color: white;
+  background: #0b153bd9;
+  font-size: 12px;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  font-weight: 630;
+  border-radius: 30px;
+  backdrop-filter: blur(8px);
+}
+.projects h3 {
+  margin: 18px 0 7px;
+  font-size: clamp(26px, 2.45vw, 40px);
+  letter-spacing: -0.047em;
+  gap: 8px;
+}
+.projects h3 span {
+  flex: none;
+  width: 40px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--blue);
+  background: #e3eaff;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    transform 0.36s var(--ease);
+}
+.projects a:is(:hover, :focus-visible) h3 span {
+  background: var(--blue);
+  color: #fff;
+  transform: rotate(45deg);
+}
+.projects p {
+  max-width: 38em;
+  letter-spacing: -0.01em;
+  font-size: clamp(15px, 1.2vw, 18px);
+}
+.projects {
+  gap: 48px 26px;
+}
+@media (min-width: 951px) {
+  .projects article:nth-child(3n + 2) {
+    margin-top: 50px;
+  }
+  .projects article:only-child {
+    grid-column: span 2;
+  }
+  .projects article:only-child img {
+    aspect-ratio: 1.95;
+  }
+}
+.case-page {
+  overflow: clip;
+  overflow-wrap: anywhere;
+}
+.case-stage {
+  position: relative;
+  isolation: isolate;
+  color: #fff;
+  overflow: clip;
+  padding-top: var(--bar);
+  background:
+    radial-gradient(
+      ellipse 57% 81% at 85% 60%,
+      #657cfe,
+      #2037ac 53%,
+      transparent 95%
+    ),
+    linear-gradient(110deg, #07102e, #0a1e5a);
+}
+.case-stage[data-tone="1"] {
+  background:
+    radial-gradient(ellipse at 88% 72%, #ffb063, #934071 38%, transparent 69%),
+    #200f39;
+}
+.case-stage[data-tone="2"] {
+  background:
+    radial-gradient(ellipse at 80% 45%, #8d58ff, #44147a 44%, transparent 76%),
+    #13082f;
+}
+.case-stage .threads {
+  color: #c8dcff;
+  opacity: 0.22;
+  top: 18%;
+  height: 93%;
+}
+.case-top,
+.case-top a,
+.case-links,
+.case-story figcaption,
+.case-story figcaption a,
+.case-next strong {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.case-top,
+.case-story figcaption,
+.case-next strong {
+  justify-content: space-between;
+}
+.case-top {
+  padding-block: clamp(24px, 3vw, 46px);
+  border-bottom: 1px solid #d5e1ff40;
+  font-size: 15px;
+  font-weight: 550;
+}
+.case-top span,
+.case-next .wrap > span {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.case-top a:hover {
+  color: #bcddff;
+}
+.case-hero,
+.case-story {
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  align-items: center;
+  gap: 7%;
+}
+.case-hero {
+  padding: clamp(64px, 7vw, 118px) 0 clamp(80px, 9vw, 160px);
+}
+.case-hero .eyebrow,
+.case-hero h1 span {
+  color: #abe5ff;
+}
+.case-intro h1 {
+  font-size: clamp(76px, 8.9vw, 158px);
+  font-weight: 620;
+  line-height: 0.98;
+  letter-spacing: -0.056em;
+  max-width: 9ch;
+  text-wrap: balance;
+}
+.case-intro p {
+  font-size: clamp(19px, 1.63vw, 26px);
+  letter-spacing: -0.022em;
+  line-height: 1.5;
+  color: #e1e8ff;
+  max-width: 25em;
+  margin: 28px 0 32px;
+  white-space: pre-line;
+}
+.case-intro .cta {
+  background: white;
+  color: #10235a;
+}
+.case-intro .cta:hover {
+  background: #e3f1ff;
+}
+.case-poster {
+  display: block;
+  position: relative;
+  padding: 9px;
+  background: linear-gradient(135deg, #ffffff90, #ffffff17 65%, #ffffff5e);
+  box-shadow: 0 45px 86px #04092370;
+  border: 1px solid #ffffff70;
+  border-radius: 32px;
+  transform: perspective(1300px) rotateY(-9deg) rotateZ(4deg);
+  margin-right: 3%;
+}
+.case-poster img {
+  display: block;
+  width: 100%;
+  border-radius: 23px;
+  aspect-ratio: 1.21;
+  object-fit: cover;
+  object-position: top;
+}
+.case-poster span {
+  position: absolute;
+  bottom: -18px;
+  left: -18px;
+  display: grid;
+  place-items: center;
+  width: clamp(60px, 6.4vw, 98px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #b7ff6a;
+  font-size: clamp(32px, 3.4vw, 62px);
+  color: #0d1940;
+  font-weight: 500;
+  transform: rotate(-4deg);
+}
+.case-story {
+  padding-block: clamp(76px, 9vw, 152px);
+  align-items: start;
+}
+.case-text {
+  position: sticky;
+  top: calc(var(--bar) + 40px);
+}
+.case-text h2 {
+  font-size: clamp(46px, 4.3vw, 78px);
+  letter-spacing: -0.056em;
+}
+.case-text h3 {
+  font-size: clamp(24px, 2vw, 34px);
+  letter-spacing: -0.04em;
+  margin-top: 36px;
+}
+.case-story p {
+  margin-top: 18px;
+  font-size: clamp(17px, 1.28vw, 21px);
+  line-height: 1.74;
+  white-space: pre-line;
+}
+.case-links {
+  margin-top: 34px;
+  flex-wrap: wrap;
+}
+.case-story figure img {
+  width: 100%;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px #1e37851c;
+}
+.case-story figcaption {
+  align-items: flex-start;
+  margin-top: 24px;
+}
+.case-story figcaption p,
+.case-story figcaption a {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+}
+.case-story figcaption a {
+  color: var(--blue);
+  gap: 5px;
+  white-space: nowrap;
+  font-weight: 580;
+}
+.case-next {
+  display: block;
+  padding-block: clamp(54px, 6.5vw, 110px);
+  color: #fff;
+  background: linear-gradient(112deg, #0e2184, #375cff);
+}
+.case-next strong {
+  font-size: clamp(42px, 6.5vw, 106px);
+  letter-spacing: -0.06em;
+  line-height: 1.08;
+  margin-top: 16px;
+  font-weight: 570;
+}
+.case-next svg {
+  width: 1em;
+  height: 1em;
+  transition: transform 0.45s var(--ease);
+}
+.case-next:hover svg {
+  transform: rotate(-32deg);
+}
+@media (max-width: 850px) {
+  .case-hero,
+  .case-story {
+    grid-template-columns: 100%;
+    gap: 44px;
+  }
+  .case-intro h1 {
+    max-width: none;
+    font-size: clamp(56px, 13.2vw, 102px);
+  }
+  .case-hero {
+    padding: 46px 0 74px;
+  }
+  .case-intro p {
+    margin: 20px 0 24px;
+    font-size: 18px;
+  }
+  .case-text {
+    position: static;
+  }
+  .case-poster {
+    margin-inline: 4%;
+    padding: 6px;
+    border-radius: 24px;
+  }
+  .case-poster img {
+    border-radius: 17px;
+  }
+  .case-top {
+    font-size: 13px;
+  }
+  .case-top a {
+    gap: 6px;
+  }
+  .case-top span {
+    font-size: 10px;
+    letter-spacing: 0.07em;
+  }
+  .case-story figcaption {
+    flex-wrap: wrap;
+  }
+  .case-next {
+    padding-bottom: 100px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .case-intro {
+    animation: case-intro 0.69s var(--ease) backwards;
+  }
+  @keyframes case-intro {
+    from {
+      transform: translateY(32px);
+      opacity: 0;
+    }
+  }
+  @supports (animation-timeline: view()) {
+    #profil,
+    #contact {
+      animation: open-stage linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 72%;
+    }
+    @keyframes open-stage {
+      from {
+        clip-path: inset(0 14% 0 14% round 48% 48% 0 0);
+      }
+      62% {
+        clip-path: inset(0 3% 0 3% round 7vw 7vw 0 0);
+      }
+      to {
+        clip-path: inset(0 0 0 0 round 0);
+      }
+    }
+    .threads {
+      animation: thread-flow linear both;
+      animation-timeline: --scene;
+      animation-range: cover 0% cover 100%;
+    }
+    @keyframes thread-flow {
+      from {
+        transform: translate(-5%, 14%) skewY(12deg) scaleY(0.65);
+      }
+      to {
+        transform: translate(4%, -22%) skewY(-14deg) scaleY(1.3);
+      }
+    }
+    #profil .section-copy,
+    #contact .section-copy {
+      animation: letter-rise linear both;
+      animation-timeline: --scene;
+      animation-range: entry 0% entry 72%;
+    }
+    @keyframes letter-rise {
+      from {
+        transform: translateY(68px) rotate(-4deg);
+        opacity: 0.38;
+      }
+      to {
+        transform: none;
+        opacity: 1;
+      }
+    }
+    .projects article {
+      --tilt: 9deg;
+      animation: unfold linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 72%;
+    }
+    .projects article:nth-child(3n + 1) {
+      --tilt: -11deg;
+    }
+    .projects article:nth-child(3n + 2) {
+      --tilt: 3deg;
+      animation-range: entry 0% entry 76%;
+    }
+    @keyframes unfold {
+      from {
+        transform: perspective(1000px) rotateX(28deg) rotateZ(var(--tilt))
+          translateY(56px) scale(0.8);
+        opacity: 0.35;
+      }
+      to {
+        transform: none;
+        opacity: 1;
+      }
+    }
+    .projects .project-art {
+      animation: open-frame linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 72%;
+    }
+    @keyframes open-frame {
+      from {
+        clip-path: inset(0 22% round 50%);
+      }
+      to {
+        clip-path: inset(0 0 round 22px);
+      }
+    }
+    .case-poster {
+      animation: poster-drop linear both;
+      animation-timeline: --scene;
+      animation-range: exit 0% exit 90%;
+    }
+    @keyframes poster-drop {
+      from {
+        transform: perspective(1300px) rotateY(-9deg) rotateZ(4deg);
+      }
+      to {
+        transform: perspective(1300px) translateY(11vh) rotateY(18deg)
+          rotateZ(-8deg) scale(0.86);
+      }
+    }
+    .case-story figure,
+    .service-grid .service-card {
+      animation: lift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    @keyframes lift {
+      from {
+        translate: 0 50px;
+        opacity: 0.6;
+      }
+      to {
+        translate: 0 0;
+        opacity: 1;
+      }
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .case-next:hover svg,
+  .projects a:hover h3 span,
+  .case-poster,
+  .case-poster span {
+    transform: none;
+  }
+}

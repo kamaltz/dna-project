@@ -137,7 +137,9 @@ export default function Editor({
                   ? "/#profil"
                   : "/#contact"
                 : isWork
-                  ? "/#karya"
+                  ? id && selected.published
+                    ? "/portfolio/" + id
+                    : "/#karya"
                   : "/jasa"
             }
             target="_blank"
@@ -388,20 +390,52 @@ function ContentForm({
           </label>
 
           {isWork ? (
-            <label>
-              Tautan proyek (opsional)
-              <input
-                type="url"
-                name="url"
-                value={draft.url}
-                placeholder="https://"
-                maxLength={1024}
-                onChange={(e) => update({ url: e.target.value })}
-              />
-              <span className="field-note">
-                Kosongkan untuk membuka gambar saat karya dipilih.
-              </span>
-            </label>
+            <>
+              <label>
+                Detail proyek
+                <textarea
+                  name="details"
+                  maxLength={2400}
+                  value={draft.details ?? ""}
+                  onChange={(e) => update({ details: e.target.value })}
+                  placeholder="Apa tujuan proyek ini dan siapa penggunanya?"
+                />
+              </label>
+              <label>
+                Pendekatan dan hasil
+                <textarea
+                  name="approach"
+                  maxLength={2400}
+                  value={draft.approach ?? ""}
+                  onChange={(e) => update({ approach: e.target.value })}
+                  placeholder="Jelaskan keputusan desain, proses, dan hasil akhir."
+                />
+              </label>
+              <label>
+                Keterangan gambar
+                <input
+                  name="caption"
+                  maxLength={300}
+                  value={draft.caption ?? ""}
+                  onChange={(e) => update({ caption: e.target.value })}
+                  placeholder="Terangkan bagian karya yang ditampilkan."
+                />
+              </label>
+              <label>
+                Tautan proyek (opsional)
+                <input
+                  type="url"
+                  name="url"
+                  value={draft.url}
+                  placeholder="https://"
+                  maxLength={1024}
+                  onChange={(e) => update({ url: e.target.value })}
+                />
+                <span className="field-note">
+                  Tautan ini muncul sebagai tombol di halaman detail portofolio.
+                </span>
+              </label>
+            </>
           ) : (
             <>
               <label>

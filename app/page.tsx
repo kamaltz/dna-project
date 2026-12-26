@@ -6,7 +6,15 @@ export default async function Page() {
   await connection();
   return (
     <Home
-      works={getWorks().filter((work) => work.published)}
+      works={getWorks()
+        .filter((work) => work.published)
+        .map(({ id, name, category, summary, image }) => ({
+          id,
+          name,
+          category,
+          summary,
+          image,
+        }))}
       sections={{ about: getSection("about"), contact: getSection("contact") }}
     />
   );

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Header, Icon, ServiceIcon } from "../ui";
 import { priceLabel, rp, type Service } from "../lib/services";
 import { WhatsAppBubble, WhatsAppIcon, whatsappUrl } from "../whatsapp";
+import { Message, Payment, titles, type Step } from "./checkout";
 
 export default function Catalog({ services }: { services: Service[] }) {
   const ceiling = Math.max(
@@ -19,10 +20,7 @@ export default function Catalog({ services }: { services: Service[] }) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [extra, setExtra] = useState("");
-  const [reviewed, setReviewed] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [copyError, setCopyError] = useState(false);
-
+  const [step, setStep] = useState<Step>("brief");
   const panelRef = useRef<HTMLDialogElement>(null);
   const selected = services.find((service) => service.id === selectedId);
   const candidates = services.filter(
@@ -43,37 +41,48 @@ export default function Catalog({ services }: { services: Service[] }) {
         .filter(Boolean)
         .join("\n\n")
     : "";
-  const orderMessage = selected
-    ? `Halo DNA Projects! Saya ${name.trim()}. Saya ingin order jasa ${selected.name}. Bujet maksimal ${rp(budget)}.\n${description.trim()}${extra.trim() ? `\n${selected.prompt}: ${extra.trim()}` : ""}\nMohon diskusikan ruang lingkup dan estimasinya dengan saya.`
+  const fixed = selected?.confirmed && selected.min === selected.max;
+  const brief = selected
+    ? [
+        "Halo DNA Projects! Saya " + name.trim() + ".",
+        "Layanan — " + selected.name,
+        "Kebutuhan — " + description.trim(),
+        extra.trim() && selected.prompt + " — " + extra.trim(),
+      ]
+        .filter(Boolean)
+        .join("\n")
     : "";
-  const message = mode === "chat" ? chatMessage : orderMessage;
-  const whatsappLink = whatsappUrl(message);
-
+  const quote = whatsappUrl(
+    brief +
+      "\nBujet maksimal saya " +
+      rp(budget) +
+      ". Mohon konfirmasi cakupan dan biaya sebelum saya membayar.",
+  );
+  const proofMessage =
+    brief +
+    "\n\nSaya sudah membayar melalui QRIS" +
+    (fixed ? " sebesar " + rp(selected.min) : " sesuai kesepakatan") +
+    ". Saya sertakan bukti transaksi. Mohon konfirmasi penerimaan dan jadwal pengerjaannya.";
+  useEffect(() => {
+    const dialog = panelRef.current;
+    if (!dialog?.open || mode !== "order") return;
+    dialog.scrollTop = 0;
+    dialog
+      .querySelector<HTMLElement>("#order-title")
+      ?.focus({ preventScroll: true });
+  }, [step, mode]);
   function selectService(service: Service, nextMode: "order" | "chat") {
     setSelectedId(service.id);
     setMode(nextMode);
     setName("");
     setDescription("");
     setExtra("");
-    setReviewed(nextMode === "chat");
-    setCopied(false);
-    setCopyError(false);
+    setStep("brief");
   }
 
   function updateBudget(value: number) {
     setBudget(Math.max(0, Math.min(ceiling, Math.floor(value) || 0)));
   }
-  async function copyMessage() {
-    try {
-      await navigator.clipboard.writeText(message);
-      setCopied(true);
-      setCopyError(false);
-    } catch {
-      setCopied(false);
-      setCopyError(true);
-    }
-  }
-
   return (
     <>
       <Header section="services" />
@@ -198,19 +207,28 @@ export default function Catalog({ services }: { services: Service[] }) {
               setMode(null);
             }}
             className="order-panel"
+            data-step={mode === "order" ? step : "chat"}
             id="order-panel"
             ref={panelRef}
             aria-labelledby="order-title"
           >
             <div className="order-panel-heading">
               <div>
-                <small>{mode === "order" ? "ORDER / BRIEF" : "CHAT"}</small>
-                <h2 id="order-title">
-                  {mode === "order" ? "Lanjutkan order" : "Mulai chat"}
+                <small>
+                  {mode === "order"
+                    ? "Order · 0" +
+                      (Object.keys(titles).indexOf(step) + 1) +
+                      " / 04"
+                    : "Chat"}
+                </small>
+                <h2 id="order-title" tabIndex={-1}>
+                  {mode === "order" ? titles[step] : "Mulai chat"}
                 </h2>
                 <p>
                   {selected.name}
-                  {mode === "order" && ` · Bujet maksimal ${rp(budget)}`}
+                  {mode === "order" &&
+                    step === "brief" &&
+                    ` · Bujet maksimal ${rp(budget)}`}
                 </p>
               </div>
               <button
@@ -223,13 +241,12 @@ export default function Catalog({ services }: { services: Service[] }) {
               </button>
             </div>
 
-            {mode === "order" && !reviewed ? (
+            {mode === "order" && step === "brief" ? (
               <form
                 className="order-form"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  setReviewed(true);
-                  setCopied(false);
+                  setStep("review");
                 }}
               >
                 <label>
@@ -261,76 +278,103 @@ export default function Catalog({ services }: { services: Service[] }) {
                   />
                 </label>
                 <p>
-                  Jangan tulis kata sandi, PIN, atau OTP. Tidak ada pembayaran
-                  di halaman ini.
+                  Jangan tulis kata sandi, PIN, atau OTP. Tinjau brief dan
+                  nominal sebelum membayar via QRIS.
                 </p>
                 <button
                   className="cta"
                   disabled={!name.trim() || !description.trim()}
                 >
-                  Review order message
+                  Tinjau brief <Icon name="right" />
                 </button>
               </form>
-            ) : (
+            ) : mode === "chat" ? (
               <div className="message-handoff">
-                {mode === "chat" && (
-                  <label className="chat-extra">
-                    Pertanyaan tambahan (opsional)
-                    <textarea
-                      maxLength={400}
-                      value={extra}
-                      placeholder="Apa lagi yang ingin Anda tanyakan?"
-                      onChange={(event) => {
-                        setExtra(event.target.value);
-                        setCopied(false);
-                        setCopyError(false);
-                      }}
-                    />
-                  </label>
-                )}
-                <small>Pratinjau pesan WhatsApp</small>
-                <pre>{message}</pre>
-                <div className="handoff-actions">
-                  {whatsappLink ? (
+                <label className="chat-extra">
+                  Pertanyaan tambahan (opsional)
+                  <textarea
+                    maxLength={400}
+                    value={extra}
+                    placeholder="Apa lagi yang ingin Anda tanyakan?"
+                    onChange={(event) => setExtra(event.target.value)}
+                  />
+                </label>
+                <Message key={extra} text={chatMessage} />
+              </div>
+            ) : step === "review" ? (
+              <div className="message-handoff">
+                <small>Ringkasan brief</small>
+                <pre>{brief}</pre>
+                <div className="order-total">
+                  <strong>
+                    {fixed
+                      ? "Total " + rp(selected.min)
+                      : "Sepakati nominal terlebih dahulu"}
+                  </strong>
+                  <p>
+                    {fixed
+                      ? "Pembayaran melalui QRIS DNA Projects."
+                      : (selected.confirmed
+                          ? "Tarif jasa ini bergantung pada cakupan pekerjaan."
+                          : "Harga katalog masih berupa contoh.") +
+                        " Gunakan nominal yang disepakati dengan DNA Projects. Bujet maksimal hanya untuk penyaringan."}
+                  </p>
+                  {!fixed && quote && (
                     <a
-                      className="cta"
-                      href={whatsappLink}
+                      className="quiet"
+                      href={quote}
                       target="_blank"
                       rel="noreferrer"
                     >
-                      <WhatsAppIcon /> Buka WhatsApp
+                      <WhatsAppIcon /> Tanyakan biaya di WhatsApp
                     </a>
+                  )}
+                </div>
+                <div className="handoff-actions">
+                  {quote ? (
+                    <button
+                      type="button"
+                      className="cta"
+                      onClick={() => setStep("payment")}
+                    >
+                      {fixed
+                        ? "Lanjut ke QRIS"
+                        : "Nominal sudah disepakati, buka QRIS"}{" "}
+                      <Icon name="right" />
+                    </button>
                   ) : (
-                    <span className="demo-note">
-                      Mode demo · nomor WhatsApp belum diatur.
-                    </span>
+                    <p>
+                      Kontak WhatsApp belum tersedia. Pembayaran sementara
+                      dinonaktifkan.
+                    </p>
                   )}
                   <button
                     type="button"
-                    className="secondary-action"
-                    onClick={copyMessage}
+                    className="text-action"
+                    onClick={() => setStep("brief")}
                   >
-                    {copied ? "Tersalin" : "Salin pesan"}
+                    Edit brief
                   </button>
-                  {mode === "order" && (
-                    <button
-                      type="button"
-                      className="text-action"
-                      onClick={() => setReviewed(false)}
-                    >
-                      Edit brief
-                    </button>
-                  )}
                 </div>
-                {copyError && (
-                  <p role="status">
-                    Clipboard tidak tersedia. Pilih dan salin pesan di atas.
-                  </p>
-                )}
-                <p className="no-payment-note">
-                  Periksa pesan lalu tekan Kirim di WhatsApp. Tidak ada
-                  pembayaran di halaman ini.
-                </p>
+                {!quote && <Message text={brief} />}
+              </div>
+            ) : step === "payment" ? (
+              <Payment
+                service={selected}
+                back={() => setStep("review")}
+                done={() => setStep("proof")}
+              />
+            ) : (
+              <div className="message-handoff">
+                <Message text={proofMessage} proof>
+                  <button
+                    type="button"
+                    className="text-action"
+                    onClick={() => setStep("payment")}
+                  >
+                    Kembali ke QRIS
+                  </button>
+                </Message>
               </div>
             )}
           </dialog>
