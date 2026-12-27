@@ -1305,11 +1305,20 @@ textarea {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition: none !important;
-    animation: none !important;
+  /* Respect the explicit Play control, including visible background paths. */
+  :where(
+    :not(
+      #home[data-still="false"] *,
+      .site-header[data-still="false"] *,
+      [data-running] .thread-pulse
+    )
+  ) {
+    &,
+    &::before,
+    &::after {
+      transition: none !important;
+      animation: none !important;
+    }
   }
   .service-card:hover,
   .cta:hover:not(:disabled),

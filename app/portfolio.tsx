@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Icon } from "./ui";
 import Cover from "./cover";
+import Threads from "./threads";
 import { ScrollTrigger, gsap } from "./cinematic";
 import { rememberPoster } from "./poster";
 import type { Work } from "./lib/services";
@@ -195,6 +196,7 @@ export default function Portfolio({
     <>
       <section id="karya" ref={section} aria-label="Portfolio">
         <div className="folio-stage wrap">
+          <Threads pattern="ribbon" />
           <div className="folio-top">
             <span className="eyebrow">Portfolio</span>
             {count > 1 && (

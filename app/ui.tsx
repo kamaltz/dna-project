@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import styles from "./header.module.css";
 
 const strokes = {
@@ -113,36 +113,48 @@ const destinations = [
   ["/#contact", "Contact", "contact"],
 ];
 
-function Helix() {
+// Both ribbons share one curve. Its outer control points turn inward to
+// close the ends of the helix as the navigation becomes a compact dock.
+function strand(fold: number) {
+  const edge = 20 * fold;
+  const handle = 12 + 8 * fold;
+  const crest = 26 + 6 * fold;
+  const lift = 0.5 - fold;
+  const tip = 29 - 13 * fold;
+  return `M${edge} ${tip} C${handle} ${lift} ${crest} ${lift} 44 16 S${88 - handle} ${32 - lift} ${88 - edge} ${32 - tip}`;
+}
+
+function Helix({ pathRef }: { pathRef?: React.Ref<SVGPathElement> }) {
+  const id = useId();
   return (
     <svg
       className={styles.helix}
-      viewBox="0 0 96 32"
+      viewBox="0 0 88 32"
       aria-hidden="true"
       fill="none"
+      strokeWidth="2.6"
+      strokeLinecap="round"
     >
-      <g>
-        {[0, 64, 128].map((x) => (
-          <g key={x} transform={`translate(${x},0)`}>
-            <path
-              d="M4 12v8m5-12v16m5-18v20m5-20v20m5-17v14m5-10v6m7-7v8m5-12v16m5-18v20m5-20v20m5-17v14m5-10v6"
-              stroke="#94aaff"
-              opacity=".65"
-            />
-            <path
-              d="M0 16 Q16 38 32 16 T64 16"
-              stroke="#9987ff"
-              strokeWidth="2.2"
-            />
-            <path
-              d="M0 16 Q16 -6 32 16 T64 16"
-              stroke="#5bffed"
-              strokeWidth="2.2"
-            />
-            <circle cx="16" cy="5" r="2.3" fill="white" />
-            <circle cx="48" cy="5" r="2.3" fill="#dfd5ff" />
-          </g>
-        ))}
+      <defs>
+        <path id={id} ref={pathRef} d={strand(0)} pathLength="100" />
+      </defs>
+      <path
+        className={styles.rungs}
+        d="M8 14v4M14 8v16M21 6v20M28 7v18M35 10v12M53 10v12M60 7v18M67 6v20M74 8v16M80 14v4"
+      />
+      <use href={`#${id}`} stroke="currentColor" />
+      <use
+        href={`#${id}`}
+        transform="translate(0 32) scale(1 -1)"
+        stroke="#9083ff"
+      />
+      <g stroke="white" strokeDasharray="6 94" strokeWidth="1.6">
+        <use href={`#${id}`} />
+        <use
+          href={`#${id}`}
+          transform="translate(0 32) scale(1 -1)"
+          strokeDashoffset="45"
+        />
       </g>
     </svg>
   );
@@ -151,7 +163,7 @@ function Helix() {
 export function Header({
   section = "home",
   onSection,
-  still = false,
+  still,
 }: {
   section?: "home" | "services" | "login" | "karya";
   onSection?: (id: string) => void;
@@ -160,11 +172,25 @@ export function Header({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string>(section);
   const frame = useRef<HTMLDivElement>(null);
+  const surface = useRef<HTMLDivElement>(null);
+  const curve = useRef<SVGPathElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const percentage = useRef<HTMLSpanElement>(null);
   const selected = destinations.findIndex(([, , key]) => key === active);
 
   useEffect(() => {
+    const dock = frame.current!;
+    const light = surface.current!;
+    const ribbon = curve.current!;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    // Home already combines the system preference, explicit opt-in and game
+    // state. Pages without the motion switch follow the system directly.
+    const motionPaused = () => still ?? reduced.matches;
+    let fold = 0;
+    let goal = 0;
+    let tick = 0;
+    let lastTime = 0;
+    let compact = false;
     let previous: number | undefined;
     const anchors =
       section === "home"
@@ -172,39 +198,103 @@ export function Header({
             document.getElementById(id),
           )
         : [];
+    function draw(value: number) {
+      fold = value;
+      dock.style.setProperty("--fold", String(fold));
+      ribbon.setAttribute("d", strand(fold));
+      // Different thresholds avoid switching colours back and forth
+      // when the user stops near the middle of the morph.
+      const nextCompact = fold > (compact ? 0.28 : 0.52);
+      if (nextCompact !== compact) {
+        compact = nextCompact;
+        dock.toggleAttribute("data-compact", compact);
+      }
+    }
+    // Smooth discrete wheel steps locally. Stop requesting frames at rest.
+    function animate(now: number) {
+      const elapsed = Math.max(0, now - lastTime);
+      lastTime = now;
+      if (Math.abs(goal - fold) < 0.002) {
+        draw(goal);
+        tick = 0;
+        return;
+      }
+      draw(goal + (fold - goal) * Math.exp(-elapsed / 75));
+      tick = requestAnimationFrame(animate);
+    }
     function sync() {
       const range = document.documentElement.scrollHeight - innerHeight;
+      const y = Math.max(0, scrollY);
       const progress =
-        range > 0
-          ? Math.round(Math.max(0, Math.min(1, scrollY / range)) * 100)
-          : -1;
+        range > 0 ? Math.round(Math.min(1, y / range) * 100) : -1;
       if (section === "home") {
         const target = anchors.find(
           (el) => el && el.getBoundingClientRect().top < innerHeight * 0.45,
         );
-        const atBottom = range > 0 && scrollY >= range - 2;
+        const atBottom = range > 0 && y >= range - 2;
         setActive(atBottom ? "contact" : (target?.id ?? "home"));
       }
+      // Scrub the silhouette and SVG together without changing the fixed
+      // header's reserved height or the page's native scroll distance.
+      const moving = !motionPaused();
+      const distance = Math.max(180, Math.min(320, innerHeight * 0.36));
+      const t = moving ? Math.min(1, y / distance) : 0;
+      goal = t * t * (3 - 2 * t);
+      if (!moving || previous === undefined) {
+        cancelAnimationFrame(tick);
+        tick = 0;
+        if (previous === undefined || fold !== goal) draw(goal);
+      } else if (!tick && fold !== goal) {
+        lastTime = performance.now();
+        tick = requestAnimationFrame(animate);
+      }
+      if (moving) {
+        light.style.setProperty("--drift", String(Math.sin(y / 390)));
+      }
       // Update the instrument directly, without re-rendering links on scroll.
-      if (progress !== previous && percentage.current && frame.current) {
+      if (progress !== previous && percentage.current) {
         previous = progress;
-        const value = String(Math.max(0, progress)).padStart(2, "0") + "%";
-        percentage.current.textContent = value;
-        frame.current.style.setProperty("--progress", value);
-        frame.current.toggleAttribute("data-static", progress < 0);
+        const value = Math.max(0, progress);
+        percentage.current.textContent = String(value).padStart(2, "0") + "%";
+        dock.style.setProperty("--progress", String(value));
+        dock.toggleAttribute("data-static", progress < 0);
       }
     }
-    sync();
+    function motionChanged() {
+      dock.toggleAttribute("data-still", motionPaused());
+      light.style.removeProperty("--pointer");
+      light.style.removeProperty("--drift");
+      sync();
+    }
+    function track(event: PointerEvent) {
+      if (motionPaused() || event.pointerType !== "mouse") return;
+      light.style.setProperty(
+        "--pointer",
+        String(event.clientX / innerWidth - 0.5),
+      );
+    }
+    function reset() {
+      light.style.removeProperty("--pointer");
+    }
+    motionChanged();
     const observer = new ResizeObserver(sync);
     observer.observe(document.body);
+    if (still === undefined) reduced.addEventListener("change", motionChanged);
+    dock.addEventListener("pointermove", track);
+    dock.addEventListener("pointerleave", reset);
     window.addEventListener("scroll", sync, { passive: true });
     window.addEventListener("resize", sync);
     return () => {
       observer.disconnect();
+      cancelAnimationFrame(tick);
+      reduced.removeEventListener("change", motionChanged);
+      dock.removeEventListener("pointermove", track);
+      dock.removeEventListener("pointerleave", reset);
+      dock.removeAttribute("data-compact");
       window.removeEventListener("scroll", sync);
       window.removeEventListener("resize", sync);
     };
-  }, [section]);
+  }, [section, still]);
 
   useEffect(() => {
     if (!open) return;
@@ -238,10 +328,20 @@ export function Header({
 
   return (
     <header className={`site-header ${styles.header}`} data-still={still}>
-      <div className={styles.frame} ref={frame}>
+      <div className={styles.frame} ref={frame} data-open={open}>
+        <div className={styles.surface} ref={surface} aria-hidden="true">
+          <svg viewBox="0 0 1200 80" preserveAspectRatio="none" fill="none">
+            {Array.from({ length: 8 }, (_, i) => (
+              <path
+                key={i}
+                d={`M0 ${8 * i} Q180 ${135 - i * 8} 350 ${60 + i * 7} T690 ${82 - i * 2} S960 ${-40 + i * 14} 1200 ${50 - i * 5}`}
+              />
+            ))}
+          </svg>
+        </div>
         <div className={styles.identity} onClick={() => setOpen(false)}>
           <Brand />
-          <Helix />
+          <Helix pathRef={curve} />
         </div>
         <button
           type="button"
@@ -294,7 +394,29 @@ export function Header({
         </nav>
         <div className={styles.actions}>
           <div className={styles.meter} aria-hidden="true">
-            <i />
+            <svg
+              width="28"
+              height="28"
+              viewBox="0 0 28 28"
+              fill="none"
+              stroke="currentColor"
+            >
+              <circle cx="14" cy="14" r="12" opacity=".2" />
+              <circle
+                cx="14"
+                cy="14"
+                r="12"
+                pathLength="100"
+                strokeWidth="2"
+                transform="rotate(-90 14 14)"
+              />
+              <path
+                d="M14 8.8v10m-4.2-4.2L14 19l4.2-4.4"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
             <span ref={percentage}>00%</span>
           </div>
           <Link

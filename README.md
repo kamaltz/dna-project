@@ -41,9 +41,13 @@ npm.cmd run dev
 
 Lalu buka `http://localhost:3000`. Tanpa nomor WhatsApp, tombol layanan tetap berjalan dalam mode demo dan menyediakan salin pesan.
 
+Jalankan `npm.cmd run test:motion` untuk menguji animasi di `localhost:3000` dan `127.0.0.1:3000`. Playwright memakai server pengembangan yang sedang berjalan atau menjalankannya sementara. Tes ini memeriksa taskbar, paralaks, perubahan bentuk 3D saat scroll dua arah, dan pengaturan reduced motion. Jika komponen terlihat tetapi tombol dan animasi tidak merespons, periksa koneksi `/_next/hmr` di konsol browser dan konfigurasi `allowedDevOrigins` di `next.config.mjs`.
+
 ## DNA Arcade
 
-Gulir dari beranda atau pilih **About** untuk melihat simpul berubah menjadi simbol tak hingga. Saat simpul masih terlihat di About, gerakannya berlanjut. Pilih **Home** untuk melihat transisi balik. Jika perangkat mengaktifkan reduced motion, animasi awal tetap mati. Gunakan **Aktifkan efek** di bawah Arcade untuk mencoba animasi hingga halaman dimuat ulang, atau **Jeda efek** untuk menghentikannya.
+Gulir dari beranda atau pilih **About** untuk melihat simpul berubah menjadi simbol tak hingga. Saat simpul masih terlihat di About, gerakannya berlanjut. Pilih **Home** untuk melihat transisi balik.
+
+Jika halaman diam, lihat tombol di atas judul **DNA Projects**. Browser yang melaporkan `prefers-reduced-motion: reduce` memulai halaman tanpa animasi. Klik **Play** untuk menjalankan animasi 3D dan transisi, atau **Pause** untuk menjedakannya. Dengan keyboard, fokuskan tombol lalu tekan Enter atau Spasi. Pilihan berlaku setelah refresh di tab dan alamat yang sama selama penyimpanan sesi tersedia. Perubahan preferensi gerakan sistem saat beranda terbuka akan mengatur ulang pilihan. Pratinjau Playwright dapat memakai preferensi gerakan yang berbeda dari Chrome atau Edge biasa.
 
 Cyber Stack tampil pertama. Pilih game dengan ikon, tombol panah di tepi layar, atau usap mendatar pada pratinjau. Lima game lainnya dimuat saat dipilih. Layar penuh tersedia jika didukung browser.
 
@@ -56,7 +60,7 @@ Cyber Stack tampil pertama. Pilih game dengan ikon, tombol panah di tepi layar, 
 | Orbit Escape | Gunakan ↑ untuk masuk, ↓ untuk keluar, atau ketuk orbit. Kumpulkan kristal dan hindari ranjau. |
 | Neon Rush | Gunakan ← → atau ketuk kiri dan kanan lintasan. Hindari blok merah dan ambil empat kristal untuk memperoleh perisai. |
 
-Tekan **Jeda** atau Esc sebelum berpindah game. Pilih kembali game yang dijeda dan tekan **Lanjutkan** untuk meneruskan sesi selama beranda belum ditutup atau dimuat ulang. Rekor tiap game disimpan di browser jika penyimpanan lokal tersedia. Pindah tab atau menggulir sebagian besar arena keluar layar menjeda permainan. Pengurangan gerakan menonaktifkan animasi pratinjau dan paralaks. Di beranda, simpul 3D memakai Three.js yang dimuat terpisah dan gambar cadangan untuk perangkat tanpa WebGL. Simpul mengikuti gerakan pointer, scroll, dan pilihan game. Tombol **Jeda efek** menghentikan animasi dekoratif.
+Tekan **Jeda** atau Esc sebelum berpindah game. Pilih kembali game yang dijeda dan tekan **Lanjutkan** untuk meneruskan sesi selama beranda belum ditutup atau dimuat ulang. Rekor tiap game disimpan di browser jika penyimpanan lokal tersedia. Pindah tab atau menggulir sebagian besar arena keluar layar menjeda permainan. Pengurangan gerakan menonaktifkan animasi pratinjau dan paralaks. Di beranda, simpul 3D memakai Three.js yang dimuat terpisah. Jika WebGL2 tidak tersedia, `app/software-scene.ts` menggambar geometri yang sama melalui Canvas 2D dengan resolusi lebih rendah. Simpul mengikuti gerakan pointer, scroll, dan pilihan game. Tombol **Pause** menghentikan animasi dekoratif.
 
 ## Menyiapkan admin
 

@@ -110,7 +110,8 @@ export function runStory(
         },
         0.04,
       )
-      .to(".orbit-field", { autoAlpha: 0, duration: 0.23 }, 0.16)
+      // Removing the covered layer from layout stops its background observer.
+      .to(".orbit-field", { autoAlpha: 0, display: "none", duration: 0.23 }, 0.16)
       .fromTo(
         ".iris",
         { clipPath: "circle(0% at 50% 52%)" },

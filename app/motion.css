@@ -62,8 +62,81 @@
 .orbit-field {
   position: absolute;
   inset: 0;
+  isolation: isolate;
   pointer-events: none;
   overflow: clip;
+}
+/* Light travels along the same paths as the fine strands. Two heads per
+   1000-unit path keep the spacing consistent on wide and narrow screens. */
+.ribbon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #536def;
+  pointer-events: none;
+}
+.orbit-field .ribbon {
+  z-index: -1;
+  transform: translateY(calc(-17% * var(--travel)))
+    scale(calc(1 + 0.6 * var(--travel)));
+  transform-origin: 40% 64%;
+}
+.ribbon .strands {
+  opacity: 0.23;
+}
+.ribbon .strands path:nth-child(3n) {
+  stroke: #27aff5;
+}
+.ribbon .strands path:nth-child(3n + 2) {
+  stroke: #9665fa;
+}
+.cinematic .threads[data-flow],
+.cinematic + #contact .threads[data-flow] {
+  opacity: 1;
+}
+.threads[data-flow] .strands {
+  opacity: 0.18;
+}
+.thread-pulse {
+  display: none;
+  stroke: var(--beam, #88ecff);
+}
+[data-running] .thread-pulse {
+  display: inline;
+  animation: thread-current 14s linear -3s infinite;
+}
+.thread-pulse:nth-child(3) {
+  stroke: var(--beam-alt, #ad98ff);
+  animation-duration: 10s;
+  animation-delay: -6s;
+}
+.thread-pulse:nth-child(4) {
+  stroke: var(--beam-end, #65abff);
+  animation-duration: 18s;
+  animation-delay: -8s;
+}
+.thread-pulse:nth-child(5) {
+  opacity: .68;
+  animation-duration: 12s;
+  animation-delay: -4.4s;
+}
+.ribbon,
+#contact .threads {
+  --beam: #255bff;
+  --beam-alt: #8950e8;
+  --beam-end: #089dda;
+}
+#profil .thread-pulse {
+  opacity: 0.64;
+}
+.cinematic + #contact .threads[data-flow] {
+  opacity: 0.53;
+}
+@keyframes thread-current {
+  to {
+    stroke-dashoffset: 1000;
+  }
 }
 .orbits {
   position: absolute;
@@ -76,37 +149,102 @@
     scale(calc(1 + var(--travel) * 0.65));
 }
 .orbits i {
+  --lap: 17s;
+  --phase: -4s;
   position: absolute;
   inset: 3% 0;
   border: 1px solid #fff;
   border-radius: 100%;
 }
 .orbits i:nth-child(2) {
+  --lap: 24s;
+  --phase: -15s;
   inset: 13% -8%;
   border-color: #657fec52;
   rotate: -18deg;
 }
 .orbits i:nth-child(3) {
+  --lap: 13s;
+  --phase: -7s;
   inset: 6% 8%;
   rotate: 50deg;
   border-color: #fff9;
 }
 .orbits i::before,
-.orbits i::after {
+.orbits i::after,
+.orbit-line::before,
+.orbit-line::after {
   content: "";
   position: absolute;
-  top: 50%;
-  left: 0;
-  translate: -50% -50%;
-  width: 12px;
+  inset: 0 auto auto 0;
+  width: clamp(10px, 1.35vw, 22px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: white;
-  box-shadow: 0 0 12px #4763fa88;
+  background: radial-gradient(
+    circle at 32% 24%,
+    white 4%,
+    #b2f3ff 19%,
+    #4d99ff 39%,
+    #344afc 65%,
+    #2734b6 80%,
+    #bbecff
+  );
+  box-shadow:
+    0 3px 9px #214dff40,
+    inset 0 0 2px #ffffffad;
+  offset-path: ellipse(50% 50% at 50% 50%);
+  offset-rotate: 0deg;
+  offset-distance: 12%;
 }
-.orbits i::after {
-  left: 100%;
-  background: #4659ff;
+.orbits i::after,
+.orbit-line::after {
+  width: clamp(7px, 0.8vw, 13px);
+  background: white;
+  box-shadow:
+    0 0 0 5px #ffffff52,
+    0 0 14px #5379ffb0;
+  offset-distance: 62%;
+}
+.orbits i:nth-child(2)::before {
+  width: clamp(14px, 2.1vw, 34px);
+  background: radial-gradient(
+    circle at 34% 24%,
+    white 4%,
+    #eedfff 18%,
+    #a69aff 35%,
+    #7e48ec 55%,
+    #442fbe 75%,
+    #96baff
+  );
+}
+.orbits i:nth-child(3)::before {
+  background: radial-gradient(
+    circle at 32% 24%,
+    white 6%,
+    #b3ffe9 23%,
+    #05d6c2 49%,
+    #0675af 78%,
+    #adf4ff
+  );
+}
+[data-running] :is(i, .orbit-line)::before,
+[data-running] :is(i, .orbit-line)::after {
+  animation: orbit-lap var(--lap, 12s) linear var(--phase, -2s) infinite;
+}
+[data-running] :is(i, .orbit-line)::after {
+  animation-delay: calc(var(--phase, -2s) - var(--lap, 12s) / 2);
+}
+[data-running] :is(i, .orbit-line):nth-child(2)::before,
+[data-running] :is(i, .orbit-line):nth-child(2)::after {
+  animation-direction: reverse;
+}
+@keyframes orbit-lap {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
 }
 .satellite {
   position: absolute;
@@ -198,29 +336,69 @@
     0 18px 22px #5043dd4d;
   transform: rotate(24deg);
 }
+.headline .eyebrow {
+  margin-bottom: clamp(24px, 2.8vw, 44px);
+  text-wrap: balance;
+}
 .motion-switch {
-  display: inline-flex;
+  display: inline-grid;
+  grid-template-columns: 28px 1fr;
   align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  color: #243369;
-  font-size: 13px;
-  font-weight: 560;
-}
-.motion-switch span {
+  flex: none;
+  width: 104px;
+  min-height: 44px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 24px;
+  background: #fffffff2;
+  box-shadow:
+    inset 0 0 0 1px #2347b32b,
+    0 4px 12px #1438980d;
+  color: #152956;
   font-size: 14px;
-  display: grid;
-  place-items: center;
-  width: 33px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1px solid #8794b9;
-  background: #ffffff7d;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  text-transform: none;
+  touch-action: manipulation;
 }
-.motion-switch:hover span {
+.motion-switch svg {
+  background: #e6eeff;
+  color: var(--blue);
+  padding: 5px;
+  border-radius: 50%;
+  stroke-width: 4.5;
+}
+.cinematic[data-motion="false"] .motion-switch {
+  background: var(--blue);
+  box-shadow:
+    inset 0 1px 0 #ffffff47,
+    0 5px 14px #204df537;
+  color: white;
+}
+.cinematic[data-motion="false"] .motion-switch svg {
   background: white;
+  stroke-width: 1.6;
+  fill: currentColor;
+}
+.motion-switch:focus-visible {
+  outline: 3px solid #112e8d;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .motion-switch:hover {
+    box-shadow:
+      inset 0 0 0 1px #204df58c,
+      0 4px 14px #14389826;
+  }
+  .cinematic[data-motion="false"] .motion-switch:hover {
+    background: #143cce;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .motion-switch:active {
+    transform: scale(0.96);
+  }
+}
+.cinematic[data-motion="true"] {
   .orbits i:nth-child(2) {
     animation: orbit-shift 9s ease-in-out infinite alternate;
   }
@@ -298,6 +476,27 @@
   }
 }
 @media (max-width: 760px) {
+  .orbit-field .ribbon {
+    width: 164%;
+    left: 14%;
+    height: 56%;
+    opacity: .85;
+  }
+  [data-flow] .thread-pulse path {
+    vector-effect: non-scaling-stroke;
+  }
+  [data-flow] .thread-pulse path:last-child {
+    stroke-width: 5px;
+  }
+  .ribbon .strands path {
+    stroke-width: 2px;
+  }
+  .ribbon .strands path:nth-child(even),
+  .ribbon .strands path:nth-child(n+12),
+  .thread-pulse:nth-child(5),
+  .thread-pulse:nth-child(3) {
+    display: none;
+  }
   .orbits {
     top: 67%;
     left: 56%;
@@ -323,17 +522,29 @@
     left: 85%;
     width: 10vw;
   }
-  .motion-switch {
-    font-size: 12px;
+}
+@media (max-width: 950px) {
+  .headline .eyebrow {
+    gap: 10px;
+    margin-bottom: clamp(18px, 4.5vw, 30px);
+    font-size: 10.5px;
   }
-  .motion-switch span {
-    width: 28px;
+  .motion-switch {
+    width: 94px;
+    padding-right: 8px;
+    font-size: 13px;
   }
 }
-@media (max-width: 375px) {
-  .motion-switch {
-    font-size: 0;
-    gap: 0;
+@media (max-width: 430px),
+  (min-width: 761px) and (max-width: 950px),
+  (max-height: 480px) and (orientation: landscape) {
+  .headline .eyebrow::before {
+    display: none;
+  }
+  .headline .eyebrow {
+    letter-spacing: 0.07em;
+    font-size: 10px;
+    justify-content: space-between;
   }
 }
 @media (max-height: 480px) and (orientation: landscape) {
@@ -422,25 +633,19 @@
   rotate: -20deg;
 }
 .orbit-line:nth-child(2) {
+  --lap: 16s;
+  --phase: -6s;
   rotate: 18deg;
   width: min(99vw, 147svh);
   border-color: #67a2ff70;
 }
 .orbit-line::before,
 .orbit-line::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 0;
   width: clamp(6px, 1vw, 15px);
-  aspect-ratio: 1;
-  border-radius: 50%;
   background: #d0ffee;
   box-shadow: 0 0 24px #84eaff;
-  translate: -50% -50%;
 }
 .orbit-line::after {
-  left: 100%;
   background: #ffb768;
 }
 .cinematic[data-motion="true"] #profil {
@@ -505,7 +710,15 @@
   height: var(--runway);
 }
 .folio-stage {
+  position: relative;
+  isolation: isolate;
   padding-block: clamp(24px, 4.4svh, 68px);
+}
+.folio-stage .ribbon {
+  z-index: -1;
+  left: -12%;
+  width: 124%;
+  opacity: 0.48;
 }
 #karya[data-horizontal] .folio-stage {
   position: sticky;

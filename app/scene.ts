@@ -1,5 +1,6 @@
 import * as T from "three";
 import { enamel, shapes as buildShapes } from "./sculpture";
+import { softwareScene } from "./software-scene";
 
 export type Sculpture = {
   travel: (progress: number) => void;
@@ -11,19 +12,18 @@ export type Sculpture = {
 export function start(root: HTMLElement): Sculpture | null {
   const canvas = root.querySelector<HTMLCanvasElement>(".dna-knot canvas")!;
   const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
-  if (!context) return null;
-  const renderer = new T.WebGLRenderer({
-    canvas,
-    context,
-    alpha: true,
-    antialias: true,
-  });
+  const fallback = context ? null : canvas.getContext("2d");
+  if (!context && !fallback) return null;
+  const renderer = context
+    ? new T.WebGLRenderer({ canvas, context, alpha: true, antialias: true })
+    : null;
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(38, 1, 0.1, 40);
   camera.position.z = 13.4;
   const shapes = buildShapes();
   const mesh = new T.Mesh(shapes[0], enamel());
   scene.add(mesh);
+  const software = fallback ? softwareScene(fallback, mesh, camera) : null;
 
   let index = 0,
     desired = 0,
@@ -49,11 +49,12 @@ export function start(root: HTMLElement): Sculpture | null {
       ? Math.min(innerWidth * 0.94, innerHeight * 0.76, 820)
       : Math.max(144, canvas.clientWidth);
     const pixels = Math.min(
-      compact ? 420 : 760,
+      software ? (compact ? 288 : 432) : compact ? 420 : 760,
       Math.ceil(size * (compact ? 0.82 : Math.min(1.4, devicePixelRatio))),
     );
     if (pixels > 0 && pixels !== lastSize) {
-      renderer.setSize(pixels, pixels, false);
+      if (software) software.resize(pixels);
+      else renderer.setSize(pixels, pixels, false);
       lastSize = pixels;
     }
     requestDraw();
@@ -73,7 +74,7 @@ export function start(root: HTMLElement): Sculpture | null {
   function draw(now: number) {
     frame = 0;
     // The smaller docked loop keeps turning until it actually leaves the screen.
-    const interval = progress === 1 ? 40 : 32;
+    const interval = progress === 1 || software ? 40 : 32;
     if (previous && now - previous < interval && !paused) {
       requestDraw();
       return;
@@ -82,7 +83,10 @@ export function start(root: HTMLElement): Sculpture | null {
     // Drop one resolution tier on sustained slow frames, without repeatedly
     // reallocating the WebGL buffer as scroll speed changes.
     if (!compact && !paused && enlarged(progress)) {
-      slowFrames = dt > 0.043 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+      slowFrames =
+        dt > (software ? 0.055 : 0.043)
+          ? slowFrames + 1
+          : Math.max(0, slowFrames - 1);
       if (slowFrames >= 5) {
         compact = true;
         resize();
@@ -120,7 +124,8 @@ export function start(root: HTMLElement): Sculpture | null {
     );
     mesh.position.y = (0.26 - 0.15 * morph) * Math.sin(t * 2.2);
     mesh.scale.setScalar(1 - Math.pow(1 - reveal, 3));
-    renderer.render(scene, camera);
+    if (software) software.draw();
+    else renderer.render(scene, camera);
     if (!root.classList.contains("rendered")) root.classList.add("rendered");
     if (!paused) requestDraw();
   }
@@ -180,7 +185,7 @@ export function start(root: HTMLElement): Sculpture | null {
       root.classList.remove("rendered");
       shapes.forEach((shape) => shape.dispose());
       mesh.material.dispose();
-      renderer.dispose();
+      renderer?.dispose();
     },
   };
 }

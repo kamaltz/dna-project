@@ -13,6 +13,8 @@ import Portfolio, { type Tile } from "./portfolio";
 import "./motion.css";
 import "./chapters.css";
 
+const motionKey = "dna.motion";
+
 type HomeProps = {
   works: Tile[];
   sections: Sections;
@@ -39,22 +41,29 @@ export default function Home({
     navigation.current = visitSection(id);
   }
   function toggleMotion() {
-    if (!moving) {
-      // On a small screen the switch can be halfway down the viewport
-      // before sticky positioning starts. Keep it in view as we enable it.
-      const hero = root.current!.querySelector<HTMLElement>("#hero")!;
-      const start = Math.max(0, hero.offsetHeight - innerHeight);
-      if (scrollY > start) window.scrollTo({ top: start, behavior: "instant" });
-      setReduced(false);
-    }
+    // Remember an explicit choice in this tab only. If the browser blocks
+    // storage the control still works for the current page.
+    try {
+      const systemReduced = matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      if (moving === systemReduced) sessionStorage.removeItem(motionKey);
+      else sessionStorage.setItem(motionKey, moving ? "pause" : "play");
+    } catch {}
+    setReduced(false);
     setPaused(moving);
   }
 
   useLayoutEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
+    let choice: string | null = null;
+    try {
+      choice = sessionStorage.getItem(motionKey);
+    } catch {}
+    const startStill = media.matches ? choice !== "play" : choice === "pause";
     // Preserve a fragment reached before hydration when the story and gallery
     // add their scroll distances. Leave restored positions and later scrolling alone.
-    if (!media.matches && /^#(profil|karya|contact)$/.test(location.hash)) {
+    if (!startStill && /^#(profil|karya|contact)$/.test(location.hash)) {
       const target = document.getElementById(location.hash.slice(1));
       const top = parseFloat(
         getComputedStyle(document.documentElement).scrollPaddingTop,
@@ -66,8 +75,15 @@ export default function Home({
         landing.current = target;
       }
     }
-    const update = () => setReduced(media.matches);
-    update();
+    setReduced(startStill);
+    const update = () => {
+      // A new OS preference takes priority over the previous tab choice.
+      try {
+        sessionStorage.removeItem(motionKey);
+      } catch {}
+      setPaused(false);
+      setReduced(media.matches);
+    };
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
@@ -89,7 +105,7 @@ export default function Home({
             setScene(sculpture);
           })
           .catch(() => {
-            /* The CSS fallback stays visible without WebGL. */
+            /* Keep the static artwork visible if the scene fails to load. */
           });
       },
       { rootMargin: "160px" },
@@ -111,6 +127,25 @@ export default function Home({
         Number(root.current?.style.getPropertyValue("--travel") || 0),
       );
   }, [scene, game, moving]);
+
+  useEffect(() => {
+    if (!moving || game.playing) return;
+    // Only animate background layers that are on screen. This also covers
+    // the footer, which is a sibling of the cinematic main element.
+    const layers = document.querySelectorAll(
+      ".cinematic [data-flow], .cinematic + #contact [data-flow]",
+    );
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        entry.target.toggleAttribute("data-running", entry.isIntersecting);
+      }
+    });
+    layers.forEach((layer) => observer.observe(layer));
+    return () => {
+      observer.disconnect();
+      layers.forEach((layer) => layer.removeAttribute("data-running"));
+    };
+  }, [moving, game.playing]);
   const currentScene = useRef<Sculpture | null>(null);
   useLayoutEffect(() => {
     currentScene.current = scene;
@@ -143,7 +178,7 @@ export default function Home({
         >
           <div id="hero">
             <div aria-hidden="true" className="orbit-field">
-              <div className="orbits">
+              <div className="orbits" data-flow="orbit">
                 <i />
                 <i />
                 <i />
@@ -160,13 +195,14 @@ export default function Home({
               <div className="satellite">
                 <i />
               </div>
+              <Threads pattern="ribbon" />
             </div>
             <div className="iris" aria-hidden="true">
-              <Threads />
+              <Threads pattern="waves" />
               <div className="scene-title">
                 Dari ide ke layar<span>.</span>
               </div>
-              <div className="echo">
+              <div className="echo" data-flow="orbit">
                 <div className="orbit-line" />
                 <div className="orbit-line" />
                 <span>DNA</span>
@@ -174,7 +210,23 @@ export default function Home({
             </div>
             <div className="wrap hero-layout">
               <div className="headline">
-                <p className="eyebrow">Portfolio of Dena Kamal</p>
+                <div className="eyebrow">
+                  <span>Portfolio of Dena Kamal</span>
+                  <button
+                    type="button"
+                    className="motion-switch"
+                    title={
+                      moving
+                        ? "Jeda animasi 3D dan transisi"
+                        : "Putar animasi 3D dan transisi"
+                    }
+                    onClick={toggleMotion}
+                  >
+                    <Icon name={moving ? "pause" : "play"} size={28} />
+                    {moving ? "Pause" : "Play"}
+                    <span className="sr-only"> animasi halaman</span>
+                  </button>
+                </div>
                 <h1>
                   <span className="wordmark">DNA</span>
                   <span aria-hidden="true" className="knot-seat">
@@ -224,21 +276,13 @@ export default function Home({
                   </span>
                   Scroll to explore
                 </Link>
-                <button
-                  className="motion-switch"
-                  title={moving ? "Jeda efek" : "Aktifkan efek"}
-                  onClick={toggleMotion}
-                >
-                  <span aria-hidden="true">{moving ? "Ⅱ" : "▶"}</span>
-                  {moving ? "Jeda efek" : "Aktifkan efek"}
-                </button>
               </div>
             </div>
           </div>
           <div className="story-space" aria-hidden="true" />
         </section>
         <section id="profil">
-          <Threads />
+          <Threads pattern="waves" />
           <div className="wrap bio">
             <SectionView section="about" data={sections.about} />
           </div>
@@ -248,7 +292,7 @@ export default function Home({
         <Portfolio works={works} moving={moving} />
       </main>
       <footer id="contact">
-        <Threads />
+        <Threads pattern="waves" />
         <div className="wrap">
           <SectionView section="contact" data={sections.contact} />
           {questions}

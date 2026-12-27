@@ -7,7 +7,8 @@
     "build": "next build --webpack",
     "check": "node scripts/check.mjs",
     "start": "next start",
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:motion": "playwright test --config playwright.motion.config.ts"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.3.5",

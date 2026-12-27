@@ -245,19 +245,17 @@ export default function Arcade({
     function render() {
       if (!session || !ctx) return;
       ctx.save();
-      session.game.draw(
-        ctx,
-        motion.matches ? 0 : session.clock,
-        session.mode === "ready",
-        motion.matches,
-      );
+      // The preview follows the home switch. Gameplay keeps its own accessible camera.
+      const preview = session.mode === "ready";
+      const reduced = preview ? freezePreview.current : motion.matches;
+      session.game.draw(ctx, reduced ? 0 : session.clock, preview, reduced);
       ctx.restore();
     }
     function schedule() {
       if (frame || !session || !visible || document.hidden) return;
       if (
         session.mode === "playing" ||
-        (session.mode === "ready" && !motion.matches && !freezePreview.current)
+        (session.mode === "ready" && !freezePreview.current)
       )
         frame = requestAnimationFrame(loop);
     }
