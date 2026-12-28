@@ -86,7 +86,7 @@ export function ServiceIcon({ category }: { category: string }) {
 
 export function Brand() {
   return (
-    <Link className="brand" href="/" aria-label="DNA Projects">
+    <Link className="brand" href="/" aria-label="DNA Project">
       <svg
         viewBox="0 0 48 40"
         width="42"
@@ -100,7 +100,7 @@ export function Brand() {
         />
         <path d="M30 7h9l7 26h-9z" fill="currentColor" />
       </svg>
-      DNA Projects
+      DNA Project
     </Link>
   );
 }

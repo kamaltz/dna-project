@@ -173,7 +173,7 @@ export default function Home({
         <section
           id="home"
           ref={root}
-          aria-label="DNA Projects"
+          aria-label="DNA Project"
           data-still={!moving || game.playing}
         >
           <div id="hero">
@@ -211,7 +211,6 @@ export default function Home({
             <div className="wrap hero-layout">
               <div className="headline">
                 <div className="eyebrow">
-                  <span>Portfolio of Dena Kamal</span>
                   <button
                     type="button"
                     className="motion-switch"
@@ -227,7 +226,7 @@ export default function Home({
                     <span className="sr-only"> animasi halaman</span>
                   </button>
                 </div>
-                <h1>
+                <h1 aria-label="DNA Project">
                   <span className="wordmark">DNA</span>
                   <span aria-hidden="true" className="knot-seat">
                     <span
@@ -242,7 +241,7 @@ export default function Home({
                   </span>
                   <br />
                   <span className="wordmark">
-                    Projects<span>.</span>
+                    Project
                   </span>
                 </h1>
                 <p className="hero-copy">

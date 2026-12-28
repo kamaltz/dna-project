@@ -101,6 +101,18 @@ Gunakan **Edit job** untuk mencatat progres dan pembayaran secara manual. Pilih 
 
 Pilih **Invoice PDF** pada job tersimpan untuk mengunduh tagihan A4. Nomor invoice tetap sama untuk setiap job. PDF mengikuti data terakhir yang ditampilkan, termasuk pembayaran dan sisa tagihan. Unduh kembali setelah ada perubahan. File dibuat di browser dan tidak dikirim otomatis.
 
+## Netlify dan Turso
+
+`netlify.toml` memilih Node.js 24, menjalankan `npm run build` dan menggunakan direktori `.next` dengan adaptor Next.js Netlify. Gunakan runtime Node.js 24 juga untuk Functions. Atur `NEXT_PUBLIC_WHATSAPP_NUMBER` sebelum build. Untuk produksi, isi `TURSO_DATABASE_URL` dan `TURSO_AUTH_TOKEN` sebagai variabel server Netlify, tanpa awalan `NEXT_PUBLIC_`. Jangan memasukkan token ke `netlify.toml` atau Git. Siapkan database lain jika menggunakan Deploy Previews.
+
+Sebelum deploy pertama, simpan kedua variabel Turso produksi di `.env.turso.local` yang diabaikan Git. Dari direktori proyek jalankan perintah berikut satu kali.
+
+```powershell
+node --env-file=.env.turso.local scripts/admin-setup.mjs --production --code
+```
+
+Perintah ini menyiapkan tabel dan membuat kode sekali pakai di `.dna/kode-aktivasi-turso.txt`. Mengulangnya sebelum aktivasi mengganti kode lama. Setelah deploy, buka `/login` lewat HTTPS untuk membuat kata sandi. Pengembangan lokal tanpa variabel Turso memakai SQLite terpisah. Data lokal tidak disalin otomatis. Pada serverless, konfigurasi Turso yang tidak lengkap menghentikan akses database agar tidak menulis ke disk sementara.
+
 ## Vercel dan Turso
 
 Gunakan Node.js 24. Pengembangan lokal tetap memakai SQLite di `.dna`. Di Vercel, aplikasi membutuhkan `TURSO_DATABASE_URL` dan `TURSO_AUTH_TOKEN` dari integrasi Turso Cloud. Jangan beri awalan `NEXT_PUBLIC_` pada kedua variabel itu. Gunakan database terpisah untuk preview jika diperlukan. Jangan unggah `.dna` atau berkas env.

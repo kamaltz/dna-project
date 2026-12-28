@@ -1,4 +1,5 @@
 .dna/
+.netlify/
 .env*
 .git/
 .codex/

@@ -1,0 +1,6 @@
+[build]
+  command = "npm run build && node scripts/check-deploy.mjs"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"

@@ -51,7 +51,7 @@ export const schema = `
     );
 `;
 
-// libSQL uses HTTP on Vercel. Keep the native SQLite backend for local
+// libSQL uses HTTP on serverless hosts. Keep the native SQLite backend for local
 // development and keep production credentials out of the client bundle.
 function remoteDatabase(url, authToken) {
   if (!authToken || !/^(libsql|https):\/\//.test(url))
@@ -87,7 +87,11 @@ let db;
 export function database() {
   if (db) return db;
   const { TURSO_DATABASE_URL: url, TURSO_AUTH_TOKEN: token } = process.env;
-  if (url || token || process.env.VERCEL === "1") {
+  const serverless =
+    process.env.VERCEL === "1" ||
+    process.env.NETLIFY === "true" ||
+    Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME);
+  if (url || token || serverless) {
     db = remoteDatabase(url, token);
     return db;
   }
