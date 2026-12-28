@@ -19,14 +19,7 @@ export function dataFolder() {
   return process.env.DNA_DATA_DIR || join(process.cwd(), ".dna");
 }
 
-let db;
-export function database() {
-  if (db) return db;
-  const folder = dataFolder();
-  mkdirSync(folder, { recursive: true, mode: 0o700 });
-  const connection = new DatabaseSync(join(folder, "catalog.sqlite"));
-  connection.exec(`
-    PRAGMA busy_timeout = 3000;
+export const schema = `
     CREATE TABLE IF NOT EXISTS admin (
       id INTEGER PRIMARY KEY CHECK(id=1), salt TEXT NOT NULL, hash TEXT NOT NULL,
       attempts INTEGER DEFAULT 0, window_end INTEGER DEFAULT 0
@@ -56,6 +49,54 @@ export function database() {
       url TEXT NOT NULL, position INTEGER NOT NULL, published INTEGER NOT NULL,
       revision INTEGER NOT NULL, cover BLOB, details TEXT, approach TEXT, caption TEXT
     );
+`;
+
+// libSQL uses HTTP on Vercel. Keep the native SQLite backend for local
+// development and keep production credentials out of the client bundle.
+function remoteDatabase(url, authToken) {
+  if (!authToken || !/^(libsql|https):\/\//.test(url))
+    throw new Error("Konfigurasi Turso tidak lengkap.");
+  const client = import("@libsql/client/web").then(({ createClient }) =>
+    createClient({ url, authToken }),
+  );
+  return {
+    prepare(sql) {
+      const execute = async (args) => (await client).execute({ sql, args });
+      return {
+        async get(...args) {
+          return (await execute(args)).rows[0];
+        },
+        async all(...args) {
+          return (await execute(args)).rows;
+        },
+        async run(...args) {
+          return { changes: (await execute(args)).rowsAffected };
+        },
+      };
+    },
+    async exec(sql) {
+      await (await client).executeMultiple(sql);
+    },
+    async batch(statements) {
+      await (await client).batch(statements, "write");
+    },
+  };
+}
+
+let db;
+export function database() {
+  if (db) return db;
+  const { TURSO_DATABASE_URL: url, TURSO_AUTH_TOKEN: token } = process.env;
+  if (url || token || process.env.VERCEL === "1") {
+    db = remoteDatabase(url, token);
+    return db;
+  }
+  const folder = dataFolder();
+  mkdirSync(folder, { recursive: true, mode: 0o700 });
+  const connection = new DatabaseSync(join(folder, "catalog.sqlite"));
+  connection.exec(`
+    PRAGMA busy_timeout = 3000;
+    ${schema}
   `);
   // Preserve prices and descriptions saved by the original service editor.
   connection.exec("BEGIN IMMEDIATE");

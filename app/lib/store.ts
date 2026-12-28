@@ -7,25 +7,25 @@ import {
 import { database } from "./database.mjs";
 import { defaults, type Content, type Service, type Work } from "./services";
 
-export function getSection(id: SectionName): SectionData {
-  const row = database()
+export async function getSection(id: SectionName): Promise<SectionData> {
+  const row = await database()
     .prepare("SELECT data, revision FROM sections WHERE id=?")
     .get(id);
   if (!row) return sectionDefaults[id];
   return { ...JSON.parse(String(row.data)), revision: Number(row.revision) };
 }
 
-export function updateSection(id: SectionName, data: SectionData) {
+export async function updateSection(id: SectionName, data: SectionData) {
   const { revision, ...content } = data;
   const value = JSON.stringify(content);
   const db = database();
   const change = revision
-    ? db
+    ? await db
         .prepare(
           "UPDATE sections SET data=?,revision=revision+1 WHERE id=? AND revision=?",
         )
         .run(value, id, revision)
-    : db
+    : await db
         .prepare(
           "INSERT OR IGNORE INTO sections(id,data,revision) VALUES (?,?,1)",
         )
@@ -87,9 +87,9 @@ function byPosition(a: Content, b: Content) {
 }
 
 // Unsaved defaults have revision 0. Edited records override them by stable id.
-export function getServices(): Service[] {
+export async function getServices(): Promise<Service[]> {
   const items = new Map(defaults.map((item) => [item.id, item]));
-  for (const row of database().prepare("SELECT * FROM services").all()) {
+  for (const row of await database().prepare("SELECT * FROM services").all()) {
     const id = String(row.id);
     const original = items.get(id);
     items.set(id, {
@@ -109,9 +109,9 @@ export function getServices(): Service[] {
   return Array.from(items.values()).sort(byPosition);
 }
 
-export function getWorks(): Work[] {
+export async function getWorks(): Promise<Work[]> {
   const items = new Map(concepts.map((item) => [item.id, item]));
-  const rows = database()
+  const rows = await database()
     .prepare(
       `
     SELECT id,name,category,summary,details,approach,caption,url,position,published,revision, cover IS NOT NULL AS uploaded
@@ -141,7 +141,7 @@ export function getWorks(): Work[] {
   return Array.from(items.values()).sort(byPosition);
 }
 
-export function updateService(service: Service) {
+export async function updateService(service: Service) {
   const {
     id,
     name,
@@ -169,13 +169,13 @@ export function updateService(service: Service) {
     id,
   ];
   const result = revision
-    ? db
+    ? await db
         .prepare(
           `UPDATE services SET name=?,category=?,summary=?,min=?,max=?,confirmed=?,prompt=?,published=?,position=?,revision=revision+1
         WHERE id=? AND revision=?`,
         )
         .run(...args, revision)
-    : db
+    : await db
         .prepare(
           `INSERT OR IGNORE INTO services (name,category,summary,min,max,confirmed,prompt,published,position,id,revision)
         VALUES (?,?,?,?,?,?,?,?,?,?,1)`,
@@ -184,7 +184,7 @@ export function updateService(service: Service) {
   return result.changes === 1;
 }
 
-export function updateWork(work: Work, cover: Buffer | null) {
+export async function updateWork(work: Work, cover: Buffer | null) {
   const { id, name, category, summary, url, position, published, revision } =
     work;
   const args = [
@@ -202,13 +202,13 @@ export function updateWork(work: Work, cover: Buffer | null) {
   ];
   const db = database();
   const result = revision
-    ? db
+    ? await db
         .prepare(
           `UPDATE works SET name=?,category=?,summary=?,details=?,approach=?,caption=?,url=?,position=?,published=?,cover=coalesce(?,cover),revision=revision+1
         WHERE id=? AND revision=?`,
         )
         .run(...args, revision)
-    : db
+    : await db
         .prepare(
           `INSERT OR IGNORE INTO works (name,category,summary,details,approach,caption,url,position,published,cover,id,revision)
         VALUES (?,?,?,?,?,?,?,?,?,?,?,1)`,

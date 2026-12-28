@@ -14,11 +14,16 @@ function excerpt(text: string) {
 
 export default async function Page() {
   await connection();
+  const [works, about, contact] = await Promise.all([
+    getWorks(),
+    getSection("about"),
+    getSection("contact"),
+  ]);
   return (
     <Home
       processSection={<Process />}
       questions={<ProjectQuestions />}
-      works={getWorks()
+      works={works
         .filter((work) => work.published)
         .map(({ id, name, category, summary, image, approach, details }) => ({
           id,
@@ -28,7 +33,7 @@ export default async function Page() {
           image,
           note: excerpt(approach?.trim() || details?.trim() || ""),
         }))}
-      sections={{ about: getSection("about"), contact: getSection("contact") }}
+      sections={{ about, contact }}
     />
   );
 }

@@ -1,0 +1,14 @@
+.dna/
+.env*
+.git/
+.codex/
+.agents/
+.playwright-mcp/
+test-results/
+playwright-report/
+tests/
+*.sqlite*
+*.db
+*.log
+*.tsbuildinfo
+scripts/

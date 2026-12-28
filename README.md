@@ -101,6 +101,20 @@ Gunakan **Edit job** untuk mencatat progres dan pembayaran secara manual. Pilih 
 
 Pilih **Invoice PDF** pada job tersimpan untuk mengunduh tagihan A4. Nomor invoice tetap sama untuk setiap job. PDF mengikuti data terakhir yang ditampilkan, termasuk pembayaran dan sisa tagihan. Unduh kembali setelah ada perubahan. File dibuat di browser dan tidak dikirim otomatis.
 
+## Vercel dan Turso
+
+Gunakan Node.js 24. Pengembangan lokal tetap memakai SQLite di `.dna`. Di Vercel, aplikasi membutuhkan `TURSO_DATABASE_URL` dan `TURSO_AUTH_TOKEN` dari integrasi Turso Cloud. Jangan beri awalan `NEXT_PUBLIC_` pada kedua variabel itu. Gunakan database terpisah untuk preview jika diperlukan. Jangan unggah `.dna` atau berkas env.
+
+Untuk database Turso baru, tautkan proyek Vercel yang benar dan hubungkan integrasi ke Production. Atur `NEXT_PUBLIC_WHATSAPP_NUMBER` sebelum build. Jalankan dari komputer pemilik dengan Vercel CLI yang sudah login.
+
+```powershell
+vercel.cmd env run -e production -- node scripts/admin-setup.mjs --production --code
+```
+
+Perintah ini menyiapkan tabel dan membuat kode sekali pakai di `.dna/kode-aktivasi-turso.txt`. Kode baru menggantikan kode lama. Sesudah deploy, buka `/login` untuk aktivasi. Admin, sesi, pekerjaan, dan konten SQLite lokal tidak otomatis berpindah. Untuk reset admin produksi gunakan `--reset` sebagai pengganti `--code` dan masukkan kata sandi lewat terminal interaktif.
+
+Pastikan cabang Git yang dipublikasikan memuat perubahan Turso. Jika menggunakan CLI, periksa target dengan `vercel.cmd project inspect dna-projects` sebelum `vercel.cmd deploy --prod`. Verifikasi beranda, katalog, detail karya, login, dan penyimpanan data setelah pemuatan ulang. Hindari menghubungkan preview dari cabang lain ke database produksi.
+
 ## Verifikasi produksi
 ```
 npm.cmd run build

@@ -6,5 +6,9 @@ export const metadata = { title: "Katalog jasa · DNA Projects" };
 
 export default async function Services() {
   await connection();
-  return <Catalog services={getServices().filter((item) => item.published)} />;
+  return (
+    <Catalog
+      services={(await getServices()).filter((item) => item.published)}
+    />
+  );
 }

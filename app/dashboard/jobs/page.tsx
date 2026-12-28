@@ -14,10 +14,11 @@ export const metadata = {
 
 export default async function Jobs() {
   await requireAdmin();
-  const jobs = database()
-    .prepare("SELECT * FROM jobs ORDER BY deadline, id DESC")
-    .all()
-    .map((row) => ({ ...row })) as Job[];
+  const jobs = (
+    await database()
+      .prepare("SELECT * FROM jobs ORDER BY deadline, id DESC")
+      .all()
+  ).map((row) => ({ ...row })) as Job[];
   return (
     <>
       <header className="site-header">

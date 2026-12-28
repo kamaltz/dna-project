@@ -12,6 +12,12 @@ export const metadata = {
 
 export default async function Dashboard() {
   await requireAdmin();
+  const [services, works, about, contact] = await Promise.all([
+    getServices(),
+    getWorks(),
+    getSection("about"),
+    getSection("contact"),
+  ]);
   return (
     <>
       <header className="site-header">
@@ -38,11 +44,11 @@ export default async function Dashboard() {
           </Link>
         </div>
         <Editor
-          services={getServices()}
-          works={getWorks()}
+          services={services}
+          works={works}
           sections={{
-            about: getSection("about"),
-            contact: getSection("contact"),
+            about,
+            contact,
           }}
         />
       </main>

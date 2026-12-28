@@ -10,7 +10,7 @@ export const metadata = {
 
 export default async function Login() {
   if (await isAdmin()) redirect("/dashboard");
-  const ready = configured();
+  const ready = await configured();
   return (
     <>
       <Header section="login" />
@@ -28,7 +28,7 @@ export default async function Login() {
               ? "Kelola konten situs DNA Projects."
               : "Buat kata sandi untuk mengelola konten situs."}
           </p>
-          {ready || hasActivationCode() ? (
+          {ready || (await hasActivationCode()) ? (
             <LoginForm setup={!ready} />
           ) : (
             <p className="notice">

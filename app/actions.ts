@@ -73,7 +73,7 @@ export async function saveSection(form: FormData) {
   const section = field(form, "type");
   if (section !== "about" && section !== "contact")
     return { error: "Bagian tidak valid." };
-  const current = getSection(section);
+  const current = await getSection(section);
   const conflict = {
     error: "Konten sudah berubah. Muat ulang sebelum menyimpan.",
   };
@@ -135,12 +135,12 @@ export async function saveSection(form: FormData) {
     rows.push(row);
   }
   if (
-    !updateSection(section, {
+    !(await updateSection(section, {
       title,
       description,
       rows,
       revision: current.revision,
-    })
+    }))
   )
     return conflict;
   revalidatePath("/");
@@ -155,7 +155,7 @@ export async function saveContent(
   const type = field(form, "type");
   if (type !== "work" && type !== "service")
     return { error: "Jenis konten tidak valid." };
-  const items = type === "work" ? getWorks() : getServices();
+  const items = type === "work" ? await getWorks() : await getServices();
   const id = field(form, "id");
   const previous = items.find((item) => item.id === id);
   const revision = Number(field(form, "revision"));
@@ -225,13 +225,13 @@ export async function saveContent(
             "Gunakan rupiah bulat antara 1 dan 999.999.999. Harga akhir harus lebih tinggi dari harga awal.",
         };
       if (
-        !updateService({
+        !(await updateService({
           ...content,
           prompt,
           min,
           max,
           confirmed: form.get("confirmed") === "on",
-        })
+        }))
       )
         return conflict;
     } else {
@@ -274,10 +274,10 @@ export async function saveContent(
       if (!previous && !cover)
         return { error: "Unggah gambar untuk karya baru." };
       if (
-        !updateWork(
+        !(await updateWork(
           { ...content, details, approach, caption, url, image: "" },
           cover,
-        )
+        ))
       )
         return conflict;
     }

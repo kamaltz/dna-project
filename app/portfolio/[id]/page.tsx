@@ -12,7 +12,7 @@ import { WhatsAppBubble } from "../../whatsapp";
 type Props = { params: Promise<{ id: string }> };
 const readProject = cache(async (id: string) => {
   await connection();
-  const published = getWorks().filter((work) => work.published);
+  const published = (await getWorks()).filter((work) => work.published);
   const index = published.findIndex((work) => work.id === id);
   if (index < 0) notFound();
   return {

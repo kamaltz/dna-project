@@ -71,7 +71,7 @@ export async function saveJob(form: FormData) {
   ];
   const db = database();
   if (id) {
-    const result = db
+    const result = await db
       .prepare(
         `UPDATE jobs SET title=?,client=?,description=?,price=?,paid=?,estimate=?,deadline=?,status=?,issued=?,revision=revision+1
       WHERE id=? AND revision=?`,
@@ -80,10 +80,12 @@ export async function saveJob(form: FormData) {
     if (!result.changes)
       return "Job telah diubah di tab lain. Muat ulang sebelum menyimpan.";
   } else {
-    db.prepare(
-      `INSERT INTO jobs (title,client,description,price,paid,estimate,deadline,status,issued)
+    await db
+      .prepare(
+        `INSERT INTO jobs (title,client,description,price,paid,estimate,deadline,status,issued)
       VALUES (?,?,?,?,?,?,?,?,?)`,
-    ).run(...values);
+      )
+      .run(...values);
   }
   revalidatePath("/dashboard/jobs");
   return "";
