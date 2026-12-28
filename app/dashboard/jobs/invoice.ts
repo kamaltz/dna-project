@@ -163,7 +163,7 @@ export function downloadInvoice(job: Job) {
     rect(0, 0, width, 8, blue);
     text("DNA Projects", 44, 60, 20, blue, true);
     text("INVOICE", 551, 60, 28, ink, true, true);
-    text("Desain, pengembangan web & IT", 44, 81, 10, muted);
+    text("Design, Web Development & IT", 44, 81, 10, muted);
     text(number, 551, 81, 11, muted, true, true);
     rect(44, 104, 507, 1, light);
     rect(44, 777, 507, 1, light);
@@ -208,8 +208,8 @@ export function downloadInvoice(job: Job) {
   y += 24;
   paragraph(job.client, 16, true);
   y += 12;
-  text("Tanggal invoice", 44, y, 10, muted);
-  text("Deadline proyek", 306, y, 10, muted);
+  text("Tanggal Invoice", 44, y, 10, muted);
+  text("Deadline Proyek", 306, y, 10, muted);
   text(formatDate(job.issued), 44, y + 18, 12, ink, true);
   text(formatDate(job.deadline), 306, y + 18, 12, ink, true);
   y += 45;
@@ -226,12 +226,12 @@ export function downloadInvoice(job: Job) {
   space(202);
   y += 16;
   rect(44, y, 507, 1, light);
-  text("Harga job", 44, y + 28);
+  text("Harga Job", 44, y + 28);
   text(rp(job.price), 551, y + 28, 12, ink, true, true);
-  text("Sudah dibayar", 44, y + 52);
+  text("Sudah Dibayar", 44, y + 52);
   text(rp(job.paid), 551, y + 52, 12, ink, true, true);
   rect(44, y + 70, 507, 52, light);
-  text("Sisa tagihan", 60, y + 102, 14, blue, true);
+  text("Sisa Tagihan", 60, y + 102, 14, blue, true);
   text(rp(job.price - job.paid), 535, y + 103, 18, blue, true, true);
   text("Status pembayaran - " + payment(job), 44, y + 148, 11, ink, true);
   const contact = whatsappUrl("");

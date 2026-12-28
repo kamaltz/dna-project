@@ -38,7 +38,7 @@ export function SectionView({
         <p>{data.description}</p>
         {!about && !preview && (
           <Link className="cta" href="/jasa">
-            Pilih jasa <Icon name="upRight" />
+            Pilih Jasa <Icon name="upRight" />
           </Link>
         )}
       </div>

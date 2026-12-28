@@ -225,7 +225,7 @@ export default function Portfolio({
           </div>
           <div className="filter-row">
             <h2>
-              Karya pilihan<span>.</span>
+              Karya<span>.</span>
             </h2>
             <div className="filters">
               {["Semua", ...new Set(works.map((w) => w.category))].map(

@@ -37,18 +37,18 @@ export const defaults: Sections = {
   about: {
     title: "Halo, saya\nDena Kamal.",
     description:
-      "Saya lulusan Teknik Informatika yang menggabungkan desain antarmuka, pengembangan web, dan jaringan komputer.\n\nSaya mulai dengan memahami cara Anda bekerja. Dari sana, kita bisa menentukan apa yang perlu dirancang, dibangun, atau diperbaiki.",
+      "Saya lulusan Teknik Informatika yang mempunyai passion di bidang desain interface, web development, dan terkait dengan komputer.\n\nSaya mulai dengan memahami cara kebutuhan Anda. Dari sana, kita bisa menentukan apa yang perlu dirancang, dibangun, atau diperbaiki.",
     rows: [
       {
         icon: "design",
-        label: "Desain digital",
-        detail: "UI/UX, desain grafis, dan materi cetak",
+        label: "Design",
+        detail: "UI/UX, Graphic Design, dan produk digital printing",
         link: "/jasa",
       },
       {
         icon: "code",
-        label: "Web development",
-        detail: "Website responsif dan WordPress",
+        label: "Web Development",
+        detail: "Website Responsif dan WordPress",
         link: "/jasa",
       },
       {
@@ -63,7 +63,7 @@ export const defaults: Sections = {
   contact: {
     title: "Punya ide proyek?",
     description:
-      "Ceritakan apa yang ingin Anda buat, tenggat waktu, dan perkiraan budget Anda. Saya akan membantu menentukan langkah pertama.",
+      "Ceritakan apa yang ingin Anda buat, tenggat waktu, dan perkiraan budget Anda. Saya akan membantu semua terwujud dengan desain dan teknologi yang tepat. Jika belum yakin, kita bisa mulai dari konsultasi gratis.",
     rows: [
       ...(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.match(/^62[0-9]{8,13}$/)
         ? [

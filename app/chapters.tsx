@@ -2,15 +2,15 @@ import { Icon } from "./ui";
 
 const steps = [
   {
-    title: "Tentukan tujuan",
+    title: "Tentukan Tujuan",
     body: "Apa yang perlu dilakukan pengunjung setelah membuka website? Untuk bisnis jasa, misalnya, pengunjung perlu bisa memilih layanan dan meminta penawaran.",
   },
   {
-    title: "Uji alur dengan sketsa",
+    title: "Uji Alur dengan Sketsa",
     body: "Saya susun urutan layar dari daftar jasa sampai formulir. Kita coba alurnya bersama, lalu pangkas langkah yang membuat orang ragu sebelum mengirim permintaan.",
   },
   {
-    title: "Bangun dan periksa",
+    title: "Bangun dan Periksa",
     body: "Saya bangun halaman, periksa tampilannya di ponsel dan desktop, lalu uji formulir dengan contoh pesanan. Saat serah terima, kita lihat cara memperbarui kontennya.",
   },
 ];

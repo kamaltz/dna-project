@@ -246,7 +246,7 @@ export default function Home({
                   </span>
                 </h1>
                 <p className="hero-copy">
-                  Desain antarmuka, pengembangan web, dan solusi IT untuk
+                  Desain interface, web development, dan solusi IT untuk
                   kebutuhan digital Anda.
                 </p>
                 <div className="hero-actions">
@@ -256,10 +256,10 @@ export default function Home({
                     scroll={!moving}
                     onNavigate={moving ? () => navigate("karya") : undefined}
                   >
-                    Lihat karya <Icon name="downRight" />
+                    Lihat Proyek <Icon name="downRight" />
                   </Link>
                   <Link className="secondary-action" href="/jasa">
-                    Jelajahi jasa <Icon name="upRight" />
+                    Lihat Jasa <Icon name="upRight" />
                   </Link>
                 </div>
               </div>
