@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   icons,
   type Row,
@@ -33,12 +33,46 @@ export default function SectionEditor({
   const [issue, setIssue] = useState("");
   const current = draft.rows[index];
   const heading = section === "about" ? "About" : "Contact";
+  const [previewId, setPreviewId] = useState("");
+  const channel = useRef<BroadcastChannel | null>(null);
+  const latest = useRef(draft);
+  useEffect(() => {
+    setDraft(data);
+    setIndex((i) => Math.min(i, data.rows.length - 1));
+  }, [data.revision]);
+  useEffect(() => {
+    if (section !== "contact" || !window.BroadcastChannel || !crypto.randomUUID)
+      return;
+    const id = crypto.randomUUID();
+    const tab = new BroadcastChannel("contact-" + id);
+    channel.current = tab;
+    setPreviewId(id);
+    tab.onmessage = ({ data }) => {
+      if (data === "ready") tab.postMessage(latest.current);
+    };
+    return () => {
+      tab.postMessage(null);
+      tab.close();
+      channel.current = null;
+    };
+  }, [section]);
+  useEffect(() => {
+    latest.current = draft;
+    const timer = setTimeout(() => channel.current?.postMessage(draft), 100);
+    return () => clearTimeout(timer);
+  }, [draft]);
   function edit(patch: Partial<SectionData>) {
     onChange();
     setIssue("");
     setDraft((old) => ({ ...old, ...patch }));
   }
   function update(patch: Partial<Row>) {
+    if (section === "contact" && current.link === "mailto:" + current.detail) {
+      if (patch.detail !== undefined)
+        patch.link = "mailto:" + patch.detail.trim();
+      else if (patch.link?.startsWith("mailto:"))
+        patch.detail = patch.link.slice(7);
+    }
     edit({
       rows: draft.rows.map((row, i) =>
         index === i ? { ...row, ...patch } : row,
@@ -107,6 +141,16 @@ export default function SectionEditor({
         <fieldset disabled={pending || uploading}>
           <div className="editor-title">
             <h2>Edit {heading}</h2>
+            {previewId && (
+              <a
+                className="quiet"
+                href={"/?contactPreview=" + previewId + "#contact"}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Pratinjau di beranda <Icon name="upRight" size={16} />
+              </a>
+            )}
           </div>
           <label>
             Judul {heading}
@@ -297,6 +341,11 @@ export default function SectionEditor({
       <aside className="section-preview">
         <span className="eyebrow">Pratinjau {heading}</span>
         <SectionView section={section} data={draft} preview />
+        {section === "contact" && current.link && (
+          <p className="field-note" style={{ overflowWrap: "anywhere" }}>
+            Tujuan {current.label}: {current.link}
+          </p>
+        )}
       </aside>
     </div>
   );

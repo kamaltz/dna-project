@@ -77,6 +77,11 @@ export default function Editor({
           return;
         }
         setDirty(false);
+        if (type === "contact" && window.BroadcastChannel) {
+          const channel = new BroadcastChannel("dna-contact-saved");
+          channel.postMessage("refresh");
+          channel.close();
+        }
         setNotice("Tersimpan dan tampil di beranda.");
         return;
       }
@@ -160,7 +165,7 @@ export default function Editor({
       </div>
       {profile ? (
         <SectionEditor
-          key={type + sections[type].revision}
+          key={type}
           section={type}
           data={sections[type]}
           pending={pending}

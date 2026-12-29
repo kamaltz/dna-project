@@ -36,11 +36,16 @@ export function SectionView({
           <span>{data.title.match(/[.?!]$/)?.[0]}</span>
         </h2>
         <p>{data.description}</p>
-        {!about && !preview && (
-          <Link className="cta" href="/jasa">
-            Pilih Jasa <Icon name="upRight" />
-          </Link>
-        )}
+        {!about &&
+          (preview ? (
+            <span className="cta">
+              Pilih Jasa <Icon name="upRight" />
+            </span>
+          ) : (
+            <Link className="cta" href="/jasa">
+              Pilih Jasa <Icon name="upRight" />
+            </Link>
+          ))}
       </div>
       <div className="section-items">
         {data.rows.map((row, i) => {
