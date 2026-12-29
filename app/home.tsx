@@ -200,7 +200,7 @@ export default function Home({
             <div className="iris" aria-hidden="true">
               <Threads pattern="waves" />
               <div className="scene-title">
-                Dari ide ke layar<span>.</span>
+                Dari sebuah ide ke layar<span>.</span>
               </div>
               <div className="echo" data-flow="orbit">
                 <div className="orbit-line" />
@@ -211,6 +211,7 @@ export default function Home({
             <div className="wrap hero-layout">
               <div className="headline">
                 <div className="eyebrow">
+                  <span>Portofolio of Dena Kamal</span>
                   <button
                     type="button"
                     className="motion-switch"

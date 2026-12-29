@@ -340,9 +340,6 @@
   margin-bottom: clamp(24px, 2.8vw, 44px);
   text-wrap: balance;
 }
-.headline .eyebrow::before {
-  display: none;
-}
 .motion-switch {
   display: inline-grid;
   grid-template-columns: 28px 1fr;
