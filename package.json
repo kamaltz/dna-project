@@ -2,6 +2,9 @@
   "name": "dna-projects",
   "private": true,
   "scripts": {
+    "cf:build": "node scripts/cloudflare-build.mjs",
+    "cf:preview": "wrangler dev --local",
+    "cf:deploy": "npm run cf:build && wrangler deploy --no-autoconfig",
     "admin:setup": "node scripts/admin-setup.mjs",
     "dev": "next dev",
     "build": "next build --webpack",
@@ -27,8 +30,10 @@
     "typescript": "^5.9.3"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.21.2",
     "@playwright/mcp": "^0.0.88",
     "@playwright/test": "^1.66.1",
-    "prettier": "^3.10.3"
+    "prettier": "^3.10.3",
+    "wrangler": "^4.177.0"
   }
 }

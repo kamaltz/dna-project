@@ -13,7 +13,6 @@ import {
 } from "./lib/store";
 import { icons, validLink, type Row } from "./lib/sections";
 import { randomUUID } from "node:crypto";
-import sharp from "sharp";
 
 export async function activate(_: string, form: FormData) {
   const code = form.get("code");
@@ -61,6 +60,26 @@ async function prepareImage(file: File, edge = 1920) {
     (bytes.subarray(0, 4).toString() === "RIFF" &&
       bytes.subarray(8, 12).toString() === "WEBP");
   if (!allowed) throw new Error("format");
+  if (process.env.DNA_WORKER === "true") {
+    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
+    const { IMAGES } = getCloudflareContext().env as unknown as {
+      IMAGES: {
+        info(input: ReadableStream): Promise<{ width: number; height: number }>;
+        input(input: ReadableStream): {
+          transform(options: {width: number; height: number; fit: "scale-down"}): {
+            output(options: {format: "image/webp"; quality: number}): Promise<{ response(): Response }>;
+          };
+        };
+      };
+    };
+    const { width, height } = await IMAGES.info(file.stream());
+    if (!(width * height <= 25000000)) throw new Error("oversize");
+    const result = await IMAGES.input(file.stream())
+      .transform({ width: edge, height: edge, fit: "scale-down" })
+      .output({ format: "image/webp", quality: 88 });
+    return Buffer.from(await result.response().arrayBuffer());
+  }
+  const { default: sharp } = await import("sharp");
   return sharp(bytes, { limitInputPixels: 25000000 })
     .rotate()
     .resize(edge, edge, { fit: "inside", withoutEnlargement: true })

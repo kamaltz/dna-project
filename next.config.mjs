@@ -3,6 +3,8 @@ import { fileURLToPath } from "node:url";
 const projectRoot = fileURLToPath(new URL(".", import.meta.url));
 
 export default {
+  ...(process.env.DNA_WORKER === "true" && { output: "standalone" }),
+  env: { DNA_WORKER: process.env.DNA_WORKER === "true" ? "true" : "false" },
   // Local SQLite data, admin invitations and development credentials must
   // never enter a function bundle through automatic file tracing.
   outputFileTracingExcludes: {

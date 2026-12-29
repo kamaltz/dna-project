@@ -1,4 +1,3 @@
-import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { scrypt } from "node:crypto";
@@ -88,6 +87,7 @@ export function database() {
   if (db) return db;
   const { TURSO_DATABASE_URL: url, TURSO_AUTH_TOKEN: token } = process.env;
   const serverless =
+    process.env.DNA_WORKER === "true" ||
     process.env.VERCEL === "1" ||
     process.env.NETLIFY === "true" ||
     Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME);
@@ -95,6 +95,7 @@ export function database() {
     db = remoteDatabase(url, token);
     return db;
   }
+  const { DatabaseSync } = process.getBuiltinModule("node:sqlite");
   const folder = dataFolder();
   mkdirSync(folder, { recursive: true, mode: 0o700 });
   const connection = new DatabaseSync(join(folder, "catalog.sqlite"));

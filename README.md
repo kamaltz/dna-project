@@ -127,6 +127,33 @@ Perintah ini menyiapkan tabel dan membuat kode sekali pakai di `.dna/kode-aktiva
 
 Pastikan cabang Git yang dipublikasikan memuat perubahan Turso. Jika menggunakan CLI, periksa target dengan `vercel.cmd project inspect dna-projects` sebelum `vercel.cmd deploy --prod`. Verifikasi beranda, katalog, detail karya, login, dan penyimpanan data setelah pemuatan ulang. Hindari menghubungkan preview dari cabang lain ke database produksi.
 
+## Cloudflare Workers dan Turso
+
+Gunakan Node.js 24 dan jalankan `npm ci`. Untuk build di PowerShell:
+
+```powershell
+$env:NEXT_PUBLIC_WHATSAPP_NUMBER = "62882001597126"
+npm.cmd run cf:build
+npx.cmd wrangler deploy --dry-run --no-autoconfig
+```
+
+Build OpenNext berjalan di folder sementara dengan salinan sumber tanpa file
+lingkungan lokal. Output ada di `.open-next`. Worker memakai Turso dan binding
+Images untuk konversi gambar. SQLite dan sharp tetap digunakan di Node lokal.
+
+Untuk uji lokal, masukkan `TURSO_DATABASE_URL` dan `TURSO_AUTH_TOKEN` database
+uji terpisah di `.dev.vars` lalu jalankan `npm run cf:preview`. Jangan jalankan
+tes yang menulis data pada Turso produksi.
+
+Setelah `npx wrangler login`, jalankan `npm run cf:deploy` untuk memperbarui Worker
+yang sudah memiliki kedua secret Turso. Pada instalasi baru, sediakan keduanya
+sebagai Workers Secrets sebelum membuka situs. Jangan simpan nilainya dalam
+konfigurasi publik. Verifikasi domain dan konfigurasi routes sebelum deploy.
+
+Untuk integrasi Git, gunakan build command `npm run cf:build` dan deploy command
+`npx wrangler deploy --no-autoconfig`. Atur nomor WhatsApp sebagai variabel build.
+Jangan sambungkan branch produksi sampai perubahan ini masuk ke branch tersebut.
+
 ## Verifikasi produksi
 ```
 npm.cmd run build
