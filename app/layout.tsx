@@ -8,8 +8,8 @@ const geist = localFont({
   display: "swap",
 });
 export const metadata = {
-  title: "DNA Project",
-  description: "Portofolio desain, pengembangan web dan layanan IT DNA Project.",
+  title: "DNA Projects",
+  description: "Portofolio Desain, Web Development dan Layanan IT DNA Projects.",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

@@ -84,14 +84,17 @@ function DesignNotes({ items, moving }: { items: Tile[]; moving: boolean }) {
 export default function Portfolio({
   works,
   moving,
+  preview = false,
 }: {
   works: Tile[];
+  preview?: boolean;
   moving: boolean;
 }) {
   const section = useRef<HTMLElement>(null);
   const trigger = useRef<ScrollTrigger | null>(null);
   const touch = useRef<number | null>(null);
-  const [filter, setFilter] = useState("Semua");
+  const [chosen, setFilter] = useState("Semua");
+  const filter = works.some((w) => w.category === chosen) ? chosen : "Semua";
   const [active, setActive] = useState(0);
   const items = works.filter(
     (item) => filter === "Semua" || item.category === filter,
@@ -223,6 +226,9 @@ export default function Portfolio({
               </div>
             )}
           </div>
+          {preview && (
+            <strong className="eyebrow">Pratinjau draf portofolio</strong>
+          )}
           <div className="filter-row">
             <h2>
               Karya<span>.</span>
@@ -292,6 +298,10 @@ export default function Portfolio({
                 <article key={id}>
                   <Link
                     href={"/portfolio/" + id}
+                    aria-disabled={preview && index === 0 && filter === "Semua"}
+                    onClick={(e) => {
+                      if (preview && id === works[0]?.id) e.preventDefault();
+                    }}
                     aria-label={"Lihat detail " + name}
                     onFocus={(e) => {
                       if (e.target.matches(":focus-visible")) go(index, true);
@@ -305,7 +315,7 @@ export default function Portfolio({
                     }}
                   >
                     <div className="project-art">
-                      <Cover src={image} wide={count === 1} />
+                      {image && <Cover src={image} wide={count === 1} />}
                       <span className="folio-number">
                         {number(index + 1)} / {category}
                       </span>
@@ -334,7 +344,11 @@ export default function Portfolio({
           )}
         </div>
       </section>
-      <DesignNotes key={filter} items={items} moving={moving} />
+      <DesignNotes
+        key={filter}
+        items={preview ? items.filter((i) => i.id !== works[0]?.id) : items}
+        moving={moving}
+      />
     </>
   );
 }

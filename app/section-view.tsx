@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Icon } from "./ui";
+import { BrandMark, Icon } from "./ui";
 import {
   type Row,
   type SectionData,
@@ -39,15 +39,38 @@ export function SectionView({
         {!about &&
           (preview ? (
             <span className="cta">
-              Pilih Jasa <Icon name="upRight" />
+              Pilih jasa & susun brief <Icon name="upRight" />
             </span>
           ) : (
             <Link className="cta" href="/jasa">
-              Pilih Jasa <Icon name="upRight" />
+              Pilih jasa & susun brief <Icon name="upRight" />
             </Link>
           ))}
       </div>
       <div className="section-items">
+        {!about && (
+          <div className="contact-identity">
+            <BrandMark />
+            <div>
+              <strong>Dena Kamal</strong>
+              <span>DNA Projects</span>
+            </div>
+            <svg
+              className="contact-ribbon"
+              viewBox="0 0 200 100"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+            >
+              {Array.from({ length: 19 }, (_, n) => (
+                <path
+                  key={n}
+                  d={`M0 ${50 + n * 2} C72 ${-72 + n * 6} 98 ${152 - n * 3} 206 ${4 + n * 2}`}
+                />
+              ))}
+            </svg>
+          </div>
+        )}
         {data.rows.map((row, i) => {
           const href =
             row.link === "whatsapp"

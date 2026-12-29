@@ -2,7 +2,7 @@
   padding-top: calc(var(--bar) + 48px);
 }
 .job-studio h1 {
-  font-size: clamp(42px, 5vw, 74px);
+  font-size: var(--page-title);
 }
 .job-stats,
 .job-list article,
@@ -12,7 +12,7 @@
 }
 .job-stats {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 34px;
+  margin-top: 22px;
 }
 .job-stats > div,
 .job-list article,
@@ -20,7 +20,7 @@
   background: white;
   border: 1px solid var(--line);
   border-radius: 22px;
-  padding: clamp(20px, 2vw, 32px);
+  padding: var(--panel-pad);
   overflow-wrap: anywhere;
 }
 .job-stats > div:last-child {
@@ -35,7 +35,7 @@
 }
 .job-stats strong {
   display: block;
-  font-size: clamp(24px, 2.45vw, 38px);
+  font-size: clamp(22px, 2vw, 32px);
   letter-spacing: -0.05em;
   margin: 8px 0;
 }
@@ -53,7 +53,7 @@
 }
 .job-filters {
   grid-template-columns: minmax(200px, 1fr) auto auto;
-  margin: 32px 0 20px;
+  margin: 22px 0 16px;
 }
 .job-filters :is(input, select) {
   margin: 0;
@@ -149,7 +149,7 @@
   margin: auto;
   width: min(94vw, 720px);
   max-height: 92dvh;
-  padding: clamp(18px, 2.2vw, 34px);
+  padding: var(--panel-pad);
   border-radius: 24px;
   color: var(--ink);
   overscroll-behavior: contain;

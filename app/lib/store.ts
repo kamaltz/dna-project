@@ -1,5 +1,6 @@
 import "server-only";
 import {
+  contactRow,
   defaults as sectionDefaults,
   type SectionData,
   type SectionName,
@@ -12,11 +13,14 @@ export async function getSection(id: SectionName): Promise<SectionData> {
     .prepare("SELECT data, revision FROM sections WHERE id=?")
     .get(id);
   if (!row) return sectionDefaults[id];
-  return { ...JSON.parse(String(row.data)), revision: Number(row.revision) };
+  const data: SectionData = JSON.parse(String(row.data));
+  if (id === "contact") data.rows = data.rows.map(contactRow);
+  return { ...data, revision: Number(row.revision) };
 }
 
 export async function updateSection(id: SectionName, data: SectionData) {
   const { revision, ...content } = data;
+  if (id === "contact") content.rows = content.rows.map(contactRow);
   const value = JSON.stringify(content);
   const db = database();
   const change = revision
@@ -91,6 +95,10 @@ export async function getServices(): Promise<Service[]> {
   const items = new Map(defaults.map((item) => [item.id, item]));
   for (const row of await database().prepare("SELECT * FROM services").all()) {
     const id = String(row.id);
+    if (Number(row.published) === -1) {
+      items.delete(id);
+      continue;
+    }
     const original = items.get(id);
     items.set(id, {
       id,
@@ -121,6 +129,10 @@ export async function getWorks(): Promise<Work[]> {
     .all();
   for (const row of rows) {
     const id = String(row.id);
+    if (Number(row.published) === -1) {
+      items.delete(id);
+      continue;
+    }
     items.set(id, {
       id,
       name: String(row.name),
@@ -215,4 +227,48 @@ export async function updateWork(work: Work, cover: Buffer | null) {
         )
         .run(...args);
   return result.changes === 1;
+}
+
+// Built-in entries would reappear from defaults after a plain DELETE.
+// Keep only a marker for those IDs, erasing all custom values and images.
+export async function removeContent(
+  type: "work" | "service",
+  id: string,
+  revision: number,
+) {
+  const work = type === "work";
+  const builtIn = (work ? concepts : defaults).some((item) => item.id === id);
+  const table = work ? "works" : "services";
+  const db = database();
+  if (!builtIn) {
+    return (
+      (
+        await db
+          .prepare("DELETE FROM " + table + " WHERE id=? AND revision=?")
+          .run(id, revision)
+      ).changes === 1
+    );
+  }
+  if (!revision) {
+    const sql = work
+      ? "INSERT OR IGNORE INTO works(id,name,category,summary,url,position,published,revision) VALUES (?,'','','','',0,-1,1)"
+      : "INSERT OR IGNORE INTO services(id,summary,min,max,confirmed,published,revision) VALUES (?,'',0,0,0,-1,1)";
+    return (await db.prepare(sql).run(id)).changes === 1;
+  }
+  const erase = work
+    ? "url='',details=NULL,approach=NULL,caption=NULL,cover=NULL"
+    : "min=0,max=0,confirmed=0,prompt=NULL";
+  return (
+    (
+      await db
+        .prepare(
+          "UPDATE " +
+            table +
+            " SET " +
+            erase +
+            ",name='',summary='',category='',position=0,published=-1,revision=revision+1 WHERE id=? AND revision=? AND published<>-1",
+        )
+        .run(id, revision)
+    ).changes === 1
+  );
 }

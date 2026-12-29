@@ -32,7 +32,19 @@ export type SectionData = {
 };
 export type Sections = Record<SectionName, SectionData>;
 
-const email = "kamaltz.dena16@gmail.com";
+const email = "contact@dnaproject.id";
+
+// Repair old email labels without replacing custom text like "Kirim pesan".
+export function contactRow(row: Row): Row {
+  const link = row.link.trim();
+  if (
+    /^mailto:/i.test(link) &&
+    validLink(link) &&
+    validLink("mailto:" + row.detail.trim())
+  )
+    return { ...row, detail: link.slice(7) };
+  return row;
+}
 export const defaults: Sections = {
   about: {
     title: "Halo, saya\nDena Kamal.",

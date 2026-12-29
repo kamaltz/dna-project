@@ -337,16 +337,16 @@
   transform: rotate(24deg);
 }
 .headline .eyebrow {
-  margin-bottom: clamp(24px, 2.8vw, 44px);
+  margin-bottom: clamp(20px, 2vw, 32px);
   text-wrap: balance;
 }
 .motion-switch {
   display: inline-grid;
-  grid-template-columns: 28px 1fr;
+  grid-template-columns: 23px 1fr;
   align-items: center;
   flex: none;
-  width: 104px;
-  min-height: 44px;
+  width: 90px;
+  min-height: 37px;
   padding: 6px 12px 6px 8px;
   border-radius: 24px;
   background: #fffffff2;
@@ -354,7 +354,7 @@
     inset 0 0 0 1px #2347b32b,
     0 4px 12px #1438980d;
   color: #152956;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 650;
   letter-spacing: -0.015em;
   text-transform: none;
@@ -530,7 +530,8 @@
     font-size: 10.5px;
   }
   .motion-switch {
-    width: 94px;
+    width: 86px;
+    min-height: 44px;
     padding-right: 8px;
     font-size: 13px;
   }
@@ -655,7 +656,7 @@
     linear-gradient(transparent, #070e2c var(--overlap));
 }
 .cinematic[data-motion="true"] #profil .bio {
-  padding-block: clamp(48px, 6vw, 96px);
+  padding-block: var(--section-space);
 }
 .cinematic[data-motion="true"] #profil .bio .eyebrow {
   min-height: clamp(70px, 7vw, 115px);
@@ -748,7 +749,7 @@
 .folio-controls button {
   display: grid;
   place-items: center;
-  width: 42px;
+  width: 36px;
   aspect-ratio: 1;
   border-radius: 50%;
   background: white;
@@ -759,12 +760,16 @@
   background: var(--blue);
   color: white;
 }
+#karya .filters button {
+  font-size: 13px;
+  padding: 7px 14px;
+}
 #karya .filter-row {
-  margin-bottom: clamp(16px, 3svh, 40px);
+  margin-bottom: clamp(16px, 2.8svh, 26px);
   align-items: center;
 }
 #karya h2 {
-  font-size: clamp(42px, min(5.2vw, 8svh), 88px);
+  font-size: min(var(--section-title), 8svh);
 }
 .folio-window {
   overflow-x: auto;
@@ -781,12 +786,12 @@
 }
 #karya .projects {
   display: flex;
-  gap: clamp(18px, 3vw, 48px);
+  gap: clamp(16px, 2vw, 32px);
   position: relative;
 }
 #karya .projects article {
   flex: none;
-  width: 65%;
+  width: 58%;
   scroll-snap-align: center;
   transform: perspective(1400px) rotateY(var(--tilt, 0deg))
     scale(var(--zoom, 1));
@@ -799,7 +804,7 @@
   border-radius: 22px;
 }
 #karya .project-art img {
-  height: clamp(240px, 43svh, 580px);
+  height: clamp(220px, min(38svh, 27vw), 354px);
   aspect-ratio: auto;
 }
 [data-horizontal] .project-art img {
@@ -811,7 +816,7 @@
   height: 3px;
   border-radius: 4px;
   background: var(--line);
-  margin-top: clamp(16px, 3svh, 34px);
+  margin-top: 22px;
 }
 .folio-meter span {
   display: block;
@@ -827,14 +832,11 @@
     gap: 14px;
   }
   #karya .project-art img {
-    height: clamp(190px, min(66vw, 40svh), 400px);
-  }
-  #karya h2 {
-    font-size: clamp(36px, 9.9vw, 58px);
+    height: clamp(160px, min(51vw, 34svh), 300px);
   }
   #karya h3 {
-    font-size: 24px;
-    margin: 10px 0 4px;
+    font-size: 19px;
+    margin: 8px 0 4px;
   }
   .folio-top {
     margin-bottom: 10px;
@@ -860,7 +862,7 @@
     gap: 5px;
   }
   #karya .filters button {
-    padding: 8px 11px;
+    padding: 8px clamp(6px, 10vw - 26px, 11px);
   }
   .folio-meter {
     margin-bottom: 18px;
@@ -871,7 +873,7 @@
     padding-block: 2.5svh;
   }
   #karya .project-art img {
-    height: max(220px, 38svh);
+    height: max(190px, 32svh);
   }
 }
 @media (max-width: 600px) and (max-height: 700px) {
@@ -879,7 +881,7 @@
     padding-block: 16px;
   }
   #karya .project-art img {
-    height: max(164px, 28svh);
+    height: max(146px, 25svh);
   }
   #karya .filter-row {
     margin-bottom: 10px;

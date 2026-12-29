@@ -50,27 +50,27 @@
 }
 .folio-number {
   position: absolute;
-  left: 15px;
-  top: 15px;
+  left: 10px;
+  top: 10px;
   display: inline-flex;
-  padding: 8px 14px;
+  padding: 6px 10px;
   color: white;
   background: #0b153bd9;
-  font-size: 12px;
+  font-size: 10px;
   letter-spacing: 0.055em;
   text-transform: uppercase;
   font-weight: 630;
   border-radius: 30px;
 }
 .projects h3 {
-  margin: 18px 0 7px;
-  font-size: clamp(26px, 2.45vw, 40px);
+  margin: 14px 0 6px;
+  font-size: var(--card-title);
   letter-spacing: -0.047em;
   gap: 8px;
 }
 .projects h3 span {
   flex: none;
-  width: 40px;
+  width: 32px;
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -90,10 +90,10 @@
 .projects p {
   max-width: 38em;
   letter-spacing: -0.01em;
-  font-size: clamp(15px, 1.2vw, 18px);
+  font-size: 14px;
 }
 .projects {
-  gap: 48px 26px;
+  gap: 32px 18px;
 }
 .case-page {
   overflow: clip;
@@ -146,7 +146,7 @@
   justify-content: space-between;
 }
 .case-top {
-  padding-block: clamp(24px, 3vw, 46px);
+  padding-block: 20px;
   border-bottom: 1px solid #d5e1ff40;
   font-size: 15px;
   font-weight: 550;
@@ -169,14 +169,14 @@
   gap: 7%;
 }
 .case-hero {
-  padding: clamp(64px, 7vw, 118px) 0 clamp(80px, 9vw, 160px);
+  padding: var(--section-space) 0;
 }
 .case-hero .eyebrow,
 .case-hero h1 span {
   color: #abe5ff;
 }
 .case-intro h1 {
-  font-size: clamp(76px, 8.9vw, 158px);
+  font-size: clamp(58px, 6.6vw, 110px);
   font-weight: 620;
   line-height: 0.98;
   letter-spacing: -0.056em;
@@ -184,12 +184,12 @@
   text-wrap: balance;
 }
 .case-intro p {
-  font-size: clamp(19px, 1.63vw, 26px);
+  font-size: clamp(17px, 1.3vw, 21px);
   letter-spacing: -0.022em;
   line-height: 1.5;
   color: #e1e8ff;
   max-width: 25em;
-  margin: 28px 0 32px;
+  margin: 18px 0 22px;
   white-space: pre-line;
 }
 .case-intro .cta {
@@ -234,7 +234,7 @@
   transform: rotate(-4deg);
 }
 .case-story {
-  padding-block: clamp(76px, 9vw, 152px);
+  padding-block: var(--section-space);
   align-items: start;
 }
 .case-text {
@@ -242,22 +242,22 @@
   top: calc(var(--bar) + 40px);
 }
 .case-text h2 {
-  font-size: clamp(46px, 4.3vw, 78px);
+  font-size: var(--section-title);
   letter-spacing: -0.056em;
 }
 .case-text h3 {
-  font-size: clamp(24px, 2vw, 34px);
+  font-size: var(--card-title);
   letter-spacing: -0.04em;
-  margin-top: 36px;
+  margin-top: 24px;
 }
 .case-story p {
-  margin-top: 18px;
-  font-size: clamp(17px, 1.28vw, 21px);
+  margin-top: 12px;
+  font-size: var(--body-copy);
   line-height: 1.74;
   white-space: pre-line;
 }
 .case-links {
-  margin-top: 34px;
+  margin-top: 22px;
   flex-wrap: wrap;
 }
 .case-story figure img {
@@ -283,12 +283,12 @@
 }
 .case-next {
   display: block;
-  padding-block: clamp(54px, 6.5vw, 110px);
+  padding-block: var(--section-space);
   color: #fff;
   background: linear-gradient(112deg, #0e2184, #375cff);
 }
 .case-next strong {
-  font-size: clamp(42px, 6.5vw, 106px);
+  font-size: var(--page-title);
   letter-spacing: -0.06em;
   line-height: 1.08;
   margin-top: 16px;
@@ -306,18 +306,18 @@
   .case-hero,
   .case-story {
     grid-template-columns: 100%;
-    gap: 44px;
+    gap: 28px;
   }
   .case-intro h1 {
     max-width: none;
-    font-size: clamp(56px, 13.2vw, 102px);
+    font-size: clamp(44px, 11vw, 76px);
   }
   .case-hero {
-    padding: 46px 0 74px;
+    padding: 30px 0 44px;
   }
   .case-intro p {
-    margin: 20px 0 24px;
-    font-size: 18px;
+    margin: 14px 0 18px;
+    font-size: var(--body-copy);
   }
   .case-text {
     position: static;

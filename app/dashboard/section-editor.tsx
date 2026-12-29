@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { usePreviewLink } from "../live-content";
+import { useEffect, useState } from "react";
 import {
   icons,
   type Row,
@@ -33,45 +34,31 @@ export default function SectionEditor({
   const [issue, setIssue] = useState("");
   const current = draft.rows[index];
   const heading = section === "about" ? "About" : "Contact";
-  const [previewId, setPreviewId] = useState("");
-  const channel = useRef<BroadcastChannel | null>(null);
-  const latest = useRef(draft);
+  const previewUrl = usePreviewLink({ type: section, data: draft });
   useEffect(() => {
     setDraft(data);
     setIndex((i) => Math.min(i, data.rows.length - 1));
   }, [data.revision]);
-  useEffect(() => {
-    if (section !== "contact" || !window.BroadcastChannel || !crypto.randomUUID)
-      return;
-    const id = crypto.randomUUID();
-    const tab = new BroadcastChannel("contact-" + id);
-    channel.current = tab;
-    setPreviewId(id);
-    tab.onmessage = ({ data }) => {
-      if (data === "ready") tab.postMessage(latest.current);
-    };
-    return () => {
-      tab.postMessage(null);
-      tab.close();
-      channel.current = null;
-    };
-  }, [section]);
-  useEffect(() => {
-    latest.current = draft;
-    const timer = setTimeout(() => channel.current?.postMessage(draft), 100);
-    return () => clearTimeout(timer);
-  }, [draft]);
   function edit(patch: Partial<SectionData>) {
     onChange();
     setIssue("");
     setDraft((old) => ({ ...old, ...patch }));
   }
   function update(patch: Partial<Row>) {
-    if (section === "contact" && current.link === "mailto:" + current.detail) {
-      if (patch.detail !== undefined)
+    if (section === "contact") {
+      if (
+        patch.detail !== undefined &&
+        /^mailto:/i.test(current.link) &&
+        validLink("mailto:" + patch.detail.trim())
+      )
         patch.link = "mailto:" + patch.detail.trim();
-      else if (patch.link?.startsWith("mailto:"))
-        patch.detail = patch.link.slice(7);
+      if (
+        patch.link !== undefined &&
+        /^mailto:/i.test(patch.link.trim()) &&
+        validLink("mailto:" + current.detail.trim()) &&
+        validLink(patch.link.trim())
+      )
+        patch.detail = patch.link.trim().slice(7);
     }
     edit({
       rows: draft.rows.map((row, i) =>
@@ -141,10 +128,10 @@ export default function SectionEditor({
         <fieldset disabled={pending || uploading}>
           <div className="editor-title">
             <h2>Edit {heading}</h2>
-            {previewId && (
+            {previewUrl && (
               <a
                 className="quiet"
-                href={"/?contactPreview=" + previewId + "#contact"}
+                href={previewUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -236,6 +223,12 @@ export default function SectionEditor({
               type="button"
               disabled={draft.rows.length === 1}
               onClick={() => {
+                if (
+                  !confirm(
+                    "Hapus item ini dari draf? Simpan perubahan untuk menerapkannya.",
+                  )
+                )
+                  return;
                 edit({ rows: draft.rows.filter((_, i) => i !== index) });
                 setIndex(Math.max(0, index - 1));
               }}

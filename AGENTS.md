@@ -1,4 +1,4 @@
-# DNA Project
+# DNA Projects
 Read README.md first. Use npm ci, npm run build, npm test. One editing agent at a time, reviewers read only. Keep /jasa independent of Three.js. Preserve native scroll, reduced motion, one service per brief, explicit WhatsApp handoff and no payment step. Never publish sample rates as real prices. Inspect mobile and desktop screenshots before accepting visual changes. Do not commit credentials or client briefs.
 
 <!-- BEGIN:nextjs-agent-rules -->

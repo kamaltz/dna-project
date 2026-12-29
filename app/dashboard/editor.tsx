@@ -3,6 +3,7 @@
 import { useState, useTransition, useEffect } from "react";
 import { saveContent, saveSection } from "../actions";
 import type { Sections, SectionName } from "../lib/sections";
+import { published, usePreviewLink } from "../live-content";
 import SectionEditor from "./section-editor";
 import { priceLabel, type Service, type Work } from "../lib/services";
 import { ServiceIcon, Icon } from "../ui";
@@ -38,6 +39,10 @@ export default function Editor({
     id: works[0]?.id ?? "",
   });
   const { type, id } = selection;
+  const [channelId, setChannelId] = useState("");
+  useEffect(() => {
+    if (crypto.randomUUID) setChannelId(crypto.randomUUID());
+  }, [type]);
   const [pending, startTransition] = useTransition();
   const [dirty, setDirty] = useState(false);
   const [notice, setNotice] = useState("");
@@ -77,11 +82,7 @@ export default function Editor({
           return;
         }
         setDirty(false);
-        if (type === "contact" && window.BroadcastChannel) {
-          const channel = new BroadcastChannel("dna-contact-saved");
-          channel.postMessage("refresh");
-          channel.close();
-        }
+        published(type);
         setNotice("Tersimpan dan tampil di beranda.");
         return;
       }
@@ -91,6 +92,12 @@ export default function Editor({
         return;
       }
       setDirty(false);
+      published(type);
+      if (data.get("operation") === "delete") {
+        setSelection({ type, id: items.find((i) => i.id !== id)?.id ?? "" });
+        setNotice(isWork ? "Karya dihapus." : "Jasa dihapus.");
+        return;
+      }
       setSelection({ type, id: result.id });
       setNotice(
         data.has("published")
@@ -226,7 +233,11 @@ export default function Editor({
                           priceLabel(item)}
                     </small>
                   </span>
-                  {!item.published && <span className="draft-label">Draf</span>}
+                  <span
+                    className={item.published ? "live-label" : "draft-label"}
+                  >
+                    {item.published ? "Tampil" : "Draf"}
+                  </span>
                 </button>
               ))}
             </div>
@@ -234,6 +245,7 @@ export default function Editor({
           <ContentForm
             key={type + ":" + selected.id + ":" + selected.revision}
             item={selected}
+            channelId={channelId}
             items={items}
             pending={pending}
             error={error}
@@ -252,6 +264,7 @@ export default function Editor({
 }
 
 function ContentForm({
+  channelId,
   item,
   items,
   pending,
@@ -261,6 +274,7 @@ function ContentForm({
   submit,
 }: {
   item: Item;
+  channelId: string;
   items: Item[];
   pending: boolean;
   error: string;
@@ -280,6 +294,34 @@ function ContentForm({
   const isWork = "image" in draft;
   const title = isWork ? "Karya" : "Jasa";
   const cover = isWork ? image || draft.image : "";
+  const previewUrl = usePreviewLink(
+    isWork
+      ? { type: "work", data: { ...draft, image: cover } }
+      : {
+          type: "service",
+          data: {
+            ...draft,
+            max: kind === "fixed" ? draft.min : kind === "from" ? 0 : draft.max,
+          },
+        },
+    channelId,
+  );
+  function remove() {
+    if (
+      !confirm(
+        "Hapus permanen “" +
+          item.name +
+          "”? Data dan perubahan yang belum disimpan tidak bisa dipulihkan.",
+      )
+    )
+      return;
+    const form = new FormData();
+    form.set("operation", "delete");
+    form.set("type", isWork ? "work" : "service");
+    form.set("id", item.id);
+    form.set("revision", String(item.revision));
+    submit(form);
+  }
   useEffect(
     () => () => {
       if (image) URL.revokeObjectURL(image);
@@ -295,8 +337,19 @@ function ContentForm({
     <section className="sheet service-edit">
       <div className="editor-title">
         <h2>{item.id ? item.name : title + " baru"}</h2>
-        <span className={draft.published ? "live-label" : "draft-label"}>
-          {draft.published ? "Tampil" : "Draf"}
+        {previewUrl && (
+          <a
+            href={previewUrl}
+            className="quiet"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Pratinjau di {isWork ? "beranda" : "katalog"}{" "}
+            <Icon name="upRight" size={16} />
+          </a>
+        )}
+        <span className={item.published ? "live-label" : "draft-label"}>
+          {item.published ? "Tampil" : "Draf"}
         </span>
       </div>
       <form
@@ -551,6 +604,16 @@ function ContentForm({
               <Icon name="check" />
               {pending ? "Menyimpan…" : "Simpan perubahan"}
             </button>
+            {item.id && (
+              <button
+                type="button"
+                className="quiet"
+                style={{ color: "#b42332" }}
+                onClick={remove}
+              >
+                Hapus permanen
+              </button>
+            )}
             {notice && <p role="status">{notice}</p>}
             {error && (
               <p role="alert" className="error">

@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 
 import { DatabaseSync } from "node:sqlite";
+import { defaults } from "../app/lib/sections";
 
 test("Contact menampilkan draf privat dan memperbarui beranda setelah disimpan", async ({
   page,
@@ -17,6 +18,25 @@ test("Contact menampilkan draf privat dan memperbarui beranda setelah disimpan",
   );
   db.prepare("INSERT INTO activation VALUES (1,?)").run(
     createHash("sha256").update(code).digest("hex"),
+  );
+  db.exec(
+    "CREATE TABLE sections(id TEXT PRIMARY KEY, data TEXT NOT NULL, revision INTEGER NOT NULL)",
+  );
+  const { rows, title, description } = defaults.contact;
+  db.prepare("INSERT INTO sections VALUES ('contact', ?, 2)").run(
+    JSON.stringify({
+      title,
+      description,
+      rows: rows.map((row) =>
+        row.icon === "email"
+          ? {
+              ...row,
+              detail: "old@example.org",
+              link: "mailto:contact@dnaproject.id",
+            }
+          : row,
+      ),
+    }),
   );
   db.close();
 
@@ -46,7 +66,8 @@ test("Contact menampilkan draf privat dan memperbarui beranda setelah disimpan",
     await page.goto(site + "/dashboard/jobs");
     await expect(page).toHaveURL(site + "/login");
     const field = (name: string) => page.locator('form [name="' + name + '"]');
-    const click = (name: string | RegExp) => page.getByRole("button", { name }).click();
+    const click = (name: string | RegExp) =>
+      page.getByRole("button", { name }).click();
     await field("code").fill(code);
     await field("password").fill(password);
     await field("confirm").fill(password);
@@ -55,11 +76,23 @@ test("Contact menampilkan draf privat dan memperbarui beranda setelah disimpan",
     await click(/\d+\. Email/);
     const publicTab = await page.context().newPage();
     await publicTab.goto(site + "/#contact");
+    await expect(
+      publicTab.locator('#contact a[href="mailto:contact@dnaproject.id"]'),
+    ).toContainText("contact@dnaproject.id");
+    await expect(page.locator(".section-preview")).not.toContainText(
+      "old@example.org",
+    );
     const opened = page.waitForEvent("popup");
     await page.getByRole("link", { name: "Pratinjau di beranda" }).click();
     const preview = await opened;
     await expect(preview.getByText("Pratinjau draf Contact")).toBeVisible();
     const address = "contact@example.org";
+    const link = page.getByPlaceholder("https://…");
+    await link.fill("");
+    await link.fill("mailto:info@example.org");
+    await expect(page.getByLabel("Keterangan", { exact: true })).toHaveValue(
+      "info@example.org",
+    );
     await page.getByLabel("Judul Contact").fill("Hubungi kami.");
     await page.getByLabel("Keterangan", { exact: true }).fill(address);
     await expect(

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLiveContent } from "../live-content";
 import { Header, Icon, ServiceIcon } from "../ui";
 import { priceLabel, rp, type Service } from "../lib/services";
 import { WhatsAppBubble } from "../whatsapp";
@@ -9,9 +10,24 @@ import { Message } from "./checkout";
 const ceiling = 5_000_000;
 const titles = { brief: "Buat brief", review: "Tinjau pesanan" };
 
-export default function Catalog({ services }: { services: Service[] }) {
+export default function Catalog({
+  services: published,
+}: {
+  services: Service[];
+}) {
+  const preview = useLiveContent(true);
+  const draft = preview?.type === "service" ? preview.data : null;
+  const services = draft
+    ? [
+        { ...draft, id: draft.id || "preview" },
+        ...published.filter((s) => s.id !== draft.id),
+      ]
+    : published;
   const [budget, setBudget] = useState(ceiling);
-  const [category, setCategory] = useState("Semua");
+  const [chosen, setCategory] = useState("Semua");
+  const category = services.some((s) => s.category === chosen)
+    ? chosen
+    : "Semua";
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mode, setMode] = useState<"order" | "chat" | null>(null);
   const [name, setName] = useState("");
@@ -23,7 +39,9 @@ export default function Catalog({ services }: { services: Service[] }) {
   const candidates = services.filter(
     (s) => category === "Semua" || s.category === category,
   );
-  const visibleServices = candidates.filter((s) => s.min <= budget);
+  const visibleServices = candidates.filter(
+    (s) => (draft && s === services[0]) || s.min <= budget,
+  );
   useEffect(() => {
     if (selectedId) panelRef.current?.showModal();
   }, [selectedId]);
@@ -79,6 +97,7 @@ export default function Catalog({ services }: { services: Service[] }) {
     <>
       <Header section="services" />
       <main className="wrap portal service-catalog" id="catalog">
+        {draft && <strong className="eyebrow">Pratinjau draf jasa</strong>}
         <section className="catalog-intro">
           <div>
             <span className="eyebrow">Services</span>
@@ -148,6 +167,7 @@ export default function Catalog({ services }: { services: Service[] }) {
               const isSelected = selectedId === service.id;
               return (
                 <article
+                  inert={!!draft && service === services[0]}
                   className={`service-card${isSelected ? " is-selected" : ""}`}
                   key={service.id}
                 >

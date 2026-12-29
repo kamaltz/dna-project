@@ -74,56 +74,53 @@ export function Process() {
 
 const questions = [
   [
-    "Apa yang perlu saya siapkan?",
-    "Ceritakan siapa yang akan menggunakan hasilnya, masalah yang ingin diselesaikan, dan kapan Anda membutuhkannya. Jika ada, sertakan tautan contoh atau sketsa saat menghubungi saya.",
+    "Apa yang perlu disiapkan?",
+    "Ceritakan tujuan proyek, siapa penggunanya, dan target selesai. Jika ada, sertakan contoh atau sketsa.",
   ],
   [
-    "Kalau belum tahu jasa yang cocok?",
-    "Mulai lewat WhatsApp atau email dengan menjelaskan kendala Anda. Misalnya, pengunjung sudah melihat produk tetapi kesulitan memesan. Dari situ kita bisa memilih bagian yang perlu diperbaiki lebih dulu.",
+    "Belum tahu jasa yang cocok?",
+    "Kirim kendala Anda lewat WhatsApp atau email. Saya akan membantu memilih layanan yang sesuai.",
   ],
   [
     "Bagaimana menentukan budget dan jadwal?",
-    "Di katalog, geser batas budget atau ketik nominal sendiri, termasuk di atas Rp5 juta. Setelah meninjau brief, kita sepakati cakupan, biaya, dan waktu pengerjaan lewat WhatsApp.",
+    "Atur budget di katalog, termasuk nominal di atas Rp5 juta. Setelah meninjau brief, kita sepakati biaya dan jadwal lewat WhatsApp.",
   ],
   [
-    "Apakah mengisi brief langsung membuat pesanan?",
-    "Anda bisa meninjau dan mengubah brief sebelum mengirimnya sendiri lewat WhatsApp. Pembayaran dibahas di chat setelah kita menyepakati detail pekerjaan.",
+    "Apakah mengisi brief berarti memesan?",
+    "Belum. Anda bisa mengubah brief sebelum mengirimnya lewat WhatsApp. Pembayaran dibahas di chat setelah detail pekerjaan disepakati.",
   ],
 ];
 
 export function ProjectQuestions() {
   return (
-    <div className="questions">
+    <section className="questions" aria-labelledby="faq-heading">
       <div>
         <span className="eyebrow">FAQ</span>
-        <h3>
+        <h3 id="faq-heading">
           Sebelum mulai<span>.</span>
         </h3>
-        <figure className="brief-example">
-          <figcaption>
-            <Icon name="chat" size={20} />
-            Contoh pesan pertama
-          </figcaption>
-          <blockquote>
-            “Saya punya usaha katering. Saya ingin pelanggan bisa melihat menu
-            mingguan dan memesan lewat WhatsApp. Foto sudah siap. Bisakah
-            websitenya tayang bulan depan?”
-          </blockquote>
-        </figure>
       </div>
-      <div>
-        {questions.map(([prompt, answer], i) => (
-          <details key={prompt} open={i === 0}>
+      <div className="question-list">
+        {questions.map(([prompt, answer]) => (
+          <details key={prompt} name="project-faq">
             <summary>
               {prompt}
-              <span>
-                <Icon name="down" size={20} />
-              </span>
+              <span aria-hidden="true" />
             </summary>
             <p>{answer}</p>
           </details>
         ))}
       </div>
-    </div>
+      <figure className="brief-example">
+        <figcaption>
+          <Icon name="chat" size={16} />
+          Contoh pesan pertama
+        </figcaption>
+        <blockquote>
+          “Saya ingin membuat website katering dengan menu mingguan dan tombol
+          pesan via WhatsApp. Bisa tayang bulan depan?”
+        </blockquote>
+      </figure>
+    </section>
   );
 }

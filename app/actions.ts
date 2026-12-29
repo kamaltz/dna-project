@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { activateAdmin, clearSession, requireAdmin, signIn } from "./lib/auth";
 import {
+  removeContent,
   getSection,
   updateSection,
   getServices,
@@ -66,8 +67,15 @@ async function prepareImage(file: File, edge = 1920) {
       IMAGES: {
         info(input: ReadableStream): Promise<{ width: number; height: number }>;
         input(input: ReadableStream): {
-          transform(options: {width: number; height: number; fit: "scale-down"}): {
-            output(options: {format: "image/webp"; quality: number}): Promise<{ response(): Response }>;
+          transform(options: {
+            width: number;
+            height: number;
+            fit: "scale-down";
+          }): {
+            output(options: {
+              format: "image/webp";
+              quality: number;
+            }): Promise<{ response(): Response }>;
           };
         };
       };
@@ -189,6 +197,14 @@ export async function saveContent(
   )
     return conflict;
 
+  if (field(form, "operation") === "delete") {
+    if (!previous || !(await removeContent(type, id, revision)))
+      return conflict;
+    revalidatePath(type === "work" ? "/" : "/jasa");
+    if (type === "work") revalidatePath("/portfolio/" + id);
+    revalidatePath("/dashboard");
+    return { id, error: "" };
+  }
   const name = field(form, "name"),
     category = field(form, "category"),
     summary = field(form, "summary");

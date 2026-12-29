@@ -84,22 +84,25 @@ export function ServiceIcon({ category }: { category: string }) {
   );
 }
 
+export function BrandMark() {
+  return (
+    <svg
+      viewBox="0 0 48 40"
+      width="42"
+      height="36"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path d="M3 33 16 7h9L12 33Z M17 33 30 7h9L26 33Z" fill="currentColor" />
+      <path d="M30 7h9l7 26h-9z" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function Brand() {
   return (
     <Link className="brand" href="/" aria-label="DNA Project">
-      <svg
-        viewBox="0 0 48 40"
-        width="42"
-        height="36"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path
-          d="M3 33 16 7h9L12 33Z M17 33 30 7h9L26 33Z"
-          fill="currentColor"
-        />
-        <path d="M30 7h9l7 26h-9z" fill="currentColor" />
-      </svg>
+      <BrandMark />
       DNA Project
     </Link>
   );

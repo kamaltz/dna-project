@@ -24,7 +24,7 @@
   grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
   gap: 7%;
   align-items: center;
-  padding-block: clamp(66px, 8.2vw, 136px);
+  padding-block: var(--section-space);
   overflow-wrap: anywhere;
 }
 #profil .process {
@@ -37,7 +37,7 @@
 .process h3,
 .notes h3,
 .questions h3 {
-  font-size: clamp(46px, 4.85vw, 76px);
+  font-size: var(--section-title);
   letter-spacing: -0.061em;
   font-weight: 600;
   line-height: 1.06;
@@ -46,8 +46,8 @@
 .process li {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: clamp(15px, 2vw, 28px);
-  padding-block: clamp(24px, 2.6vw, 46px);
+  gap: clamp(12px, 1.25vw, 18px);
+  padding-block: clamp(18px, 1.5vw, 24px);
   align-items: start;
 }
 .process li + li {
@@ -61,7 +61,7 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  width: clamp(40px, 3.5vw, 54px);
+  width: 36px;
   aspect-ratio: 1;
 }
 .process li:nth-child(2) > span {
@@ -74,7 +74,7 @@
 }
 .process h4,
 .notes h4 {
-  font-size: clamp(25px, 2.25vw, 38px);
+  font-size: var(--card-title);
   font-weight: 560;
   letter-spacing: -0.044em;
   line-height: 1.18;
@@ -82,17 +82,17 @@
 }
 .process p {
   color: #c5d3f2;
-  margin-top: 13px;
-  font-size: clamp(16px, 1.26vw, 20px);
-  line-height: 1.63;
+  margin-top: 10px;
+  font-size: var(--body-copy);
+  line-height: 1.62;
 }
 /* The three website layers move apart as the sketch enters the viewport. */
 .blueprint {
   position: relative;
   width: 100%;
-  max-width: 540px;
+  max-width: 406px;
   aspect-ratio: 1.32;
-  margin: clamp(20px, 2.8vw, 44px) auto 0;
+  margin: 30px auto 0;
   background: radial-gradient(ellipse, #265bff52, transparent 69%);
 }
 .blueprint:before {
@@ -219,9 +219,7 @@
 }
 .notes {
   border-top: 1px solid var(--line);
-  margin-top: clamp(20px, 4vw, 64px);
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-  gap: 6%;
+  margin-top: 24px;
 }
 .notes h3 span,
 .questions h3 span {
@@ -231,7 +229,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 9px 20px;
-  margin: 28px 0 18px;
+  margin: 20px 0 16px;
 }
 .notes h4 {
   margin-top: 22px;
@@ -239,7 +237,7 @@
 .note-picker button {
   text-align: left;
   font-weight: 560;
-  font-size: clamp(15px, 1.2vw, 18px);
+  font-size: 14px;
   letter-spacing: -0.03em;
   padding-block: 7px;
   border-bottom: 2px solid transparent;
@@ -250,9 +248,10 @@
   border-color: currentColor;
 }
 .notes p {
-  font-size: clamp(17px, 1.3vw, 21px);
+  font-size: var(--body-copy);
   line-height: 1.65;
-  margin: 14px 0 26px;
+  max-width: 60ch;
+  margin: 12px 0 20px;
 }
 .note-link {
   display: inline-flex;
@@ -260,7 +259,7 @@
   gap: 10px;
   color: var(--blue);
   font-weight: 610;
-  font-size: 17px;
+  font-size: 14px;
   letter-spacing: -0.02em;
 }
 .note-link:hover {
@@ -273,8 +272,8 @@
   background:
     radial-gradient(circle at 7% 16%, #b9fff3, transparent 45%),
     linear-gradient(135deg, #b2d3ff, #637bff 60%, #5446de);
-  border-radius: clamp(22px, 2.6vw, 40px);
-  aspect-ratio: 1.16;
+  border-radius: 20px;
+  aspect-ratio: 1.55;
   overflow: clip;
 }
 .note-visual[data-tone="1"] {
@@ -321,79 +320,105 @@
   object-position: center 68%;
 }
 .questions {
-  border-top: 1px solid #a9bfe7;
-  padding-block: clamp(56px, 6vw, 92px) 0;
-  margin-top: clamp(60px, 8vw, 130px);
+  border-top: 1px solid #b9cbed;
+  padding-block: clamp(30px, 3.5vw, 52px) 0;
+  margin-top: var(--section-space);
   align-items: start;
+  grid-template-rows: auto 1fr;
+  row-gap: 20px;
+}
+.questions .eyebrow {
+  margin-bottom: 12px;
+}
+.questions h3 {
+  letter-spacing: -0.05em;
 }
 .brief-example {
-  max-width: 26em;
-  margin-top: clamp(25px, 3vw, 44px);
+  max-width: 39ch;
+  border-left: 2px solid #a5bffe;
+  padding-left: 15px;
 }
 .brief-example figcaption {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 7px;
   font-weight: 600;
-  font-size: 15px;
+  font-size: 13px;
   color: var(--blue);
 }
 .brief-example blockquote {
-  margin-top: 13px;
-  padding: 20px 24px;
-  border: 1px solid white;
-  border-radius: 4px 24px 24px 24px;
-  background: #ffffffa8;
-  color: #304264;
-  font-size: clamp(16px, 1.25vw, 20px);
+  margin-top: 6px;
+  font-size: 14px;
+  color: #394967;
   line-height: 1.55;
-  letter-spacing: -0.012em;
 }
-.questions details {
-  border-bottom: 1px solid #adc2e6;
+.question-list {
+  grid-area: 1 / 2 / 3 / 3;
+  padding: 2px clamp(17px, 2vw, 28px);
+  border-radius: 20px;
+  border: 1px solid #fff;
+  background: #ffffffbd;
+  box-shadow: 0 14px 38px -24px #254a9340;
+}
+.questions details + details {
+  border-top: 1px solid #d5e0f4;
 }
 .questions summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 14px;
   cursor: pointer;
   list-style: none;
-  font-size: clamp(20px, 1.62vw, 26px);
+  font-size: clamp(15px, 1.15vw, 17px);
   font-weight: 560;
-  line-height: 1.24;
-  letter-spacing: -0.033em;
-  padding-block: 25px;
+  line-height: 1.4;
+  letter-spacing: -0.018em;
+  padding-block: 15px;
 }
 .questions summary::-webkit-details-marker {
   display: none;
 }
-.questions details:first-child summary {
-  padding-top: 0;
-}
 .questions summary span {
-  color: var(--blue);
-  flex: none;
-  background: #ffffffbf;
-  border-radius: 50%;
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--blue);
+  background: #e3edff;
+}
+.questions summary span::before,
+.questions summary span::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 10px;
+  height: 1.5px;
+  background: currentColor;
+}
+.questions summary span::after {
+  transform: rotate(90deg);
+}
+.questions details[open] summary span::after {
+  transform: none;
 }
 .questions details[open] summary span {
-  transform: rotate(180deg);
   color: white;
   background: var(--blue);
 }
+.questions details[open] summary,
 .questions summary:hover {
   color: var(--blue);
 }
 .questions details p {
-  font-size: clamp(16px, 1.24vw, 20px);
-  color: #3a4a6e;
-  padding-bottom: 28px;
-  max-width: 36em;
+  color: #394967;
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 0 20px 16px 0;
+}
+#contact .credits {
+  margin-top: clamp(36px, 4vw, 60px);
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
@@ -431,14 +456,14 @@
   .notes,
   .questions {
     grid-template-columns: 100%;
-    gap: 34px;
+    gap: 30px;
   }
   .blueprint {
-    max-width: 370px;
-    margin-top: 36px;
+    max-width: 264px;
+    margin-top: 22px;
   }
   #profil .process {
-    gap: 4px;
+    gap: 14px;
   }
   .process li:last-child {
     padding-bottom: 0;
@@ -446,10 +471,10 @@
   .note-visual {
     grid-row: auto;
     grid-column: auto;
-    max-width: 620px;
+    max-width: 440px;
     width: 100%;
     justify-self: center;
-    aspect-ratio: 1.32;
+    aspect-ratio: 1.6;
   }
   .note-window {
     width: 74%;
@@ -458,17 +483,18 @@
   .note-bar {
     padding: 6px 9px;
   }
-  .process h3,
-  .notes h3,
-  .questions h3 {
-    font-size: clamp(39px, 9.9vw, 58px);
+  .questions {
+    grid-template-rows: auto;
+    gap: 20px;
+  }
+  .question-list {
+    grid-area: auto;
   }
   .questions summary {
-    padding-block: 19px;
+    padding-block: 13px;
   }
-  .questions summary span {
-    width: 32px;
-    height: 32px;
+  .questions details p {
+    padding-right: 0;
   }
 }
 @media (max-width: 500px) {

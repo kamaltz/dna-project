@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useLiveContent } from "./live-content";
 import { Brand, Header, Icon } from "./ui";
 import { WhatsAppBubble } from "./whatsapp";
 import Arcade from "./arcade/arcade";
@@ -30,25 +30,32 @@ export default function Home({
   questions,
 }: HomeProps) {
   const root = useRef<HTMLElement>(null);
-  const router = useRouter();
-  const [draftContact, setDraftContact] = useState<Sections["contact"] | null>(
-    null,
-  );
+  const draft = useLiveContent();
   useEffect(() => {
-    if (!window.BroadcastChannel) return;
-    const saved = new BroadcastChannel("dna-contact-saved");
-    saved.onmessage = () => router.refresh();
-    const id = new URLSearchParams(location.search).get("contactPreview");
-    const draft = id ? new BroadcastChannel("contact-" + id) : null;
-    if (draft) {
-      draft.onmessage = ({ data }) => setDraftContact(data);
-      draft.postMessage("ready");
-    }
+    const directory = document.querySelector("#contact .section-items");
+    const bubble = document.querySelector(".whatsapp-bubble");
+    if (!directory || !bubble) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      bubble.classList.toggle("over-contact", entry.isIntersecting);
+    });
+    observer.observe(directory);
     return () => {
-      draft?.close();
-      saved.close();
+      observer.disconnect();
+      bubble.classList.remove("over-contact");
     };
-  }, [router]);
+  }, []);
+  const draftContact = draft?.type === "contact" ? draft.data : null;
+  const draftWork = draft?.type === "work" ? draft.data : null;
+  const tiles = draftWork
+    ? [
+        {
+          ...draftWork,
+          id: draftWork.id || "preview",
+          note: (draftWork.approach || draftWork.details || "").slice(0, 340),
+        },
+        ...works.filter((w) => w.id !== draftWork.id),
+      ]
+    : works;
   const landing = useRef<HTMLElement | null>(null);
   const [game, setGame] = useState({ index: 0, playing: false });
   const [paused, setPaused] = useState(false);
@@ -193,7 +200,7 @@ export default function Home({
         <section
           id="home"
           ref={root}
-          aria-label="DNA Project"
+          aria-label="DNA Projects"
           data-still={!moving || game.playing}
         >
           <div id="hero">
@@ -261,7 +268,7 @@ export default function Home({
                     </span>
                   </span>
                   <br />
-                  <span className="wordmark">Project</span>
+                  <span className="wordmark">Projects</span>
                 </h1>
                 <p className="hero-copy">
                   Desain interface, web development, dan solusi IT untuk
@@ -302,12 +309,18 @@ export default function Home({
         <section id="profil">
           <Threads pattern="waves" />
           <div className="wrap bio">
-            <SectionView section="about" data={sections.about} />
+            {draft?.type === "about" && (
+              <strong className="eyebrow">Pratinjau draf About</strong>
+            )}
+            <SectionView
+              section="about"
+              data={draft?.type === "about" ? draft.data : sections.about}
+            />
           </div>
           {processSection}
           <div className="section-wave" aria-hidden="true" />
         </section>
-        <Portfolio works={works} moving={moving} />
+        <Portfolio works={tiles} moving={moving} preview={!!draftWork} />
       </main>
       <footer id="contact">
         <Threads pattern="waves" />
