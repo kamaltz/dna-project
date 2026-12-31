@@ -27,7 +27,11 @@ export default async function Resume({
   const profiles = [
     ["LinkedIn", about.linkedin],
     ["GitHub", about.github],
-    ["Email", email],
+    [email?.slice(7), email],
+    [
+      t("Dokumen", "Document"),
+      about.resume?.startsWith("https://") ? about.resume : undefined,
+    ],
   ];
   const projects: {
     name: string;
@@ -169,15 +173,22 @@ export default async function Resume({
     [
       t("Analisis & Pengujian", "Analysis & Testing"),
       t(
-        "Analisis kebutuhan, prototipe, dan dokumentasi teknis dengan UML, diagram aktivitas, use case, flowchart, serta ERD. Saya menguji fungsi dengan metode black-box dan menilai kemudahan penggunaan melalui System Usability Scale.",
-        "Requirements analysis, prototyping and technical documentation using UML, activity and use case diagrams, flowcharts and ERDs. I use black-box tests to check functionality and the System Usability Scale to evaluate usability.",
+        "Analisis kebutuhan, prototipe, dan dokumentasi teknis dengan UML, flowchart, serta ERD. Saya menguji fungsi dengan metode black-box dan menilai kemudahan penggunaan melalui System Usability Scale.",
+        "Requirements analysis, prototyping and technical documentation using UML, flowcharts and ERDs. I use black-box tests to check functionality and the System Usability Scale to evaluate usability.",
       ),
     ],
     [
       t("Perangkat Kerja", "Working Tools"),
       t(
-        "Git dan GitHub untuk kontrol versi, Corel Draw dan Photoshop untuk desain grafis, Figma untuk prototipe, dan Postman untuk pengujian API. Saya menggunakan VS Code, npm, Docker, dan Laragon untuk pengembangan serta Microsoft Office dan Google Workspace untuk dokumentasi.",
-        "Git and GitHub for version control, Figma for prototypes and Postman for API tests. My development tools include VS Code, npm, Docker, and Laragon. I use Microsoft Office and Google Workspace for documentation.",
+        "Corel Draw dan Photoshop untuk desain grafis, Figma untuk prototipe, dan Postman untuk pengujian API. Saya menggunakan VS Code, npm, Docker, dan Laragon untuk pengembangan serta Microsoft Office dan Google Workspace untuk dokumentasi.",
+        "Corel Draw and Photoshop for graphic design, Figma for prototypes, and Postman for API testing. I use VS Code, npm, Docker, and Laragon for development and Microsoft Office and Google Workspace for documentation.",
+      ),
+    ],
+    [
+      "DevOps, CI/CD & Cloud Deployment",
+      t(
+        "Saya menggunakan Git dan GitHub untuk mengelola versi kode dan mengatur CI/CD agar perubahan pada branch produksi otomatis memicu build dan deployment ke Cloudflare Workers. Saya juga menggunakan Vercel, memahami kontainerisasi dengan Docker, mengatur variabel lingkungan, DNS, dan domain kustom, serta menelusuri kegagalan melalui log build.",
+        "I use Git and GitHub for version control and configure CI/CD so pushes to the production branch automatically build and deploy the application to Cloudflare Workers. I also work with Vercel, understand Docker containerization, configure environment variables, DNS and custom domains, and investigate failures using build logs.",
       ),
     ],
   ];
@@ -227,14 +238,13 @@ export default async function Resume({
                 url &&
                 validLink(url) && (
                   <a key={label} href={url}>
-                    {label} ↗
+                    <span className={s.screenLabel}>{label} ↗</span>
+                    <span className={s.printAddress}>
+                      {url.replace(/^mailto:/i, "")}
+                    </span>
                   </a>
                 ),
             )}
-            {about.resume?.startsWith("https://") &&
-              validLink(about.resume) && (
-                <a href={about.resume}>{t("Dokumen", "Document")} ↗</a>
-              )}
           </div>
         </div>
         <Image
@@ -345,7 +355,7 @@ export default async function Resume({
       <section className={s.credentials}>
         <h2>
           <small>05</small>
-          {t("Sertifikasi & pelatihan", "Certifications & training")}
+          {t("Sertifikasi & Pelatihan", "Certifications & Training")}
         </h2>
         <div>
           {credentials.map(([name, issuer, date]) => (
@@ -371,7 +381,6 @@ export default async function Resume({
           <p>{t("Inggris", "English")} · EnglishScore 400 (CEFR B2)</p>
         </div>
         <div>
-          {email && <a href={email}>{email.slice(7)} ↗</a>}
           <Link href="/#profil">
             ← {t("Kembali ke profil", "Back to profile")}
           </Link>

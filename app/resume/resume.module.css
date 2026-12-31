@@ -100,6 +100,9 @@
   max-width: 45ch;
   font-size: clamp(16px, 1.28vw, 18px);
 }
+.printAddress {
+  display: none;
+}
 .links {
   gap: 4px 22px;
   flex-wrap: wrap;
@@ -219,6 +222,9 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px 6%;
+}
+.skills article:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 .skills article {
   border-top: 1px solid #ffffff38;
@@ -343,6 +349,19 @@
   }
 }
 @media print {
+  .screenLabel {
+    display: none;
+  }
+  .printAddress {
+    display: inline;
+  }
+  .links {
+    gap: 2px 16px;
+  }
+  .links a {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
   .cv {
     width: 100%;
     color: #102048;

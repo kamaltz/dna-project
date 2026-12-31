@@ -22,6 +22,21 @@ test("Resume bilingual dapat dibagikan dan dicetak", async ({ page }) => {
     await expect(project).toContainText(/Midtrans Sandbox.*Black-Box/i);
     await expect(project.getByRole("link")).toHaveCount(0);
     await expect(page.locator("h1")).toHaveText("Dena Kamal D.");
+    const email = page.locator('a[href^="mailto:"]');
+    await expect(email).toHaveCount(1);
+    await expect(page.locator("footer").locator(email)).toHaveCount(0);
+    await expect(email).toContainText("contact@dnaproject.id");
+    await page.emulateMedia({ media: "print" });
+    for (const address of [
+      "https://linkedin.com/in/dena-kamal",
+      "https://github.com/kamaltz",
+      "contact@dnaproject.id",
+    ]) {
+      await expect(
+        page.getByRole("link", { name: address, exact: true }),
+      ).toBeVisible();
+    }
+    await page.emulateMedia({ media: "screen" });
     await expect(page.locator("h1 + p")).not.toContainText(
       /URBarber|PPID|Keepsmemo|Asupankita/,
     );
