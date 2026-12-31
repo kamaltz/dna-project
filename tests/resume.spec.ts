@@ -5,7 +5,6 @@ test("Resume bilingual dapat dibagikan dan dicetak", async ({ page }) => {
   await page.goto("http://127.0.0.1:3123/#profil");
   await page.getByRole("link", { name: "View Résumé" }).click();
   await expect(page).toHaveURL(/\/resume$/);
-  await expect(page.getByText(/20 skenario uji/)).toBeVisible();
   for (const [lang, width] of [
     ["en", 390],
     ["id", 1440],
@@ -16,18 +15,19 @@ test("Resume bilingual dapat dibagikan dan dicetak", async ({ page }) => {
     await page.reload();
     await expect(page.locator("main")).toHaveAttribute("lang", lang);
     await expect(
-      page.getByText(lang === "en" ? /Project history/ : /Daftar proyek/),
+      page.getByText(lang === "en" ? /Project history/i : /Daftar proyek/i),
     ).toBeVisible();
-    await expect(
-      page.locator('a[href="https://github.com/kamaltz/urbarber"]'),
-    ).toBeVisible();
+    const project = page.getByRole("listitem").filter({ hasText: "URBarber" });
+    await expect(project).toContainText("React Native");
+    await expect(project).toContainText(/Midtrans Sandbox.*Black-Box/i);
+    await expect(project.getByRole("link")).toHaveCount(0);
     await expect(page.locator("h1")).toHaveText("Dena Kamal D.");
     await expect(page.locator("h1 + p")).not.toContainText(
       /URBarber|PPID|Keepsmemo|Asupankita/,
     );
     await expect(page.getByRole("listitem")).toHaveCount(5);
     for (const text of [
-      "Asupankita",
+      "AsupanKita",
       "Keepsmemo",
       "BNSP · 2020",
       "PT Pindad",

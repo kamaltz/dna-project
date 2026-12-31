@@ -29,7 +29,12 @@ export default async function Resume({
     ["GitHub", about.github],
     ["Email", email],
   ];
-  const projects = [
+  const projects: {
+    name: string;
+    date: string;
+    text: string;
+    repo?: string;
+  }[] = [
     {
       name: "URBarber",
       date: t("Jun–Agu 2026", "Jun–Aug 2026"),
