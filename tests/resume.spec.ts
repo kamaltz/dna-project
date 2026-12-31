@@ -1,0 +1,61 @@
+import { expect, test } from "@playwright/test";
+
+test("Resume bilingual dapat dibagikan dan dicetak", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("http://127.0.0.1:3123/#profil");
+  await page.getByRole("link", { name: "View Résumé" }).click();
+  await expect(page).toHaveURL(/\/resume$/);
+  await expect(page.getByText(/20 skenario uji/)).toBeVisible();
+  for (const [lang, width] of [
+    ["en", 390],
+    ["id", 1440],
+  ] as const) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.locator('nav a[hreflang="' + lang + '"]').click();
+    await expect(page).toHaveURL(new RegExp("resume\\?lang=" + lang + "$"));
+    await page.reload();
+    await expect(page.locator("main")).toHaveAttribute("lang", lang);
+    await expect(
+      page.getByText(lang === "en" ? /Project history/ : /Daftar proyek/),
+    ).toBeVisible();
+    await expect(
+      page.locator('a[href="https://github.com/kamaltz/urbarber"]'),
+    ).toBeVisible();
+    await expect(page.locator("h1")).toHaveText("Dena Kamal D.");
+    await expect(page.locator("h1 + p")).not.toContainText(
+      /URBarber|PPID|Keepsmemo|Asupankita/,
+    );
+    await expect(page.getByRole("listitem")).toHaveCount(5);
+    for (const text of [
+      "Asupankita",
+      "Keepsmemo",
+      "BNSP · 2020",
+      "PT Pindad",
+      "Geotama",
+      "Bagja Design Printing",
+      "MikroTik",
+      "Certiport",
+      "BNSP",
+      "EnglishScore 400",
+    ]) {
+      await expect(page.locator("main")).toContainText(text);
+    }
+    await expect(page.locator("main")).not.toContainText(
+      /relokasi|relocat|mobilitas|Dermawan|Riwayat sertifikasi|Past certification|JavaScript, CSS, Sass|Proyek pilihan|Selected projects/i,
+    );
+    await expect(
+      page.getByRole("heading", {
+        name: lang === "en" ? "Languages" : "Bahasa",
+        exact: true,
+      }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+  }
+  await page.evaluate(() => {
+    window.print = () => document.body.setAttribute("data-print", "yes");
+  });
+  await page.getByRole("button", { name: "Cetak / PDF" }).click();
+  await expect(page.locator("body")).toHaveAttribute("data-print", "yes");
+});

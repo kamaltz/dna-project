@@ -14,6 +14,17 @@ export async function getSection(id: SectionName): Promise<SectionData> {
     .get(id);
   if (!row) return sectionDefaults[id];
   const data: SectionData = JSON.parse(String(row.data));
+  if (id === "about") {
+    const defaults = sectionDefaults.about;
+    data.github ??= defaults.github;
+    data.linkedin ??= defaults.linkedin;
+    if (data.title === "Halo, saya\nDena Kamal.") data.title = defaults.title;
+    if (
+      data.description ===
+      "Saya lulusan Teknik Informatika yang mempunyai passion di bidang desain interface, web development, dan hal yang terkait dengan komputer.\n\nSaya mulai dengan memahami cara kebutuhan Anda. Dari sana, kita bisa menentukan apa yang perlu dirancang, dibangun, atau diperbaiki."
+    )
+      data.description = defaults.description;
+  }
   if (id === "contact") data.rows = data.rows.map(contactRow);
   return { ...data, revision: Number(row.revision) };
 }

@@ -13,6 +13,7 @@ import { Icon } from "../ui";
 
 export default function SectionEditor({
   section,
+  email,
   data,
   pending,
   error,
@@ -21,6 +22,7 @@ export default function SectionEditor({
   submit,
 }: {
   section: SectionName;
+  email?: string;
   data: SectionData;
   pending: boolean;
   error: string;
@@ -95,6 +97,9 @@ export default function SectionEditor({
     form.set("title", draft.title);
     form.set("description", draft.description);
     form.set("revision", String(data.revision));
+    if (section === "about")
+      for (const key of ["linkedin", "github", "resume"] as const)
+        form.set(key, draft[key] ?? "");
     form.set("count", String(draft.rows.length));
     for (const [i, row] of draft.rows.entries()) {
       if (
@@ -159,9 +164,29 @@ export default function SectionEditor({
               onChange={(e) => edit({ description: e.target.value })}
             />
           </label>
+          {section === "about" &&
+            (["linkedin", "github", "resume"] as const).map((key) => (
+              <label key={key}>
+                {
+                  {
+                    linkedin: "LinkedIn",
+                    github: "GitHub",
+                    resume: "Dokumen tambahan di halaman resume",
+                  }[key]
+                }{" "}
+                (URL opsional)
+                <input
+                  type="url"
+                  maxLength={1024}
+                  placeholder="https://"
+                  value={draft[key] ?? ""}
+                  onChange={(e) => edit({ [key]: e.target.value })}
+                />
+              </label>
+            ))}
           <div className="item-heading">
             <strong>
-              {section === "about" ? "Keahlian & visual" : "Pilihan kontak"}
+              {section === "about" ? "Keahlian di About" : "Pilihan kontak"}
             </strong>
             <button
               type="button"
@@ -333,7 +358,7 @@ export default function SectionEditor({
       </form>
       <aside className="section-preview">
         <span className="eyebrow">Pratinjau {heading}</span>
-        <SectionView section={section} data={draft} preview />
+        <SectionView section={section} data={draft} email={email} preview />
         {section === "contact" && current.link && (
           <p className="field-note" style={{ overflowWrap: "anywhere" }}>
             Tujuan {current.label}: {current.link}

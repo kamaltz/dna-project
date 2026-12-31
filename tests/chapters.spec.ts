@@ -7,8 +7,30 @@ for (const width of [390, 1366]) {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.setViewportSize({ width, height: width === 390 ? 844 : 768 });
-    await page.goto(site);
+    await page.goto(site + "/#profil");
     await expect(page.locator("#home")).toHaveAttribute("data-still", "false");
+    const intro = page.locator("#profil .about-intro");
+    const expertise = page.locator("#profil .about-skills");
+    await expect(expertise.locator(".profile-row").first()).toBeVisible();
+    const identity = intro.locator(".about-identity");
+    await expect(identity.locator("h3")).toHaveText("Dena Kamal D.");
+    await expect(identity.locator("p")).toHaveText(
+      "Developer · Designer · IT Enthusiast",
+    );
+    await expect(page.locator("#home")).toHaveCSS("--travel", "1.0000");
+    await expect(intro.locator(".about-story")).toHaveCSS("opacity", "1");
+    const nameBox = (await identity.boundingBox())!;
+    const story = (await intro.locator(".about-story").boundingBox())!;
+    expect(nameBox.x).toBeCloseTo(story.x, 0);
+    expect(nameBox.y + nameBox.height).toBeLessThan(story.y);
+    const left = (await intro.boundingBox())!;
+    const right = (await expertise.boundingBox())!;
+    if (width > 950) {
+      expect(right.x).toBeGreaterThan(left.x + left.width);
+      expect(Math.abs(right.y - left.y)).toBeLessThan(2);
+    } else {
+      expect(right.y).toBeGreaterThanOrEqual(left.y + left.height);
+    }
     const steps = page.locator("#profil .process li");
     await expect(steps).toHaveCount(3);
     await steps.first().scrollIntoViewIfNeeded();

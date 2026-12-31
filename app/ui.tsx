@@ -103,7 +103,7 @@ export function Brand() {
   return (
     <Link className="brand" href="/" aria-label="DNA Project">
       <BrandMark />
-      DNA Project
+      DNA Projects
     </Link>
   );
 }

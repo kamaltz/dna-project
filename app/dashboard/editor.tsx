@@ -175,6 +175,10 @@ export default function Editor({
           key={type}
           section={type}
           data={sections[type]}
+          email={
+            sections.contact.rows.find((row) => row.link.startsWith("mailto:"))
+              ?.link
+          }
           pending={pending}
           submit={submit}
           notice={notice}

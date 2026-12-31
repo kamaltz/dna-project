@@ -112,6 +112,21 @@ export async function saveSection(form: FormData) {
     return { error: "Isi judul dan deskripsi sesuai batas karakter." };
   if (!Number.isInteger(count) || count < 1 || count > 6)
     return { error: "Tambahkan 1–6 item." };
+  const profile =
+    section === "about"
+      ? {
+          linkedin: field(form, "linkedin"),
+          github: field(form, "github"),
+          resume: field(form, "resume"),
+        }
+      : {};
+  for (const url of Object.values(profile)) {
+    if (
+      url &&
+      (url.length > 1024 || !url.startsWith("https://") || !validLink(url))
+    )
+      return { error: "Gunakan URL HTTPS untuk tautan profil dan resume." };
+  }
   const rows: Row[] = [];
   for (let i = 0; i < count; i++) {
     const label = field(form, "label" + i),
@@ -163,6 +178,7 @@ export async function saveSection(form: FormData) {
   }
   if (
     !(await updateSection(section, {
+      ...profile,
       title,
       description,
       rows,

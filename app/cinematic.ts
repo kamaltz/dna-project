@@ -33,7 +33,7 @@ export function runStory(
   const seat = hero.querySelector<HTMLElement>(".knot-seat")!;
   const knot = seat.querySelector<HTMLElement>(".dna-knot")!;
   const about = home.nextElementSibling as HTMLElement;
-  const dock = about.querySelector<HTMLElement>(".eyebrow")!;
+  const dock = about.querySelector<HTMLElement>(".about-content .eyebrow")!;
   const echo = hero.querySelector<HTMLElement>(".echo")!;
   const smooth = gsap.parseEase("power2.inOut");
   let overflow = 0,
@@ -111,7 +111,11 @@ export function runStory(
         0.04,
       )
       // Removing the covered layer from layout stops its background observer.
-      .to(".orbit-field", { autoAlpha: 0, display: "none", duration: 0.23 }, 0.16)
+      .to(
+        ".orbit-field",
+        { autoAlpha: 0, display: "none", duration: 0.23 },
+        0.16,
+      )
       .fromTo(
         ".iris",
         { clipPath: "circle(0% at 50% 52%)" },
@@ -149,11 +153,11 @@ export function runStory(
         0.32,
       )
       .from(
-        about.querySelectorAll(".section-copy h2,.section-copy p"),
+        about.querySelectorAll(".section-copy h2,.about-identity"),
         { y: 72, opacity: 0, duration: 0.24, stagger: 0.05 },
         0.65,
       );
-    const cards = about.querySelectorAll(".profile-row");
+    const cards = about.querySelectorAll(".about-story, .professional-links");
     if (cards.length)
       tl.from(
         cards,

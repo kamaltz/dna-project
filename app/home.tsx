@@ -314,6 +314,11 @@ export default function Home({
             )}
             <SectionView
               section="about"
+              email={
+                (draftContact ?? sections.contact).rows.find((row) =>
+                  row.link.startsWith("mailto:"),
+                )?.link
+              }
               data={draft?.type === "about" ? draft.data : sections.about}
             />
           </div>

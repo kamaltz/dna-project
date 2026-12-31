@@ -27,6 +27,9 @@ export type SectionName = "about" | "contact";
 export type SectionData = {
   title: string;
   description: string;
+  linkedin?: string;
+  github?: string;
+  resume?: string;
   rows: Row[];
   revision: number;
 };
@@ -47,14 +50,16 @@ export function contactRow(row: Row): Row {
 }
 export const defaults: Sections = {
   about: {
-    title: "Halo, saya\nDena Kamal.",
+    title: "Behind the DNA.",
+    linkedin: "https://linkedin.com/in/dena-kamal",
+    github: "https://github.com/kamaltz",
     description:
-      "Saya lulusan Teknik Informatika yang mempunyai passion di bidang desain interface, web development, dan terkait dengan komputer.\n\nSaya mulai dengan memahami cara kebutuhan Anda. Dari sana, kita bisa menentukan apa yang perlu dirancang, dibangun, atau diperbaiki.",
+      "I'm an independent digital creator exploring the intersection of technology, design, and problem-solving. DNA Projects is where my ideas, expertise, and experiments come together.",
     rows: [
       {
         icon: "design",
         label: "Design",
-        detail: "UI/UX, Graphic Design, dan produk digital printing",
+        detail: "UI/UX, Graphic Design, dan desain produk digital printing",
         link: "/jasa",
       },
       {
