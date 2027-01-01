@@ -86,7 +86,7 @@ export default async function Resume({ searchParams }: ResumeProps) {
   ];
   const experience = [
     [
-      t("Jul–Sep 2026 · Paruh waktu", "Jul–Sep 2026 · Part-time"),
+      t("Apr–Sep 2026 · Paruh waktu", "Jul–Sep 2026 · Part-time"),
       "RND Tech",
       t("Teknisi IT", "IT Technician"),
       t(
