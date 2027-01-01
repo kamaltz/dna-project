@@ -56,7 +56,7 @@ function DesignNotes({ items, moving }: { items: Tile[]; moving: boolean }) {
           <p>{current.note}</p>
         </div>
         <Link className="note-link" href={url} onNavigate={remember}>
-          Baca cerita proyek <Icon name="upRight" />
+          Baca tentang Proyek <Icon name="upRight" />
         </Link>
         <Link className="project-history-link" href="/resume#projects">
           Lihat daftar proyek di résumé <Icon name="upRight" size={16} />

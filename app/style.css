@@ -1764,7 +1764,7 @@ textarea {
   padding-block: var(--section-space);
 }
 #contact .wrap {
-  padding-bottom: 34px;
+  padding-bottom: calc(80px + env(safe-area-inset-bottom));
 }
 #contact .credits {
   margin-top: 36px;

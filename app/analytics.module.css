@@ -1,0 +1,132 @@
+.root {
+  position: fixed;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  left: max(18px, env(safe-area-inset-left));
+  z-index: 8;
+  font:
+    14px/1.4 Arial,
+    sans-serif;
+  color: #111c39;
+}
+.toggle,
+.card {
+  background: #fff;
+  border: 1px solid #dce4fa;
+  box-shadow: 0 5px 24px #06184426;
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 15px;
+  min-height: 44px;
+  border-radius: 30px;
+  font-weight: 700;
+  cursor: pointer;
+  color: inherit;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #8996ac;
+}
+.dot[data-active="true"] {
+  background: #03aa73;
+  box-shadow: 0 0 0 4px #daf8ee;
+}
+.toggle svg,
+.card dd {
+  color: #214fff;
+}
+.card {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  width: min(325px, 100vw - 40px);
+  padding: 20px;
+  border-radius: 20px;
+}
+.card strong {
+  font-size: 18px;
+}
+.card dl {
+  display: flex;
+  gap: 22px;
+  margin: 16px 0;
+}
+.card dt,
+.card small {
+  color: #536481;
+  font-size: 12px;
+}
+.card dd {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    animation: show 0.2s ease-out;
+  }
+  @keyframes show {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}
+@media (max-width: 700px) {
+  .root {
+    left: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+}
+
+.card {
+  max-height: calc(100dvh - 96px - env(safe-area-inset-bottom));
+  overflow: auto;
+}
+.chart {
+  margin: 0 0 12px;
+  font-size: 12px;
+}
+.chart figcaption,
+.axis {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.chart figcaption span {
+  color: #214fff;
+  font-weight: 600;
+}
+.axis {
+  color: #536481;
+  font-size: 11px;
+}
+.plot {
+  display: flex;
+  height: 72px;
+  margin: 10px 0 5px;
+  background: repeating-linear-gradient(#eef2fc 0 1px, transparent 1px 24px);
+}
+.plot button {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+.plot button span {
+  width: 72%;
+  border-radius: 4px 4px 2px 2px;
+}
+.plot button:hover,
+.plot button:focus-visible {
+  background: #edf2ff;
+}

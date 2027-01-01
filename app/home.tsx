@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useLiveContent } from "./live-content";
 import { Brand, Header, Icon } from "./ui";
+import { Analytics } from "./analytics";
 import { WhatsAppBubble } from "./whatsapp";
 import Arcade from "./arcade/arcade";
 import Threads from "./threads";
@@ -350,6 +351,7 @@ export default function Home({
           </div>
         </div>
       </footer>
+      {!draft && <Analytics />}
       <WhatsAppBubble />
     </>
   );
