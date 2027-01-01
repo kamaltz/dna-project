@@ -104,7 +104,10 @@ export default function Catalog({
             <h1>
               Katalog jasa<span aria-hidden="true">.</span>
             </h1>
-            <p>Pilih satu jasa untuk membuat brief atau mulai chat.</p>
+            <p>
+              Pilih satu jasa untuk menyusun brief atau berkonsultasi. Biaya dan
+              jadwal disepakati melalui WhatsApp.
+            </p>
           </div>
           <div className="budget-panel sheet">
             <label className="budget-number">

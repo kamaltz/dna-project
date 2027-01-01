@@ -54,24 +54,24 @@ export const defaults: Sections = {
     linkedin: "https://linkedin.com/in/dena-kamal",
     github: "https://github.com/kamaltz",
     description:
-      "I'm an independent digital creator exploring the intersection of technology, design, and problem-solving. DNA Projects is where my ideas, expertise, and experiments come together.",
+      "I started out troubleshooting computers and networks. Graphic design taught me how layout and typography guide the eye. At DNA Projects, I bring those skills together to build websites and apps that are easy to navigate and reliable behind the scenes.",
     rows: [
       {
         icon: "design",
         label: "Design",
-        detail: "UI/UX, Graphic Design, dan desain produk digital printing",
+        detail: "Desain antarmuka, identitas visual, dan materi cetak",
         link: "/jasa",
       },
       {
         icon: "code",
-        label: "Web Development",
-        detail: "Website Responsif dan WordPress",
+        label: "Web & Mobile Development",
+        detail: "Situs responsif, WordPress, dan aplikasi mobile",
         link: "/jasa",
       },
       {
         icon: "network",
-        label: "Solusi IT",
-        detail: "Konsultasi, perangkat, dan jaringan",
+        label: "IT Support",
+        detail: "Diagnosis perangkat, konfigurasi jaringan, dan hosting",
         link: "/jasa",
       },
     ],
@@ -80,7 +80,7 @@ export const defaults: Sections = {
   contact: {
     title: "Punya ide proyek?",
     description:
-      "Ceritakan apa yang ingin Anda buat, tenggat waktu, dan perkiraan budget Anda. Saya akan membantu semua terwujud dengan desain dan teknologi yang tepat. Jika belum yakin, kita bisa mulai dari konsultasi gratis.",
+      "Ceritakan tujuan Anda, kendala yang dihadapi, dan kapan hasilnya dibutuhkan. Jika belum yakin layanan mana yang sesuai, kita bisa mulai dengan konsultasi gratis.",
     rows: [
       ...(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.match(/^62[0-9]{8,13}$/)
         ? [

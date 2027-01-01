@@ -2,16 +2,16 @@ import { Icon } from "./ui";
 
 const steps = [
   {
-    title: "Tentukan Tujuan",
-    body: "Apa yang perlu dilakukan pengunjung setelah membuka website? Untuk bisnis jasa, misalnya, pengunjung perlu bisa memilih layanan dan meminta penawaran.",
+    title: "Memahami kebutuhan",
+    body: "Saya mulai dengan mendengar kendala Anda. Siapa yang akan memakai hasilnya, apa yang perlu mereka lakukan, dan bagian mana yang paling penting?",
   },
   {
-    title: "Uji Alur dengan Sketsa",
-    body: "Saya susun urutan layar dari daftar jasa sampai formulir. Kita coba alurnya bersama, lalu pangkas langkah yang membuat orang ragu sebelum mengirim permintaan.",
+    title: "Menyepakati rencana",
+    body: "Saya tunjukkan sketsa, contoh tampilan, atau rencana penanganan teknis. Kita sepakati hasil yang akan diterima, biaya, dan jadwal sebelum pekerjaan dimulai.",
   },
   {
-    title: "Bangun dan Periksa",
-    body: "Saya bangun halaman, periksa tampilannya di ponsel dan desktop, lalu uji formulir dengan contoh pesanan. Saat serah terima, kita lihat cara memperbarui kontennya.",
+    title: "Menguji dan menyerahkan hasil",
+    body: "Saya mengerjakan dan memeriksa hasilnya sesuai kebutuhan awal. Saat serah terima, kita meninjau hasil bersama dan membahas cara menggunakan atau merawatnya.",
   },
 ];
 
@@ -21,7 +21,7 @@ export function Process() {
       <div className="process-intro">
         <span className="eyebrow">Process</span>
         <h3>
-          Cara saya membuat website<span>.</span>
+          Cara saya bekerja<span>.</span>
         </h3>
         <div className="blueprint" aria-hidden="true">
           <div className="draft shadow-plane" />
@@ -75,7 +75,7 @@ export function Process() {
 const questions = [
   [
     "Apa yang perlu disiapkan?",
-    "Ceritakan tujuan proyek, siapa penggunanya, dan target selesai. Jika ada, sertakan contoh atau sketsa.",
+    "Ceritakan tujuan proyek, siapa penggunanya, dan tenggat waktu. Jika ada, sertakan contoh atau sketsa.",
   ],
   [
     "Belum tahu jasa yang cocok?",

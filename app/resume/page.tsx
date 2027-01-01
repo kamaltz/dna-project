@@ -6,15 +6,19 @@ import { validLink } from "../lib/sections";
 import PrintResume from "./print";
 import s from "./resume.module.css";
 
-export const metadata = {
-  title: "Dena Kamal D. · Full Stack Developer | DNA Projects",
-};
+type ResumeProps = { searchParams: Promise<{ lang?: string }> };
 
-export default async function Resume({
-  searchParams,
-}: {
-  searchParams: Promise<{ lang?: string }>;
-}) {
+export async function generateMetadata({ searchParams }: ResumeProps) {
+  const en = (await searchParams).lang === "en";
+  return {
+    title: "Dena Kamal D. · IT Generalist | DNA Projects",
+    description: en
+      ? "Explore Dena Kamal D.’s experience in networking, IT support, graphic design and web and mobile development."
+      : "Pengalaman, proyek, dan keahlian Dena Kamal D. di bidang jaringan, dukungan TI, desain grafis, serta pengembangan web dan aplikasi mobile.",
+  };
+}
+
+export default async function Resume({ searchParams }: ResumeProps) {
   const en = (await searchParams).lang === "en";
   const t = (id: string, eng: string) => (en ? eng : id);
   const [about, contact] = await Promise.all([
@@ -43,44 +47,53 @@ export default async function Resume({
       name: "URBarber",
       date: t("Jun–Agu 2026", "Jun–Aug 2026"),
       text: t(
-        "Saya merancang dan mengembangkan aplikasi reservasi barbershop dengan React Native dan Expo. Aplikasi menahan slot sementara dan mengonfirmasi pesanan setelah pembayaran terverifikasi di Midtrans Sandbox. Diuji dengan metode Black-Box testing.",
-        "I designed and built a barbershop booking app with React Native and Expo. It temporarily holds a time slot and confirms the booking after payment verification in Midtrans Sandbox. Use Black-Box testing methods.",
+        "Saya merancang dan mengembangkan aplikasi reservasi barbershop dengan React Native dan Expo. Aplikasi menahan slot sementara dan mengonfirmasi pesanan setelah pembayaran terverifikasi di Midtrans Sandbox. Saya menguji alur reservasi dengan metode black-box.",
+        "I designed and built a barbershop booking app with React Native and Expo. It temporarily holds a time slot and confirms the booking after payment verification in Midtrans Sandbox. I used black-box testing to check the booking flow.",
       ),
     },
     {
       name: "PPID",
       date: "2025",
       text: t(
-        "Bersama tim Diskominfo Garut, saya mengembangkan prototipe portal informasi publik berbasis Node.js. Petugas dapat masuk ke dasbor dan mengelola artikel sesuai hak akses masing-masing. Saya turut menguji dan deploy prototipe di server.",
+        "Bersama tim Diskominfo Garut, saya mengembangkan prototipe portal informasi publik berbasis Node.js. Petugas dapat masuk ke dasbor dan mengelola artikel sesuai hak akses masing-masing. Saya turut menguji dan memasang prototipe di server.",
         "I worked with Diskominfo Garut to build a Node.js prototype for a public information portal. Staff sign in to a dashboard and manage articles according to their permissions. I also helped test and deploy the prototype.",
       ),
     },
     {
-      name: "AsupanKita",
-      date: "2020–2022",
+      name: "Tirtonic Tennis Store",
+      date: "2023",
       text: t(
-        "Saya mengembangkan dan merawat portal berita berbasis WordPress. Saya menata halaman berita dengan Elementor agar pembaca dapat menelusuri daftar berita dan membaca artikel lengkap.",
-        "I built and maintained a WordPress news portal. I used Elementor to lay out the news feed and individual articles so readers could browse headlines and open full stories.",
+        "Saya merancang prototipe dan membangun katalog perlengkapan tenis di WordPress. Saya mengembangkan plugin khusus untuk menyesuaikan fungsi toko dengan kebutuhan sistem, menguji situs, dan mengelola hosting melalui cPanel.",
+        "I designed the store prototype and built a tennis equipment catalog in WordPress. I developed a custom WordPress plugin to meet the store’s specific requirements, tested the site, and managed hosting through cPanel.",
       ),
     },
     {
       name: "Keepsmemo",
-      date: "2020–2022",
+      date: "2021–2022",
       text: t(
-        "Saya membuat undangan pernikahan digital berbasis WordPress. Saya menyusun informasi acara dalam halaman yang bisa dibagikan melalui tautan dan dibaca tamu dari ponsel.",
-        "I created digital wedding invitations in WordPress. I arranged the event details on a shareable web page that guests could read on their phones.",
+        "Saya membuat undangan pernikahan digital di WordPress. Saya menata informasi acara dalam satu halaman agar pasangan dapat membagikan undangan lewat tautan dan tamu dapat membacanya dengan mudah di ponsel.",
+        "I built digital wedding invitations in WordPress. I organized event details on a single mobile-friendly page that couples could share with guests through a link.",
       ),
     },
     {
-      name: t("Toko Perlengkapan Tenis", "Tennis Equipment Store"),
-      date: "2020–2022",
+      name: "AsupanKita",
+      date: "2020–2021",
       text: t(
-        "Saya mengembangkan toko daring berbasis WordPress untuk perlengkapan tenis, mulai dari prototipe tampilan hingga halaman katalog produk. Saya menguji fungsi situs dan mengelola hosting melalui cPanel.",
-        "I developed an online tennis equipment store in WordPress, from the first layout prototype to the product catalogue. I tested the site and managed its hosting through cPanel.",
+        "Saya membangun dan memelihara portal berita berbasis WordPress. Dengan Elementor, saya merancang tampilan daftar berita dan halaman artikel agar pembaca mudah menelusuri judul dan membaca berita selengkapnya.",
+        "I built and maintained a WordPress news portal. I used Elementor to design the news feed and article pages so readers could scan headlines and open full stories.",
       ),
     },
   ];
   const experience = [
+    [
+      t("Jul–Sep 2026 · Paruh waktu", "Jul–Sep 2026 · Part-time"),
+      "RND Tech",
+      t("Teknisi IT", "IT Technician"),
+      t(
+        "Saya mendiagnosis dan memperbaiki masalah perangkat keras dan perangkat lunak pada laptop dan komputer desktop.",
+        "I diagnosed and resolved hardware and software issues on laptops and desktop computers.",
+      ),
+    ],
     [
       t("Agu–Sep 2025 · Magang", "Aug–Sep 2025 · Internship"),
       "Diskominfo Garut",
@@ -129,7 +142,7 @@ export default async function Resume({
   ];
   const skills = [
     [
-      t("Bahasa & Web Interfaces", "Languages & Web Interfaces"),
+      t("Bahasa Pemrograman & Antarmuka Web", "Languages & Web Interfaces"),
       t(
         "Membangun antarmuka responsif dengan HTML, CSS, JavaScript, TypeScript, React.js, Next.js, Bootstrap, dan Tailwind CSS. Bahasa lain yang saya gunakan meliputi PHP, Python, dan SQL.",
         "I build responsive interfaces with HTML, CSS, JavaScript, TypeScript, React.js, Next.js, Bootstrap and Tailwind CSS. I also work with PHP, Python and SQL.",
@@ -150,7 +163,7 @@ export default async function Resume({
       ),
     ],
     [
-      t("Basis data & Hosting", "Databases & Hosting"),
+      t("Basis Data & Hosting", "Databases & Hosting"),
       t(
         "MySQL dan PostgreSQL untuk data relasional, serta Firebase, Cloud Firestore, Supabase, dan Vercel untuk aplikasi. Saya mengelola situs WordPress dan Elementor melalui cPanel.",
         "I work with MySQL and PostgreSQL for relational data and use Firebase, Cloud Firestore, Supabase and Vercel for applications. I manage WordPress and Elementor sites through cPanel.",
@@ -178,10 +191,10 @@ export default async function Resume({
       ),
     ],
     [
-      t("Perangkat Kerja", "Working Tools"),
+      t("Perangkat Kerja", "Design & Development Tools"),
       t(
-        "Corel Draw dan Photoshop untuk desain grafis, Figma untuk prototipe, dan Postman untuk pengujian API. Saya menggunakan VS Code, npm, Docker, dan Laragon untuk pengembangan serta Microsoft Office dan Google Workspace untuk dokumentasi.",
-        "Corel Draw and Photoshop for graphic design, Figma for prototypes, and Postman for API testing. I use VS Code, npm, Docker, and Laragon for development and Microsoft Office and Google Workspace for documentation.",
+        "CorelDRAW dan Photoshop untuk desain grafis, Figma untuk prototipe, dan Postman untuk pengujian API. Saya menggunakan VS Code, npm, Docker, dan Laragon untuk pengembangan serta Microsoft Office dan Google Workspace untuk dokumentasi.",
+        "CorelDRAW and Photoshop for graphic design, Figma for prototypes, and Postman for API testing. I use VS Code, npm, Docker, and Laragon for development and Microsoft Office and Google Workspace for documentation.",
       ),
     ],
     [
@@ -228,8 +241,14 @@ export default async function Resume({
           </h1>
           <p>
             {t(
-              "Lulusan Informatika dengan pengalaman dalam pengembangan web, IT Support, serta desain grafis yang mencakup tanggung jawab pemasaran. Memiliki perpaduan antara landasan teknis, kemampuan bahasa Inggris tingkat lanjut, dan pengalaman kepemimpinan selama masa studi. Berkeinginan untuk berkontribusi dalam demonstrasi produk TI, komunikasi dengan pengguna, serta koordinasi antara tim bisnis dan tim teknis.",
-              "Informatics graduate with experience in web development, IT Support, and graphic design with marketing responsibilities. Combines a technical foundation, advanced English, and student leadership experience. Seeking to support IT product demonstrations, user communication, and coordination between business and technical teams.",
+              "Didorong oleh rasa ingin tahu yang besar dan keinginan untuk terus belajar, saya menemukan minat utama saya dalam dunia IT yang terus berkembang. Minat ini mengantarkan saya meraih gelar sarjana Teknik Informatika. Rasa ingin tahu itu mendorong saya menjelajahi berbagai bidang, mulai dari membangun infrastruktur digital yang kokoh melalui rekayasa jaringan hingga menciptakan komunikasi visual yang menarik lewat desain grafis.",
+              "Curiosity and a desire to keep learning drew me to the ever-evolving world of IT and led me to earn a bachelor’s degree in Informatics. That same curiosity took me across disciplines, from building reliable digital infrastructure through network engineering to communicating ideas visually through graphic design.",
+            )}
+          </p>
+          <p>
+            {t(
+              "Perjalanan saya kemudian berlanjut ke dunia desain dan pengembangan web, tempat saya merancang pengalaman pengguna yang intuitif sekaligus membangun fungsionalitas yang andal di balik layar. Kombinasi keterampilan ini menjadikan saya seorang profesional yang adaptif dan mampu memahami proyek digital secara menyeluruh, dari infrastruktur hingga aspek estetikanya.",
+              "I then moved into web design and development, where I create intuitive user experiences and build the systems that make them work reliably behind the scenes. This combination of skills helps me adapt to new challenges and see a digital project as a whole, from its underlying infrastructure to its visual design.",
             )}
           </p>
           <div className={s.links}>
@@ -256,7 +275,7 @@ export default async function Resume({
           unoptimized
         />
       </div>
-      <section>
+      <section id="projects">
         <h2>
           <small>01</small>
           {t("Daftar Proyek", "Project History")}
@@ -302,7 +321,7 @@ export default async function Resume({
       <section className={s.skills}>
         <h2>
           <small>03</small>
-          {t("Keahlian Teknis", "Technical Skills")}
+          {t("Keahlian", "Skills")}
         </h2>
         <div>
           {skills.map(([name, text]) => (
@@ -312,6 +331,13 @@ export default async function Resume({
             </article>
           ))}
         </div>
+        <aside className={s.soft}>
+          <h3>{t("Keterampilan Nonteknis", "Soft Skills")}</h3>
+          <p>{t(
+            "Saya memimpin dengan empati, mendengarkan dengan penuh perhatian, dan bersikap ramah serta rendah hati. Saat berbicara di depan umum, saya menyesuaikan bahasa dengan audiens. Saya cepat belajar, mudah beradaptasi, dan mampu mengatur prioritas saat menangani beberapa tugas sekaligus. Dalam memecahkan masalah, saya memadukan kreativitas dengan penalaran logis.",
+            "I lead with empathy, listen mindfully, and bring warmth and humility to teamwork. When speaking in public, I tailor my language to the audience. I learn quickly, adapt to change, and set priorities when managing multiple tasks. I combine creativity with logical reasoning to solve problems.",
+          )}</p>
+        </aside>
       </section>
       <section>
         <h2>
@@ -352,9 +378,49 @@ export default async function Resume({
           </article>
         </div>
       </section>
-      <section className={s.credentials}>
+      <section>
         <h2>
           <small>05</small>
+          {t("Kepemimpinan & Keterlibatan Komunitas", "Leadership & Community Engagement")}
+        </h2>
+        <div className={s.leadership}>
+          <article>
+            <small>
+              Teras Bernalar · {t("2026–sekarang", "2026–present")}
+            </small>
+            <h3>{t("Pengurus Komunitas", "Community Administrator")}</h3>
+            <p>
+              {t(
+                "Saya turut membangun Teras Bernalar dan bertanggung jawab mengelola server Discord komunitas ini. Di sana, ratusan anggota berdiskusi tentang filsafat, isu sosial, teknologi, psikologi, politik, dan kesehatan.",
+                "I helped build Teras Bernalar and manage its Discord server, where hundreds of members discuss philosophy, social issues, technology, psychology, politics, and health.",
+              )}
+            </p>
+          </article>
+          <article>
+            <small>Dicoding Indonesia · 2025</small>
+            <h3>Community Builder</h3>
+            <p>
+              {t(
+                "Saya mendukung kegiatan berbagi pengetahuan dan kolaborasi antaranggota komunitas pengembang.",
+                "I supported knowledge sharing and collaboration among members of the developer community.",
+              )}
+            </p>
+          </article>
+          <article>
+            <small>SMKN 3 Garut · 2018–2019</small>
+            <h3>{t("Ketua OSIS", "Student Council President")}</h3>
+            <p>
+              {t(
+                "Saya memimpin pengurus OSIS, mengoordinasikan program kerja, dan menyampaikan aspirasi siswa kepada pihak sekolah.",
+                "I led the student council, coordinated its activities and represented students’ views to school staff.",
+              )}
+            </p>
+          </article>
+        </div>
+      </section>
+      <section className={s.credentials}>
+        <h2>
+          <small>06</small>
           {t("Sertifikasi & Pelatihan", "Certifications & Training")}
         </h2>
         <div>
@@ -374,11 +440,20 @@ export default async function Resume({
           <h3>{t("Bahasa", "Languages")}</h3>
           <p>
             {t(
-              "Bahasa Indonesia dan Sunda · Native",
+              "Indonesia dan Sunda · Bahasa ibu",
               "Indonesian and Sundanese · Native",
             )}
           </p>
           <p>{t("Inggris", "English")} · EnglishScore 400 (CEFR B2)</p>
+        </div>
+        <div>
+          <h3>{t("Hobi", "Hobbies")}</h3>
+          <p>
+            {t(
+              "Membaca buku, belajar hal baru, berdiskusi, menonton film, bermain gim, dan bermain bulu tangkis.",
+              "Reading books, learning new things, exchanging ideas, watching films, playing video games, and playing badminton.",
+            )}
+          </p>
         </div>
         <div>
           <Link href="/#profil">

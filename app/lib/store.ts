@@ -18,14 +18,24 @@ export async function getSection(id: SectionName): Promise<SectionData> {
     const defaults = sectionDefaults.about;
     data.github ??= defaults.github;
     data.linkedin ??= defaults.linkedin;
-    if (data.title === "Halo, saya\nDena Kamal.") data.title = defaults.title;
+    if (data.title.trim().replace(/\s+/g, " ") === "Halo, saya Dena Kamal.")
+      data.title = defaults.title;
     if (
-      data.description ===
-      "Saya lulusan Teknik Informatika yang mempunyai passion di bidang desain interface, web development, dan hal yang terkait dengan komputer.\n\nSaya mulai dengan memahami cara kebutuhan Anda. Dari sana, kita bisa menentukan apa yang perlu dirancang, dibangun, atau diperbaiki."
+      data.description.trim() ===
+        "I'm an independent digital creator exploring the intersection of technology, design, and problem-solving. DNA Projects is where my ideas, expertise, and experiments come together." ||
+      data.description.replace(/\r\n/g, "\n") ===
+        "Saya lulusan Teknik Informatika yang mempunyai passion di bidang desain interface, web development, dan hal yang terkait dengan komputer.\n\nSaya mulai dengan memahami cara kebutuhan Anda. Dari sana, kita bisa menentukan apa yang perlu dirancang, dibangun, atau diperbaiki."
     )
       data.description = defaults.description;
   }
-  if (id === "contact") data.rows = data.rows.map(contactRow);
+  if (id === "contact") {
+    if (
+      data.description.trim() ===
+      "Ceritakan apa yang ingin Anda buat, tenggat waktu, dan perkiraan budget Anda. Saya akan membantu semua terwujud dengan desain dan teknologi yang tepat. Jika belum yakin, kita bisa mulai dari konsultasi gratis."
+    )
+      data.description = sectionDefaults.contact.description;
+    data.rows = data.rows.map(contactRow);
+  }
   return { ...data, revision: Number(row.revision) };
 }
 

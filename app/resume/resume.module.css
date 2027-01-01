@@ -97,8 +97,11 @@
   margin: 18px 0 22px;
 }
 .hero p {
-  max-width: 45ch;
+  max-width: 55ch;
   font-size: clamp(16px, 1.28vw, 18px);
+}
+.hero p + p {
+  margin-top: 12px;
 }
 .printAddress {
   display: none;
@@ -238,6 +241,16 @@
 .skills p {
   color: #cbdaf8;
 }
+@media screen {
+  .soft {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #ffffff38;
+  }
+  .soft h3 {
+    color: #98f3e7;
+  }
+}
 .study article {
   padding-right: 12px;
 }
@@ -246,6 +259,7 @@
 }
 .cv footer {
   border-top: 1px solid var(--line);
+  align-items: flex-start;
   justify-content: space-between;
   gap: 24px;
   padding: 36px 0 60px;
@@ -255,7 +269,12 @@
 }
 .cv footer a {
   display: block;
+  white-space: nowrap;
 }
+.leadership article:first-child {
+  grid-column: 1 / -1;
+}
+.leadership,
 .credentials > div {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -281,6 +300,7 @@
   }
 }
 @media (max-width: 850px) {
+  .leadership,
   .credentials > div,
   .hero,
   .experience,
@@ -376,11 +396,14 @@
   .cv .skills,
   .cv footer {
     display: block;
-    padding: 10px 0;
+    padding: 5px 0;
     margin: 0;
     background: none;
     color: inherit;
     border-radius: 0;
+  }
+  .hero p + p {
+    margin-top: 4px;
   }
   .hero h1 {
     font-size: 30px;
@@ -392,7 +415,7 @@
   }
   .cv h2 {
     font-size: 22px;
-    margin: 0 0 10px;
+    margin: 0 0 5px;
   }
   .cv h2 small {
     height: auto;
@@ -423,11 +446,12 @@
     margin: 4px 0;
     border: 0;
   }
+  .leadership,
   .study,
   .skills > div {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 14px;
+    gap: 8px 14px;
   }
   .experience article,
   .skills article {
@@ -472,7 +496,7 @@
     letter-spacing: 0;
   }
   .cv .credentials > div {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1.3fr 1fr;
     gap: 6px 16px;
   }
   .credentials article {
@@ -488,5 +512,52 @@
   }
   .cv .skills {
     break-inside: avoid;
+  }
+  .cv .skills,
+  .cv .skills ~ section,
+  .cv footer {
+    padding-block: 2px;
+  }
+  .cv .skills h2,
+  .cv .skills ~ section h2 {
+    margin-bottom: 2px;
+    font-size: 20px;
+  }
+  .cv .leadership {
+    row-gap: 5px;
+  }
+  .leadership article:first-child small {
+    float: right;
+    letter-spacing: 0;
+  }
+  .cv .leadership h3 {
+    margin: 1px 0;
+    font-size: 14px;
+  }
+  .cv .leadership p {
+    line-height: 1.22;
+  }
+  .cv footer h3 {
+    white-space: nowrap;
+    margin: 1px 0;
+  }
+  .skills > div {
+    row-gap: 3px;
+  }
+  .cv .skills p {
+    line-height: 1.22;
+  }
+  .cv .skills h3 {
+    margin: 3px 0;
+    font-size: 14px;
+  }
+  .cv footer > div:not(:last-child) {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    break-inside: avoid;
+  }
+  .cv footer p {
+    max-width: none;
   }
 }

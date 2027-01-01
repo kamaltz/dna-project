@@ -90,7 +90,7 @@ export function SectionView({
           <div className="about-identity">
             <h3>Dena Kamal D.</h3>
             <p>
-              Developer <i>·</i> Designer <i>·</i> IT Enthusiast
+              IT Generalist <i>·</i> Developer <i>·</i> Designer
             </p>
           </div>
           <p className="about-story">{data.description}</p>
@@ -160,7 +160,7 @@ export function SectionView({
         <div className="contact-identity">
           <BrandMark />
           <div>
-            <strong>Dena Kamal</strong>
+            <strong>Dena Kamal D.</strong>
             <span>DNA Projects</span>
           </div>
           <svg

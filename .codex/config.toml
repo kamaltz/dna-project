@@ -1,3 +1,6 @@
 [mcp_servers.playwright]
 command = "node"
 args = ["node_modules/@playwright/mcp/cli.js"]
+
+[mcp_servers.playwright.tools.browser_run_code_unsafe]
+approval_mode = "approve"

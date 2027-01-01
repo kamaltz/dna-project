@@ -15,7 +15,7 @@ for (const width of [390, 1366]) {
     const identity = intro.locator(".about-identity");
     await expect(identity.locator("h3")).toHaveText("Dena Kamal D.");
     await expect(identity.locator("p")).toHaveText(
-      "Developer · Designer · IT Enthusiast",
+      "IT Generalist · Developer · Designer",
     );
     await expect(page.locator("#home")).toHaveCSS("--travel", "1.0000");
     await expect(intro.locator(".about-story")).toHaveCSS("opacity", "1");

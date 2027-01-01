@@ -238,7 +238,7 @@ export default function Home({
             <div className="wrap hero-layout">
               <div className="headline">
                 <div className="eyebrow">
-                  <span>Portofolio of Dena Kamal</span>
+                  <span>Portfolio of Dena Kamal D.</span>
                   <button
                     type="button"
                     className="motion-switch"
@@ -254,7 +254,7 @@ export default function Home({
                     <span className="sr-only"> animasi halaman</span>
                   </button>
                 </div>
-                <h1 aria-label="DNA Project">
+                <h1 aria-label="DNA Projects">
                   <span className="wordmark">DNA</span>
                   <span aria-hidden="true" className="knot-seat">
                     <span
@@ -271,8 +271,8 @@ export default function Home({
                   <span className="wordmark">Projects</span>
                 </h1>
                 <p className="hero-copy">
-                  Desain interface, web development, dan solusi IT untuk
-                  kebutuhan digital Anda.
+                  Saya merancang antarmuka, membangun aplikasi web dan mobile,
+                  serta membantu Anda mengatasi kendala TI.
                 </p>
                 <div className="hero-actions">
                   <Link

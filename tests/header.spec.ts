@@ -37,7 +37,7 @@ for (const width of [390, 1440]) {
     await expect(ribbon).not.toHaveAttribute("d", waveform!);
     await expect(surface).not.toHaveCSS("transform", lines);
     const brand = (await header
-      .getByRole("link", { name: "DNA Project", exact: true })
+      .getByRole("link", { name: "DNA Projects", exact: true })
       .boundingBox())!;
     const start = (await header
       .getByRole("link", { name: "Start a project" })
