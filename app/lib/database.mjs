@@ -18,7 +18,13 @@ export function dataFolder() {
   return process.env.DNA_DATA_DIR || join(process.cwd(), ".dna");
 }
 
+const gallerySchema = `CREATE TABLE IF NOT EXISTS work_images (
+  work_id TEXT NOT NULL, id TEXT NOT NULL, position INTEGER NOT NULL,
+  caption TEXT NOT NULL, image BLOB NOT NULL, PRIMARY KEY(work_id,id)
+)`;
+
 export const schema = `
+    ${gallerySchema};
     CREATE TABLE IF NOT EXISTS admin (
       id INTEGER PRIMARY KEY CHECK(id=1), salt TEXT NOT NULL, hash TEXT NOT NULL,
       attempts INTEGER DEFAULT 0, window_end INTEGER DEFAULT 0
@@ -77,12 +83,30 @@ function remoteDatabase(url, authToken) {
       await (await client).executeMultiple(sql);
     },
     async batch(statements) {
-      await (await client).batch(statements, "write");
+      const results = await (await client).batch(statements, "write");
+      return results.map((result) => result.rowsAffected);
     },
   };
 }
 
 let db;
+let galleryReady;
+// Existing Turso installations predate the gallery. Initialize once per worker.
+export async function galleryDatabase() {
+  const connection = database();
+  if (!connection.local) {
+    galleryReady ??= connection
+      .prepare(gallerySchema)
+      .run()
+      .catch((error) => {
+        galleryReady = undefined;
+        throw error;
+      });
+    await galleryReady;
+  }
+  return connection;
+}
+
 export function database() {
   if (db) return db;
   const { TURSO_DATABASE_URL: url, TURSO_AUTH_TOKEN: token } = process.env;
@@ -128,6 +152,23 @@ export function database() {
     connection.close();
     throw error;
   }
-  db = connection;
+  db = {
+    local: true,
+    prepare: connection.prepare.bind(connection),
+    exec: connection.exec.bind(connection),
+    batch(statements) {
+      connection.exec("BEGIN IMMEDIATE");
+      try {
+        const counts = statements.map(
+          ({ sql, args }) => connection.prepare(sql).run(...args).changes,
+        );
+        connection.exec("COMMIT");
+        return counts;
+      } catch (error) {
+        connection.exec("ROLLBACK");
+        throw error;
+      }
+    },
+  };
   return db;
 }

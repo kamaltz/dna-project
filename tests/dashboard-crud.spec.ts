@@ -5,7 +5,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 
 for (const target of ["Contact", "About", "Portofolio", "Jasa"] as const)
-  test(target, async ({ page }, info) => {
+  test(target, async ({ page, request }, info) => {
     test.setTimeout(75000);
     // Use an isolated database and the regular activation flow, even if the
     // developer already has a logged-in server running on a different port.
@@ -86,8 +86,16 @@ for (const target of ["Contact", "About", "Portofolio", "Jasa"] as const)
         await click(work ? "Tambah karya" : "Tambah jasa");
         await field("category").fill("Design");
         await field("summary").fill("Demo untuk pengujian lokal");
-        if (work) await field("cover").setInputFiles("public/sculpture-0.webp");
-        else {
+        if (work) {
+          await field("cover").setInputFiles("public/sculpture-0.webp");
+          await page.getByLabel("Tambah gambar detail").setInputFiles([
+            "public/sculpture-1.webp",
+            "public/sculpture-2.webp",
+          ]);
+          await field("galleryCaption").first().fill("Sketsa");
+          await field("galleryCaption").last().fill("Hasil akhir");
+          await click("Naikkan gambar 2");
+        } else {
           await field("prompt").fill("Apa kebutuhan Anda?");
           await field("kind").selectOption("fixed");
           await field("min").fill("50000");
@@ -105,6 +113,7 @@ for (const target of ["Contact", "About", "Portofolio", "Jasa"] as const)
         await click("Simpan perubahan");
         await expect(page.getByText(/Tersimpan/).first()).toBeVisible({ timeout: 15000 });
       };
+      let detailUrl = "";
       for (const state of ["create", "update", "remove"]) {
         const value = target + "-" + state + "-QA";
         if (state === "remove") {
@@ -134,7 +143,27 @@ for (const target of ["Contact", "About", "Portofolio", "Jasa"] as const)
             await page.setViewportSize({ width: 1366, height: 844 });
           }
         }
+        if (work && state === "update") {
+          await click("Hapus gambar 2");
+          await field("galleryCaption").fill("Revisi");
+        }
         await save();
+        if (work) {
+          const path = "/portfolio/" + (await field("id").inputValue());
+          if (state === "remove") {
+            expect((await request.get(detailUrl)).status()).toBe(404);
+          } else {
+            const detail = await page.context().newPage();
+            await detail.goto(site + path);
+            const gallery = detail.getByRole("region", { name: "Galeri proyek" });
+            await expect(gallery.locator("figcaption span")).toHaveText(
+              state === "create" ? ["Hasil akhir", "Sketsa"] : ["Revisi"],
+            );
+            detailUrl = site + await gallery.locator("img").first().getAttribute("src");
+            expect((await request.get(detailUrl)).status()).toBe(200);
+            await detail.close();
+          }
+        }
         if (state === "remove")
           await expect(region).not.toContainText(target + "-update-QA");
         else await expect(region).toContainText(value);
@@ -155,6 +184,11 @@ for (const target of ["Contact", "About", "Portofolio", "Jasa"] as const)
         page.once("dialog", (d) => d.accept());
         await click("Hapus permanen");
         await expect(region).not.toContainText(name);
+        if (work) {
+          const check = new DatabaseSync(info.outputPath("catalog.sqlite"));
+          expect(check.prepare("SELECT count(*) AS n FROM work_images").get()?.n).toBe(0);
+          check.close();
+        }
         await page.reload();
         await button(target);
         await expect(page.locator(".service-list")).not.toContainText(name);

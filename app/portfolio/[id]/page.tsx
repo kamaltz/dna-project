@@ -7,6 +7,8 @@ import { Header, Icon } from "../../ui";
 import Threads from "../../threads";
 import Poster from "../../poster";
 import Cover from "../../cover";
+import { detailImage } from "../../lib/services";
+import styles from "./gallery.module.css";
 import { WhatsAppBubble } from "../../whatsapp";
 
 type Props = { params: Promise<{ id: string }> };
@@ -107,6 +109,35 @@ export default async function ProjectPage({ params }: Props) {
             </figcaption>
           </figure>
         </section>
+        {!!work.gallery?.length && (
+          <section
+            className={`wrap ${styles.gallery}`}
+            aria-label="Galeri proyek"
+          >
+            <h2>Galeri proyek</h2>
+            <div>
+              {work.gallery.map((item, i) => {
+                const src = detailImage(work.id, item.id);
+                return (
+                  <figure key={item.id}>
+                    <a href={src} target="_blank" rel="noopener noreferrer">
+                      <Cover
+                        src={src}
+                        alt={item.caption || `${name} · Gambar ${i + 1}`}
+                      />
+                    </a>
+                    <figcaption>
+                      <span>{item.caption}</span>
+                      <a href={src} target="_blank" rel="noopener noreferrer">
+                        Gambar penuh <Icon name="upRight" size={16} />
+                      </a>
+                    </figcaption>
+                  </figure>
+                );
+              })}
+            </div>
+          </section>
+        )}
         <Link
           className="case-next"
           href={next ? "/portfolio/" + next.id : "/#karya"}

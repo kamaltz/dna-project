@@ -2,15 +2,15 @@ import { Icon } from "./ui";
 
 const steps = [
   {
-    title: "Memahami kebutuhan",
+    title: "Memahami Kebutuhan",
     body: "Saya mulai dengan mendengar kendala Anda. Siapa yang akan memakai hasilnya, apa yang perlu mereka lakukan, dan bagian mana yang paling penting?",
   },
   {
-    title: "Menyepakati rencana",
+    title: "Menyepakati Rencana",
     body: "Saya tunjukkan sketsa, contoh tampilan, atau rencana penanganan teknis. Kita sepakati hasil yang akan diterima, biaya, dan jadwal sebelum pekerjaan dimulai.",
   },
   {
-    title: "Menguji dan menyerahkan hasil",
+    title: "Menguji dan Menyerahkan Hasil",
     body: "Saya mengerjakan dan memeriksa hasilnya sesuai kebutuhan awal. Saat serah terima, kita meninjau hasil bersama dan membahas cara menggunakan atau merawatnya.",
   },
 ];

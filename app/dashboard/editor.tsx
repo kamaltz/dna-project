@@ -7,8 +7,33 @@ import { published, usePreviewLink } from "../live-content";
 import SectionEditor from "./section-editor";
 import { priceLabel, type Service, type Work } from "../lib/services";
 import { ServiceIcon, Icon } from "../ui";
+import { detailImage, galleryLimit, type WorkImage } from "../lib/services";
+import styles from "./gallery.module.css";
 
 type Item = Service | Work;
+function Thumbnail({
+  file,
+  src,
+  index,
+}: {
+  file?: File;
+  src: string;
+  index: number;
+}) {
+  const [objectURL, setObjectURL] = useState("");
+  useEffect(() => {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    setObjectURL(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+  return (
+    <img
+      src={file ? objectURL || undefined : src}
+      alt={`Pratinjau detail ${index + 1}`}
+    />
+  );
+}
 type Section = "work" | "service" | SectionName;
 
 function blank(type: Section, position: number): Item {
@@ -295,6 +320,23 @@ function ContentForm({
       : "from",
   );
   const [image, setImage] = useState("");
+  const [gallery, setGallery] = useState<(WorkImage & { file?: File })[]>(
+    "image" in item ? (item.gallery ?? []) : [],
+  );
+  const [coverBytes, setCoverBytes] = useState(0);
+  const [galleryError, setGalleryError] = useState("");
+  const bytes = gallery.reduce((n, g) => n + (g.file?.size ?? 0), coverBytes);
+  const overLimit = bytes > 5 * 1024 * 1024;
+  function changeGallery(next: typeof gallery) {
+    setGallery(next);
+    setGalleryError("");
+    onChange();
+  }
+  function move(index: number, delta: number) {
+    const next = gallery.slice();
+    next.splice(index + delta, 0, ...next.splice(index, 1));
+    changeGallery(next);
+  }
   const isWork = "image" in draft;
   const title = isWork ? "Karya" : "Jasa";
   const cover = isWork ? image || draft.image : "";
@@ -359,7 +401,12 @@ function ContentForm({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          submit(new FormData(e.currentTarget));
+          if (overLimit) return;
+          const data = new FormData(e.currentTarget);
+          gallery.forEach((g, i) => {
+            if (g.file) data.set("detail-" + i, g.file);
+          });
+          submit(data);
         }}
       >
         <input type="hidden" name="type" value={isWork ? "work" : "service"} />
@@ -390,6 +437,7 @@ function ContentForm({
                       tooBig ? "Ukuran gambar maksimal 5 MB." : "",
                     );
                     if (tooBig) input.reportValidity();
+                    setCoverBytes(file?.size ?? 0);
                     setImage(file && !tooBig ? URL.createObjectURL(file) : "");
                     onChange();
                   }}
@@ -399,6 +447,104 @@ function ContentForm({
                 </span>
               </label>
             </div>
+          )}
+          {isWork && (
+            <section className={styles.panel} aria-label="Galeri detail">
+              <input type="hidden" name="galleryEditor" value="1" />
+              <strong>
+                Gambar detail · {gallery.length}/{galleryLimit}
+              </strong>
+              <span className="field-note">
+                Tampil di halaman detail sesuai urutan di bawah. JPG, PNG, atau
+                WebP. Total file baru termasuk sampul maksimal 5 MB per
+                penyimpanan.
+              </span>
+              {gallery.map((g, i) => (
+                <div className={styles.row} key={g.id}>
+                  <input
+                    type="hidden"
+                    name="galleryId"
+                    value={g.file ? "" : g.id}
+                  />
+                  <Thumbnail
+                    file={g.file}
+                    src={detailImage(item.id, g.id)}
+                    index={i}
+                  />
+                  <label>
+                    Keterangan gambar {i + 1}
+                    <input
+                      name="galleryCaption"
+                      defaultValue={g.caption}
+                      maxLength={300}
+                      placeholder="Misalnya, alur reservasi pelanggan"
+                      onChange={onChange}
+                    />
+                  </label>
+                  <div className={styles.tools}>
+                    <button
+                      type="button"
+                      disabled={!i}
+                      aria-label={`Naikkan gambar ${i + 1}`}
+                      onClick={() => move(i, -1)}
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      disabled={i === gallery.length - 1}
+                      aria-label={`Turunkan gambar ${i + 1}`}
+                      onClick={() => move(i, 1)}
+                    >
+                      ↓
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Hapus gambar ${i + 1}`}
+                      onClick={() =>
+                        changeGallery(gallery.filter((row) => row !== g))
+                      }
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                </div>
+              ))}
+              {gallery.length < galleryLimit && (
+                <label>
+                  Tambah gambar detail
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/jpeg,image/webp,image/png"
+                    onChange={(e) => {
+                      const files = Array.from(e.currentTarget.files ?? []);
+                      e.currentTarget.value = "";
+                      if (!files.length) return;
+                      if (files.length + gallery.length > galleryLimit)
+                        return setGalleryError(
+                          `Pilih maksimal ${galleryLimit - gallery.length} gambar lagi.`,
+                        );
+                      changeGallery([
+                        ...gallery,
+                        ...files.map((file) => ({
+                          file,
+                          id: crypto.randomUUID(),
+                          caption: "",
+                        })),
+                      ]);
+                    }}
+                  />
+                </label>
+              )}
+              {(overLimit || galleryError) && (
+                <span role="alert">
+                  {overLimit
+                    ? "Unggahan melebihi 5 MB. Kurangi file baru dan simpan secara bertahap."
+                    : galleryError}
+                </span>
+              )}
+            </section>
           )}
           <label>
             {isWork ? "Judul karya" : "Nama jasa"}
@@ -603,7 +749,12 @@ function ContentForm({
           <div className="save-row">
             <button
               className="cta"
-              disabled={pending || !draft.summary.trim() || !draft.name.trim()}
+              disabled={
+                pending ||
+                overLimit ||
+                !draft.summary.trim() ||
+                !draft.name.trim()
+              }
             >
               <Icon name="check" />
               {pending ? "Menyimpan…" : "Simpan perubahan"}

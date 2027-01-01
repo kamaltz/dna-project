@@ -8,7 +8,13 @@ export type Content = {
   revision: number;
 };
 
+export const galleryLimit = 8;
+export type WorkImage = { id: string; caption: string };
+export function detailImage(workId: string, id: string) {
+  return `/karya/${workId}?detail=${id}`;
+}
 export type Work = Content & {
+  gallery?: WorkImage[];
   image: string;
   url: string;
   details?: string;

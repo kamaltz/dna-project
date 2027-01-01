@@ -14,6 +14,7 @@ import {
 } from "./lib/store";
 import { icons, validLink, type Row } from "./lib/sections";
 import { randomUUID } from "node:crypto";
+import { galleryLimit, type WorkImage, type Work } from "./lib/services";
 
 export async function activate(_: string, form: FormData) {
   const code = form.get("code");
@@ -311,6 +312,50 @@ export async function saveContent(
           error: "Masukkan tautan proyek HTTPS yang valid atau kosongkan.",
         };
       const file = form.get("cover");
+      const existing = (previous as Work | undefined)?.gallery ?? [];
+      const gallery: (WorkImage & { bytes?: Buffer })[] = [];
+      const ids = form.getAll("galleryId");
+      const captions = form.getAll("galleryCaption");
+      if (ids.length > galleryLimit || ids.length !== captions.length)
+        return { error: "Periksa jumlah gambar dan keterangannya." };
+      if (!form.has("galleryEditor")) gallery.push(...existing);
+      else {
+        let total = file instanceof File ? file.size : 0;
+        for (const [index, key] of ids.entries()) {
+          const caption = String(captions[index]).trim();
+          if (caption.length > 300)
+            return { error: "Keterangan gambar maksimal 300 karakter." };
+          if (key !== "") {
+            if (
+              typeof key !== "string" ||
+              !existing.some((g) => g.id === key) ||
+              gallery.some((g) => g.id === key)
+            )
+              return conflict;
+            gallery.push({ id: key, caption });
+            continue;
+          }
+          const upload = form.get("detail-" + index);
+          if (!(upload instanceof File) || !upload.size)
+            return { error: "Pilih file gambar detail." };
+          total += upload.size;
+          if (total > 5 * 1024 * 1024)
+            return {
+              error: "Total unggahan baru maksimal 5 MB per penyimpanan.",
+            };
+          try {
+            gallery.push({
+              id: randomUUID(),
+              caption,
+              bytes: await prepareImage(upload),
+            });
+          } catch {
+            return {
+              error: `Gambar detail ${index + 1} gagal dibaca. Gunakan JPG, PNG, atau WebP hingga 25 megapiksel.`,
+            };
+          }
+        }
+      }
       let cover: Buffer | null = null;
       if (file instanceof File && file.size) {
         try {
@@ -328,6 +373,7 @@ export async function saveContent(
         !(await updateWork(
           { ...content, details, approach, caption, url, image: "" },
           cover,
+          gallery,
         ))
       )
         return conflict;

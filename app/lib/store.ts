@@ -5,8 +5,14 @@ import {
   type SectionData,
   type SectionName,
 } from "./sections";
-import { database } from "./database.mjs";
-import { defaults, type Content, type Service, type Work } from "./services";
+import { database, galleryDatabase } from "./database.mjs";
+import {
+  defaults,
+  type Content,
+  type Service,
+  type Work,
+  type WorkImage,
+} from "./services";
 
 export async function getSection(id: SectionName): Promise<SectionData> {
   const row = await database()
@@ -140,10 +146,14 @@ export async function getServices(): Promise<Service[]> {
 
 export async function getWorks(): Promise<Work[]> {
   const items = new Map(concepts.map((item) => [item.id, item]));
-  const rows = await database()
+  const rows = await (
+    await galleryDatabase()
+  )
     .prepare(
       `
-    SELECT id,name,category,summary,details,approach,caption,url,position,published,revision, cover IS NOT NULL AS uploaded
+    SELECT id,name,category,summary,details,approach,caption,url,position,published,revision, cover IS NOT NULL AS uploaded,
+      (SELECT json_group_array(json_object('id',g.id,'caption',g.caption))
+       FROM (SELECT id,caption FROM work_images WHERE work_id=works.id ORDER BY position) g) AS gallery
     FROM works
   `,
     )
@@ -162,6 +172,7 @@ export async function getWorks(): Promise<Work[]> {
       details: String(row.details ?? ""),
       approach: String(row.approach ?? ""),
       caption: String(row.caption ?? ""),
+      gallery: JSON.parse(String(row.gallery)),
       url: String(row.url),
       position: Number(row.position),
       published: Boolean(row.published),
@@ -217,7 +228,11 @@ export async function updateService(service: Service) {
   return result.changes === 1;
 }
 
-export async function updateWork(work: Work, cover: Buffer | null) {
+export async function updateWork(
+  work: Work,
+  cover: Buffer | null,
+  gallery: (WorkImage & { bytes?: Buffer })[],
+) {
   const { id, name, category, summary, url, position, published, revision } =
     work;
   const args = [
@@ -233,21 +248,40 @@ export async function updateWork(work: Work, cover: Buffer | null) {
     cover,
     id,
   ];
-  const db = database();
-  const result = revision
-    ? await db
-        .prepare(
-          `UPDATE works SET name=?,category=?,summary=?,details=?,approach=?,caption=?,url=?,position=?,published=?,cover=coalesce(?,cover),revision=revision+1
-        WHERE id=? AND revision=?`,
-        )
-        .run(...args, revision)
-    : await db
-        .prepare(
-          `INSERT OR IGNORE INTO works (name,category,summary,details,approach,caption,url,position,published,cover,id,revision)
+  const db = await galleryDatabase();
+  // All statements see the same revision until the final write in this transaction.
+  const guard = revision
+    ? "EXISTS (SELECT 1 FROM works WHERE id=? AND revision=?)"
+    : "NOT EXISTS (SELECT 1 FROM works WHERE id=?)";
+  const check = revision ? [id, revision] : [id];
+  const counts = await db.batch([
+    {
+      sql: `DELETE FROM work_images WHERE work_id=? AND id NOT IN (SELECT value FROM json_each(?)) AND ${guard}`,
+      args: [id, JSON.stringify(gallery.map((g) => g.id)), ...check],
+    },
+    ...gallery.map((g, i) =>
+      g.bytes
+        ? {
+            sql: `INSERT INTO work_images(work_id,id,position,caption,image) SELECT ?,?,?,?,? WHERE ${guard}`,
+            args: [id, g.id, i, g.caption, g.bytes, ...check],
+          }
+        : {
+            sql: `UPDATE work_images SET position=?,caption=? WHERE work_id=? AND id=? AND ${guard}`,
+            args: [i, g.caption, id, g.id, ...check],
+          },
+    ),
+    revision
+      ? {
+          sql: `UPDATE works SET name=?,category=?,summary=?,details=?,approach=?,caption=?,url=?,position=?,published=?,cover=coalesce(?,cover),revision=revision+1 WHERE id=? AND revision=?`,
+          args: [...args, revision],
+        }
+      : {
+          sql: `INSERT OR IGNORE INTO works (name,category,summary,details,approach,caption,url,position,published,cover,id,revision)
         VALUES (?,?,?,?,?,?,?,?,?,?,?,1)`,
-        )
-        .run(...args);
-  return result.changes === 1;
+          args,
+        },
+  ]);
+  return counts.at(-1) === 1;
 }
 
 // Built-in entries would reappear from defaults after a plain DELETE.
@@ -260,6 +294,22 @@ export async function removeContent(
   const work = type === "work";
   const builtIn = (work ? concepts : defaults).some((item) => item.id === id);
   const table = work ? "works" : "services";
+  if (work && revision) {
+    const db = await galleryDatabase();
+    const counts = await db.batch([
+      {
+        sql: "DELETE FROM work_images WHERE work_id=? AND EXISTS (SELECT 1 FROM works WHERE id=? AND revision=?)",
+        args: [id, id, revision],
+      },
+      {
+        sql: builtIn
+          ? "UPDATE works SET name='',summary='',category='',position=0,published=-1,url='',details=NULL,approach=NULL,caption=NULL,cover=NULL,revision=revision+1 WHERE id=? AND revision=?"
+          : "DELETE FROM works WHERE id=? AND revision=?",
+        args: [id, revision],
+      },
+    ]);
+    return counts[1] === 1;
+  }
   const db = database();
   if (!builtIn) {
     return (
