@@ -131,7 +131,7 @@ export default async function Resume({ searchParams }: ResumeProps) {
       ),
     ],
     [
-      t("2019 · Magang 3 bulan", "2019 · Three-month internship"),
+      t("Jan–Mar 2019 · Magang", "Jan–Mar 2019 · Internship"),
       "PT Pindad · Bandung",
       "IT Support",
       t(
@@ -252,6 +252,9 @@ export default async function Resume({ searchParams }: ResumeProps) {
             )}
           </p>
           <div className={s.links}>
+            <span className={s.printAddress}>
+              <a href="https://dnaproject.id/">dnaproject.id</a>
+            </span>
             {profiles.map(
               ([label, url]) =>
                 url &&

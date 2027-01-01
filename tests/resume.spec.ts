@@ -31,7 +31,10 @@ test("Resume bilingual dapat dibagikan dan dicetak", async ({ page }) => {
     await expect(email).toHaveCount(1);
     await expect(page.locator("footer").locator(email)).toHaveCount(0);
     await expect(email).toContainText("contact@dnaproject.id");
+    const portfolio = page.locator('a[href="https://dnaproject.id/"]').filter({ hasText: "dnaproject.id" });
+    await expect(portfolio).toBeHidden();
     await page.emulateMedia({ media: "print" });
+    await expect(portfolio).toBeVisible();
     for (const address of [
       "https://linkedin.com/in/dena-kamal",
       "https://github.com/kamaltz",
@@ -51,6 +54,9 @@ test("Resume bilingual dapat dibagikan dan dicetak", async ({ page }) => {
     );
     await expect(page.locator("h1").locator("..")).not.toContainText(
       /URBarber|PPID|Keepsmemo|Asupankita/,
+    );
+    await expect(page.getByRole("article").filter({ hasText: "PT Pindad" })).toContainText(
+      lang === "en" ? "Jan–Mar 2019 · Internship" : "Jan–Mar 2019 · Magang",
     );
     await expect(page.getByRole("listitem")).toHaveCount(5);
     for (const [name, date] of [
