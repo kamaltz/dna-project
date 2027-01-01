@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Icon } from "./ui";
 import Cover from "./cover";
+import WorkTags from "./work-tags";
 import Threads from "./threads";
 import { ScrollTrigger, gsap } from "./cinematic";
 import { rememberPoster } from "./poster";
@@ -10,7 +11,7 @@ import type { Work } from "./lib/services";
 
 export type Tile = Pick<
   Work,
-  "id" | "name" | "summary" | "category" | "image"
+  "id" | "name" | "summary" | "category" | "image" | "tags"
 > & { note: string };
 const number = (n: number) => String(n).padStart(2, "0");
 
@@ -297,7 +298,7 @@ export default function Portfolio({
             }}
           >
             <div className="projects">
-              {items.map(({ id, name, summary, category, image }, index) => (
+              {items.map(({ id, name, summary, category, image, tags }, index) => (
                 <article key={id}>
                   <Link
                     href={"/portfolio/" + id}
@@ -330,6 +331,7 @@ export default function Portfolio({
                       </span>
                     </h3>
                     <p>{summary}</p>
+                    <WorkTags tags={tags} compact/>
                   </Link>
                 </article>
               ))}

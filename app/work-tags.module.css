@@ -1,0 +1,38 @@
+.tags,
+.compact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tags li,
+.compact li {
+  background: #eaf0ff;
+  color: #2347a6;
+  border: 1px solid #cedcff;
+  border-radius: 99px;
+  padding: 5px 12px;
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.compact {
+  flex-wrap: nowrap;
+  gap: 5px;
+  margin-top: 9px;
+}
+.compact li {
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  padding: 4px 9px;
+  font-size: 12px;
+}
+.compact li:nth-child(4) {
+  flex-shrink: 0;
+}

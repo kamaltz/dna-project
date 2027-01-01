@@ -18,6 +18,10 @@ export function dataFolder() {
   return process.env.DNA_DATA_DIR || join(process.cwd(), ".dna");
 }
 
+const tagsSchema = `CREATE TABLE IF NOT EXISTS work_tags (
+  work_id TEXT NOT NULL, position INTEGER NOT NULL, tag TEXT NOT NULL,
+  PRIMARY KEY(work_id, position)
+)`;
 const gallerySchema = `CREATE TABLE IF NOT EXISTS work_images (
   work_id TEXT NOT NULL, id TEXT NOT NULL, position INTEGER NOT NULL,
   caption TEXT NOT NULL, image BLOB NOT NULL, PRIMARY KEY(work_id,id)
@@ -25,6 +29,7 @@ const gallerySchema = `CREATE TABLE IF NOT EXISTS work_images (
 
 export const schema = `
     ${gallerySchema};
+    ${tagsSchema};
     CREATE TABLE IF NOT EXISTS admin (
       id INTEGER PRIMARY KEY CHECK(id=1), salt TEXT NOT NULL, hash TEXT NOT NULL,
       attempts INTEGER DEFAULT 0, window_end INTEGER DEFAULT 0
@@ -96,8 +101,7 @@ export async function galleryDatabase() {
   const connection = database();
   if (!connection.local) {
     galleryReady ??= connection
-      .prepare(gallerySchema)
-      .run()
+      .batch([gallerySchema, tagsSchema])
       .catch((error) => {
         galleryReady = undefined;
         throw error;

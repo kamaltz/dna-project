@@ -7,6 +7,7 @@ import { Header, Icon } from "../../ui";
 import Threads from "../../threads";
 import Poster from "../../poster";
 import Cover from "../../cover";
+import WorkTags from "../../work-tags";
 import { detailImage } from "../../lib/services";
 import styles from "./gallery.module.css";
 import { WhatsAppBubble } from "../../whatsapp";
@@ -75,6 +76,7 @@ export default async function ProjectPage({ params }: Props) {
               Detail proyek<span>.</span>
             </h2>
             <p>{details || summary}</p>
+            <WorkTags tags={work.tags}/>
             {approach && (
               <>
                 <h3>Pendekatan dan hasil</h3>

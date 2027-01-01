@@ -95,6 +95,10 @@ for (const target of ["Contact", "About", "Portofolio", "Jasa"] as const)
           await field("galleryCaption").first().fill("Sketsa");
           await field("galleryCaption").last().fill("Hasil akhir");
           await click("Naikkan gambar 2");
+          await field("tags").fill("a".repeat(41));
+          await expect(page.getByRole("button", {name:"Simpan perubahan"})).toBeDisabled();
+          await field("tags").fill("React Native, UI/UX, Expo, TypeScript, expo");
+          await expect(page.locator('.preview ul li')).toHaveText(["React Native","UI/UX","Expo","TypeScript"]);
         } else {
           await field("prompt").fill("Apa kebutuhan Anda?");
           await field("kind").selectOption("fixed");
@@ -144,6 +148,8 @@ for (const target of ["Contact", "About", "Portofolio", "Jasa"] as const)
           }
         }
         if (work && state === "update") {
+          await expect(field("tags")).toHaveValue("React Native, UI/UX, Expo, TypeScript");
+          await field("tags").fill("Expo, React Native");
           await click("Hapus gambar 2");
           await field("galleryCaption").fill("Revisi");
         }
@@ -155,6 +161,18 @@ for (const target of ["Contact", "About", "Portofolio", "Jasa"] as const)
           } else {
             const detail = await page.context().newPage();
             await detail.goto(site + path);
+            const tags = detail.locator('ul[aria-label="Tag dan skill"] li');
+            await expect(tags).toHaveText(state === "create"
+              ? ["React Native", "UI/UX", "Expo", "TypeScript"]
+              : ["Expo", "React Native"]);
+            if (state === "create") {
+              for (const width of [1366, 390]) {
+                await detail.setViewportSize({ width, height: 844 });
+                await tags.first().evaluate(el => el.scrollIntoView({block:"center", behavior:"instant"}));
+                await detail.screenshot({path:info.outputPath("tags"+width+".png")});
+                expect(await detail.evaluate(()=>document.body.scrollWidth)).toBeLessThanOrEqual(width);
+              }
+            }
             const gallery = detail.getByRole("region", { name: "Galeri proyek" });
             await expect(gallery.locator("figcaption span")).toHaveText(
               state === "create" ? ["Hasil akhir", "Sketsa"] : ["Revisi"],
@@ -168,6 +186,11 @@ for (const target of ["Contact", "About", "Portofolio", "Jasa"] as const)
           await expect(region).not.toContainText(target + "-update-QA");
         else await expect(region).toContainText(value);
         await publicPage.reload();
+        if (work && state !== "remove") {
+          await expect(region.locator('ul[aria-label="Tag dan skill"] li')).toHaveText(
+            state === "create" ? ["React Native", "UI/UX", "Expo", "+1"] : ["Expo", "React Native"],
+          );
+        }
         if (state === "remove")
           await expect(region).not.toContainText(target + "-update-QA");
         else await expect(region).toContainText(value);
@@ -187,6 +210,7 @@ for (const target of ["Contact", "About", "Portofolio", "Jasa"] as const)
         if (work) {
           const check = new DatabaseSync(info.outputPath("catalog.sqlite"));
           expect(check.prepare("SELECT count(*) AS n FROM work_images").get()?.n).toBe(0);
+          expect(check.prepare("SELECT count(*) AS n FROM work_tags").get()?.n).toBe(0);
           check.close();
         }
         await page.reload();

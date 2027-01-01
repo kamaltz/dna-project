@@ -9,6 +9,8 @@ import { priceLabel, type Service, type Work } from "../lib/services";
 import { ServiceIcon, Icon } from "../ui";
 import { detailImage, galleryLimit, type WorkImage } from "../lib/services";
 import styles from "./gallery.module.css";
+import WorkTags from "../work-tags";
+import { parseTags, tagError } from "../lib/services";
 
 type Item = Service | Work;
 function Thumbnail({
@@ -312,6 +314,10 @@ function ContentForm({
   submit: (data: FormData) => void;
 }) {
   const [draft, setDraft] = useState(item);
+  const [tagText, setTagText] = useState(
+    "image" in item ? (item.tags?.join(", ") ?? "") : "",
+  );
+  const invalidTags = "image" in draft ? tagError(draft.tags ?? []) : "";
   const [kind, setKind] = useState(
     "min" in item && item.max
       ? item.min === item.max
@@ -401,7 +407,7 @@ function ContentForm({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (overLimit) return;
+          if (overLimit || invalidTags) return;
           const data = new FormData(e.currentTarget);
           gallery.forEach((g, i) => {
             if (g.file) data.set("detail-" + i, g.file);
@@ -600,6 +606,25 @@ function ContentForm({
           {isWork ? (
             <>
               <label>
+                Tag / Skill
+                <input
+                  name="tags"
+                  value={tagText}
+                  maxLength={600}
+                  placeholder="React Native, UI/UX Design, TypeScript"
+                  aria-invalid={!!invalidTags}
+                  onChange={(e) => {
+                    setTagText(e.target.value);
+                    update({ tags: parseTags(e.target.value) });
+                  }}
+                />
+                <span className="field-note">
+                  Pisahkan dengan koma. Maksimal 12 tag, masing-masing 40
+                  karakter. Tiga tag pertama tampil di kartu karya.
+                </span>
+              </label>
+              {invalidTags && <span role="alert">{invalidTags}</span>}
+              <label>
                 Detail proyek
                 <textarea
                   name="details"
@@ -722,6 +747,7 @@ function ContentForm({
             <small>Pratinjau {isWork ? "portofolio" : "katalog"}</small>
             <h3>{draft.name || title + " baru"}</h3>
             <p>{draft.summary}</p>
+            {isWork && <WorkTags tags={draft.tags} />}
             {!isWork && (
               <strong>
                 {draft.confirmed ? "" : "Harga contoh · "}
@@ -752,6 +778,7 @@ function ContentForm({
               disabled={
                 pending ||
                 overLimit ||
+                !!invalidTags ||
                 !draft.summary.trim() ||
                 !draft.name.trim()
               }

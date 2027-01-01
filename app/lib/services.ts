@@ -9,11 +9,31 @@ export type Content = {
 };
 
 export const galleryLimit = 8;
+export function parseTags(value: string) {
+  const seen = new Set<string>();
+  return value
+    .split(",")
+    .map((tag) => tag.trim().replace(/\s+/g, " "))
+    .filter((tag) => {
+      const key = tag.toLowerCase();
+      if (!tag || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}
+
+export function tagError(tags: string[]) {
+  if (tags.length > 12) return "Maksimal 12 tag per karya.";
+  if (tags.some((tag) => tag.length > 40))
+    return "Setiap tag maksimal 40 karakter.";
+  return "";
+}
 export type WorkImage = { id: string; caption: string };
 export function detailImage(workId: string, id: string) {
   return `/karya/${workId}?detail=${id}`;
 }
 export type Work = Content & {
+  tags?: string[];
   gallery?: WorkImage[];
   image: string;
   url: string;

@@ -14,6 +14,7 @@ import {
 } from "./lib/store";
 import { icons, validLink, type Row } from "./lib/sections";
 import { randomUUID } from "node:crypto";
+import { parseTags, tagError } from "./lib/services";
 import { galleryLimit, type WorkImage, type Work } from "./lib/services";
 
 export async function activate(_: string, form: FormData) {
@@ -288,6 +289,11 @@ export async function saveContent(
         return conflict;
     } else {
       const url = field(form, "url");
+      const tags = form.has("tags")
+        ? parseTags(field(form, "tags"))
+        : ((previous as Work | undefined)?.tags ?? []);
+      const invalidTags = tagError(tags);
+      if (invalidTags) return { error: invalidTags };
       const details = field(form, "details"),
         approach = field(form, "approach"),
         caption = field(form, "caption");
@@ -371,7 +377,7 @@ export async function saveContent(
         return { error: "Unggah gambar untuk karya baru." };
       if (
         !(await updateWork(
-          { ...content, details, approach, caption, url, image: "" },
+          { ...content, details, approach, caption, tags, url, image: "" },
           cover,
           gallery,
         ))

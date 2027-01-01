@@ -152,6 +152,8 @@ export async function getWorks(): Promise<Work[]> {
     .prepare(
       `
     SELECT id,name,category,summary,details,approach,caption,url,position,published,revision, cover IS NOT NULL AS uploaded,
+      (SELECT json_group_array(tag) FROM
+        (SELECT tag FROM work_tags WHERE work_id=works.id ORDER BY position)) AS tags,
       (SELECT json_group_array(json_object('id',g.id,'caption',g.caption))
        FROM (SELECT id,caption FROM work_images WHERE work_id=works.id ORDER BY position) g) AS gallery
     FROM works
@@ -173,6 +175,7 @@ export async function getWorks(): Promise<Work[]> {
       approach: String(row.approach ?? ""),
       caption: String(row.caption ?? ""),
       gallery: JSON.parse(String(row.gallery)),
+      tags: JSON.parse(String(row.tags)),
       url: String(row.url),
       position: Number(row.position),
       published: Boolean(row.published),
@@ -256,6 +259,14 @@ export async function updateWork(
   const check = revision ? [id, revision] : [id];
   const counts = await db.batch([
     {
+      sql: `DELETE FROM work_tags WHERE work_id=? AND ${guard}`,
+      args: [id, ...check],
+    },
+    {
+      sql: `INSERT INTO work_tags(work_id,position,tag) SELECT ?,key,value FROM json_each(?) WHERE ${guard}`,
+      args: [id, JSON.stringify(work.tags ?? []), ...check],
+    },
+    {
       sql: `DELETE FROM work_images WHERE work_id=? AND id NOT IN (SELECT value FROM json_each(?)) AND ${guard}`,
       args: [id, JSON.stringify(gallery.map((g) => g.id)), ...check],
     },
@@ -298,6 +309,10 @@ export async function removeContent(
     const db = await galleryDatabase();
     const counts = await db.batch([
       {
+        sql: "DELETE FROM work_tags WHERE work_id=? AND EXISTS (SELECT 1 FROM works WHERE id=? AND revision=?)",
+        args: [id, id, revision],
+      },
+      {
         sql: "DELETE FROM work_images WHERE work_id=? AND EXISTS (SELECT 1 FROM works WHERE id=? AND revision=?)",
         args: [id, id, revision],
       },
@@ -308,7 +323,7 @@ export async function removeContent(
         args: [id, revision],
       },
     ]);
-    return counts[1] === 1;
+    return counts.at(-1) === 1;
   }
   const db = database();
   if (!builtIn) {

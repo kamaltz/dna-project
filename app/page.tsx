@@ -25,14 +25,26 @@ export default async function Page() {
       questions={<ProjectQuestions />}
       works={works
         .filter((work) => work.published)
-        .map(({ id, name, category, summary, image, approach, details }) => ({
-          id,
-          name,
-          category,
-          summary,
-          image,
-          note: excerpt(approach?.trim() || details?.trim() || ""),
-        }))}
+        .map(
+          ({
+            id,
+            name,
+            category,
+            summary,
+            image,
+            approach,
+            details,
+            tags,
+          }) => ({
+            tags,
+            id,
+            name,
+            category,
+            summary,
+            image,
+            note: excerpt(approach?.trim() || details?.trim() || ""),
+          }),
+        )}
       sections={{ about, contact }}
     />
   );
